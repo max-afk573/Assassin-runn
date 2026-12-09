@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.2 (RE2 Inventory)</title>
+  <title>Assassin-runn — Реворк 0.3</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -35,6 +35,7 @@
       font-weight: 600;
     }
     .equipped-badge { color: #fbbf24; }
+    .keys-badge { color: #fcd34d; }
     .bag-btn {
       background: #1e293b;
       border: 1px solid #64748b;
@@ -177,15 +178,15 @@
       font-size: 13px;
       font-weight: 700;
     }
-    .re2-top-row {
+    .top-row {
       display: flex;
       gap: 12px;
-      align-items: center;
+      align-items: stretch;
       margin-bottom: 14px;
       flex-wrap: wrap;
     }
     .equip-slot {
-      flex: 1;
+      flex: 1.4;
       min-width: 190px;
       background: #0b0e16;
       border: 2px dashed #64748b;
@@ -200,6 +201,17 @@
       border-color: #fbbf24;
       background: rgba(251, 191, 36, 0.12);
     }
+    .key-counter-box {
+      flex: 1;
+      min-width: 140px;
+      background: #0b0e16;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
     .equip-label {
       font-size: 11px;
       text-transform: uppercase;
@@ -208,7 +220,7 @@
     }
     .equip-value { font-size: 15px; font-weight: 700; color: #fde047; }
     .equip-sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
-    .re2-grid {
+    .inv-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
@@ -253,31 +265,20 @@
       transform: scale(1.05);
     }
     .inv-hint { font-size: 12px; color: #94a3b8; margin-top: 10px; line-height: 1.4; }
-    .opt-btn {
-      display: block;
-      width: 100%;
-      text-align: left;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-      background: #1e263b;
-      color: #fff;
-      font-size: 14px;
-    }
   </style>
 </head>
 <body>
   <div class="hud">
     <div>HP: <span id="hp">100</span></div>
     <div>Патроны: <span id="ammo">14</span></div>
+    <div class="keys-badge">🔑 Ключи: <span id="keysCount">0</span></div>
     <div class="equipped-badge">В руках: <span id="equippedName">Пистолет</span></div>
     <div>Очки: <span id="score">0</span></div>
     <button class="bag-btn" id="btnBag">🎒 Сумка</button>
   </div>
 
   <canvas id="game" width="800" height="500"></canvas>
-  <div class="status-msg" id="msg">Реворк 0.2: открой 🎒 Сумку, перетащи дробовик в слот оружия и испытай его в лесу!</div>
+  <div class="status-msg" id="msg">Реворк 0.3: убирай охранников, подбирай ключи и открывай сундуки!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -292,30 +293,27 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="riddleModal">
-    <div class="modal">
-      <div class="modal-header"><h3>Загадка сундука теней</h3></div>
-      <p id="riddleText" style="margin:0 0 14px;line-height:1.45;"></p>
-      <div id="riddleOptions"></div>
-    </div>
-  </div>
-
   <div class="modal-backdrop" id="invModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>🎒 ИНВЕНТАРЬ (RE2)</h3>
+        <h3>🎒 ИНВЕНТАРЬ</h3>
         <button class="close-btn" id="btnCloseInv">Закрыть</button>
       </div>
-      <div class="re2-top-row">
+      <div class="top-row">
         <div class="equip-slot" id="equipWeaponSlot">
           <div class="equip-label">Активное оружие (перетащи сюда)</div>
           <div class="equip-value" id="equipSlotTitle">Пистолет</div>
           <div class="equip-sub" id="equipSlotDesc">Точный выстрел • 1 урон • 1 патрон</div>
         </div>
+        <div class="key-counter-box">
+          <div class="equip-label">Связка ключей</div>
+          <div class="equip-value">🔑 <span id="invKeysCount">0</span></div>
+          <div class="equip-sub">Выпадают из охранников</div>
+        </div>
       </div>
-      <div class="re2-grid" id="invGrid"></div>
+      <div class="inv-grid" id="invGrid"></div>
       <div class="inv-hint">
-        Перетащи <b>Дробовик</b> на блок <b>«Активное оружие»</b> (или нажми на предмет), чтобы взять его в руки. Кнопка <b>НОЖ</b> появится после того, как найдёшь нож в сундуке с загадкой.
+        Перетащи <b>Дробовик</b> в слот <b>«Активное оружие»</b> (или нажми на него), чтобы сменить пушку. Ключи падают с побеждённых охранников и открывают запертые сундуки.
       </div>
     </div>
   </div>
@@ -326,15 +324,13 @@
 
     const hpEl = document.getElementById("hp");
     const ammoEl = document.getElementById("ammo");
+    const keysCountEl = document.getElementById("keysCount");
+    const invKeysCountEl = document.getElementById("invKeysCount");
     const equippedNameEl = document.getElementById("equippedName");
     const scoreEl = document.getElementById("score");
     const msgEl = document.getElementById("msg");
     const btnKnife = document.getElementById("btnKnife");
     const btnGun = document.getElementById("btnGun");
-
-    const riddleModal = document.getElementById("riddleModal");
-    const riddleText = document.getElementById("riddleText");
-    const riddleOptions = document.getElementById("riddleOptions");
 
     const invModal = document.getElementById("invModal");
     const invGrid = document.getElementById("invGrid");
@@ -354,13 +350,6 @@
       { x: 240, y: 185, w: 130, h: 16, main: false }
     ];
 
-    const riddles = [
-      { q: "В лесу без рук, без ног, а ветками машет?", options: ["Дерево", "Ручей", "Камень"], answer: 0 },
-      { q: "Рыжий зверь в лесу живёт, но не зверь и не кот — в ветвях скачет?", options: ["Белка", "Волк", "Ёж"], answer: 0 },
-      { q: "Стоит в лесу на одной ножке, на голове — шляпка?", options: ["Гриб", "Пень", "Мох"], answer: 0 },
-      { q: "Что в лесу растёт вниз головой?", options: ["Сосулька", "Папоротник", "Кора"], answer: 0 }
-    ];
-
     const WEAPON_SPECS = {
       pistol: { id: "pistol", name: "Пистолет", shortBtn: "ПИСТОЛЕТ", desc: "Точный выстрел • 1 урон • 1 патрон", widthCells: 1 },
       shotgun: { id: "shotgun", name: "Дробовик", shortBtn: "ДРОБОВИК", desc: "Веер из 5 дробин • мощный урон • 2 патрона", widthCells: 2 },
@@ -369,9 +358,11 @@
 
     let paused = false;
     let score = 0;
+    let keys = 0;
     let bullets = [];
     let guards = [];
     let chests = [];
+    let droppedKeys = [];
     let animTime = 0;
     let knifeUnlocked = false;
     let foundKnifeInStage = false;
@@ -391,6 +382,7 @@
       equippedFirearm = "pistol";
       knifeUnlocked = false;
       foundKnifeInStage = false;
+      keys = 0;
       btnKnife.classList.remove("unlocked");
       inventoryItems = [
         { uid: "shotgun_1", type: "shotgun", label: "🔫 Дробовик", cells: 2, col: 0, row: 0 }
@@ -410,6 +402,7 @@
       player.x = 75; player.y = GROUND_Y; player.vx = 0; player.vy = 0;
       player.onGround = true; player.facing = 1; player.hp = 100; player.ammo = 14;
       bullets = [];
+      droppedKeys = [];
       foundKnifeInStage = false;
       if (!keepInventory) resetInventory();
       else syncWeaponHud();
@@ -420,11 +413,10 @@
         { x: 640, y: GROUND_Y, minX: 500, maxX: 760, vx: 1.55, hp: 4, hitCooldown: 0, walkPhase: 3 }
       ];
 
-      const pool = [...riddles].sort(() => Math.random() - 0.5);
       chests = [
-        { x: 305, y: 185, opened: false, hasRiddle: true, riddle: pool[0], givesKnife: true },
-        { x: 665, y: 340, opened: false, hasRiddle: false, riddle: null, givesKnife: false },
-        { x: 720, y: GROUND_Y, opened: false, hasRiddle: true, riddle: pool[1], givesKnife: false }
+        { x: 305, y: 185, opened: false, givesKnife: true },
+        { x: 665, y: 340, opened: false, givesKnife: false },
+        { x: 720, y: GROUND_Y, opened: false, givesKnife: false }
       ];
       updateHud();
     }
@@ -432,6 +424,8 @@
     function updateHud() {
       hpEl.textContent = Math.max(0, Math.round(player.hp));
       ammoEl.textContent = player.ammo;
+      keysCountEl.textContent = keys;
+      invKeysCountEl.textContent = keys;
       scoreEl.textContent = score;
     }
 
@@ -463,7 +457,7 @@
       if (spot) {
         inventoryItems.push({ uid: "knife_1", type: "knife", label: "🗡️ Нож", cells: 1, col: spot.col, row: spot.row });
       }
-      setMsg("Найден боевой нож! Кнопка НОЖ теперь доступна.");
+      setMsg("В сундуке найден боевой нож! Появилась кнопка НОЖ.");
     }
 
     function equipItemFromInventory(item) {
@@ -502,6 +496,7 @@
 
     function renderInventory() {
       syncWeaponHud();
+      invKeysCountEl.textContent = keys;
       invGrid.innerHTML = "";
       for (let r = 0; r < GRID_ROWS; r++) {
         for (let c = 0; c < GRID_COLS; c++) {
@@ -583,7 +578,6 @@
     });
 
     function openInventory() {
-      if (riddleModal.style.display === "flex") return;
       paused = true;
       renderInventory();
       invModal.style.display = "flex";
@@ -601,6 +595,25 @@
       }
     }
 
+    function dropKeyAt(x, y) {
+      droppedKeys.push({
+        x: Math.max(24, Math.min(canvas.width - 24, x)),
+        y,
+        bobPhase: 0
+      });
+    }
+
+    function defeatGuard(index) {
+      const g = guards[index];
+      guards.splice(index, 1);
+      score += 70;
+      player.ammo += 3;
+      dropKeyAt(g.x, g.y);
+      setMsg("Охранник повержен! Выпал ключ 🔑 (+70 очков, +3 патрона)");
+      updateHud();
+      checkStageState();
+    }
+
     function useKnife() {
       if (paused || !knifeUnlocked || player.knifeCooldown > 0) return;
       player.knifeTimer = 10;
@@ -615,15 +628,11 @@
           g.x += player.facing * 24;
           hitAny = true;
           if (g.hp <= 0) {
-            guards.splice(i, 1);
-            score += 70;
-            player.ammo += 3;
-            setMsg("Удар ножом! Охранник повержен (+70 очков, +3 патрона)");
+            defeatGuard(i);
           } else {
             setMsg("Нож нанёс 2 урона!");
+            updateHud();
           }
-          updateHud();
-          checkStageState();
         }
       }
       if (!hitAny) setMsg("Взмах ножом");
@@ -651,7 +660,7 @@
         updateHud();
         return;
       }
-      if (player.ammo <= 0) { setMsg("Патроны закончились! Открой сундук или возьми нож"); return; }
+      if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника ножом"); return; }
       player.ammo -= 1;
       player.gunCooldown = 14;
       bullets.push({
@@ -667,44 +676,30 @@
       updateHud();
     }
 
-    function openRiddleModal(chest) {
-      paused = true;
-      riddleText.textContent = chest.riddle.q;
-      riddleOptions.innerHTML = "";
-      chest.riddle.options.forEach((option, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "opt-btn";
-        btn.textContent = option;
-        btn.onclick = () => {
-          riddleModal.style.display = "none";
-          paused = false;
-          chest.opened = true;
-          if (idx === chest.riddle.answer) {
-            score += 120; player.ammo += 6; player.hp = Math.min(100, player.hp + 15);
-            if (chest.givesKnife && !foundKnifeInStage) { foundKnifeInStage = true; unlockKnifeItem(); }
-            else setMsg("Верно! +120 очков, +6 патронов, +15 HP");
-          } else {
-            player.hp -= 15;
-            setMsg("Неверно! Лесная ловушка ударила на -15 HP");
-          }
-          updateHud();
-          checkStageState();
-        };
-        riddleOptions.appendChild(btn);
-      });
-      riddleModal.style.display = "flex";
-    }
-
     function interactChest() {
       if (paused) return;
       const near = chests.find(c => !c.opened && Math.hypot(c.x - player.x, c.y - player.y) < 48);
-      if (!near) { setMsg("Подойди ближе к сундуку"); return; }
-      if (near.hasRiddle && near.riddle) openRiddleModal(near);
-      else {
-        near.opened = true; score += 75; player.ammo += 5;
-        setMsg("Сундук открыт! +75 очков и +5 патронов");
-        updateHud(); checkStageState();
+      if (!near) {
+        setMsg("Подойди ближе к запертому сундуку");
+        return;
       }
+      if (keys <= 0) {
+        setMsg("Нужен ключ 🔑! Выбей ключ из охранника");
+        return;
+      }
+      keys -= 1;
+      near.opened = true;
+      score += 90;
+      player.ammo += 5;
+      player.hp = Math.min(100, player.hp + 15);
+      if (near.givesKnife && !foundKnifeInStage) {
+        foundKnifeInStage = true;
+        unlockKnifeItem();
+      } else {
+        setMsg("Сундук открыт ключом! +90 очков, +5 патронов, +15 HP");
+      }
+      updateHud();
+      checkStageState();
     }
 
     function checkStageState() {
@@ -714,9 +709,9 @@
         spawnStage(false);
         return;
       }
-      if (guards.length === 0 && chests.every(c => c.opened)) {
+      if (guards.length === 0 && droppedKeys.length === 0 && chests.every(c => c.opened)) {
         score += 200;
-        setMsg("Лесной участок зачищен! +200 очков — новый раунд");
+        setMsg("Лесной участок зачищен и все сундуки открыты! +200 очков");
         spawnStage(true);
       }
     }
@@ -748,6 +743,19 @@
         }
       }
 
+      // Подбор выпавших ключей
+      for (let i = droppedKeys.length - 1; i >= 0; i--) {
+        const dk = droppedKeys[i];
+        dk.bobPhase += 0.12;
+        if (Math.hypot(dk.x - player.x, dk.y - 14 - (player.y - 22)) < 36) {
+          droppedKeys.splice(i, 1);
+          keys += 1;
+          setMsg("Подобран ключ 🔑! Подойди к сундуку и нажми СУНДУК");
+          updateHud();
+          checkStageState();
+        }
+      }
+
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
         b.x += b.vx; b.y += b.vy; b.life -= 1;
@@ -759,9 +767,13 @@
               g.hp -= b.dmg;
               g.x += Math.sign(b.vx) * (b.isPellet ? 22 : 13);
               removeBullet = true;
-              if (g.hp <= 0) { guards.splice(j, 1); score += 65; setMsg("Охранник повержен! (+65 очков)"); }
-              else setMsg(b.isPellet ? "Дробь ударила охранника!" : "Попадание из пистолета!");
-              updateHud(); checkStageState(); break;
+              if (g.hp <= 0) {
+                defeatGuard(j);
+              } else {
+                setMsg(b.isPellet ? "Дробь ударила охранника!" : "Попадание из пистолета!");
+                updateHud();
+              }
+              break;
             }
           }
         }
@@ -892,7 +904,26 @@
         ctx.fillStyle = c.opened ? "#27272a" : "#78350f"; ctx.fillRect(-13, -18, 26, 18);
         ctx.strokeStyle = c.opened ? "#71717a" : "#fbbf24"; ctx.lineWidth = 2; ctx.strokeRect(-13, -18, 26, 18);
         ctx.fillStyle = c.opened ? "#a1a1aa" : "#fef08a"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(c.opened ? "✓" : (c.hasRiddle ? "?" : "★"), 0, -5);
+        ctx.fillText(c.opened ? "✓" : "🔑", 0, -5);
+        ctx.restore();
+      }
+    }
+
+    function drawDroppedKeys() {
+      for (const dk of droppedKeys) {
+        const floatY = dk.y - 10 + Math.sin(dk.bobPhase) * 3;
+        ctx.save();
+        ctx.translate(dk.x, floatY);
+        ctx.fillStyle = "#fde047";
+        ctx.shadowColor = "#f59e0b";
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(-5, 0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(-1, -1.5, 11, 3);
+        ctx.fillRect(6, 1.5, 2.5, 3);
+        ctx.fillRect(9, 1.5, 2.5, 3);
+        ctx.shadowBlur = 0;
         ctx.restore();
       }
     }
@@ -910,6 +941,7 @@
     function draw() {
       drawShadowForestBackground();
       drawChests();
+      drawDroppedKeys();
       drawShadowGuards();
       drawShadowFighter();
       drawBullets();
