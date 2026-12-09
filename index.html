@@ -34,9 +34,7 @@
       font-size: 13px;
       font-weight: 600;
     }
-    .equipped-badge {
-      color: #fbbf24;
-    }
+    .equipped-badge { color: #fbbf24; }
     .bag-btn {
       background: #1e293b;
       border: 1px solid #64748b;
@@ -49,9 +47,7 @@
       align-items: center;
       gap: 6px;
     }
-    .bag-btn:active {
-      background: #334155;
-    }
+    .bag-btn:active { background: #334155; }
     canvas {
       width: 100%;
       max-width: 780px;
@@ -83,10 +79,7 @@
       align-items: center;
       gap: 8px;
     }
-    button {
-      touch-action: manipulation;
-      cursor: pointer;
-    }
+    button { touch-action: manipulation; cursor: pointer; }
     .btn-move {
       width: 60px;
       height: 60px;
@@ -120,7 +113,7 @@
       color: #fff;
       font-size: 12px;
       font-weight: 700;
-      display: none; /* Появляется только после получения ножа */
+      display: none;
     }
     .btn-knife.unlocked {
       display: inline-flex;
@@ -147,8 +140,6 @@
       font-size: 12px;
       font-weight: 700;
     }
-
-    /* Модальные окна (загадки + инвентарь в стиле RE2) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -176,12 +167,7 @@
       border-bottom: 1px solid #263047;
       padding-bottom: 8px;
     }
-    .modal-header h3 {
-      margin: 0;
-      font-size: 17px;
-      color: #fbbf24;
-      letter-spacing: 0.4px;
-    }
+    .modal-header h3 { margin: 0; font-size: 17px; color: #fbbf24; }
     .close-btn {
       background: #1e293b;
       border: 1px solid #475569;
@@ -209,7 +195,6 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      transition: border-color 0.15s, background 0.15s;
     }
     .equip-slot.drag-over {
       border-color: #fbbf24;
@@ -220,18 +205,9 @@
       text-transform: uppercase;
       color: #94a3b8;
       margin-bottom: 4px;
-      letter-spacing: 0.6px;
     }
-    .equip-value {
-      font-size: 15px;
-      font-weight: 700;
-      color: #fde047;
-    }
-    .equip-sub {
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
+    .equip-value { font-size: 15px; font-weight: 700; color: #fde047; }
+    .equip-sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
     .re2-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -266,15 +242,9 @@
       text-align: center;
       cursor: grab;
       touch-action: none;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
     }
-    .item-card.wide {
-      width: calc(200% + 8px);
-      z-index: 4;
-    }
-    .item-card.single {
-      width: 100%;
-    }
+    .item-card.wide { width: calc(200% + 8px); z-index: 4; }
+    .item-card.single { width: 100%; }
     .item-card.dragging {
       position: fixed;
       z-index: 99;
@@ -282,12 +252,7 @@
       opacity: 0.92;
       transform: scale(1.05);
     }
-    .inv-hint {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 10px;
-      line-height: 1.4;
-    }
+    .inv-hint { font-size: 12px; color: #94a3b8; margin-top: 10px; line-height: 1.4; }
     .opt-btn {
       display: block;
       width: 100%;
@@ -300,7 +265,6 @@
       color: #fff;
       font-size: 14px;
     }
-    .opt-btn:hover { background: #2c3857; }
   </style>
 </head>
 <body>
@@ -324,40 +288,34 @@
     <div class="combat-btns">
       <button class="btn-jump" id="btnJump">ПРЫЖОК</button>
       <button class="btn-knife" id="btnKnife">НОЖ</button>
-      <button class="btn-gun" id="btnGun">ОГОНЬ</button>
+      <button class="btn-gun" id="btnGun">ПИСТОЛЕТ</button>
     </div>
   </div>
 
-  <!-- Модальное окно загадки -->
   <div class="modal-backdrop" id="riddleModal">
     <div class="modal">
-      <div class="modal-header">
-        <h3>Загадка сундука теней</h3>
-      </div>
+      <div class="modal-header"><h3>Загадка сундука теней</h3></div>
       <p id="riddleText" style="margin:0 0 14px;line-height:1.45;"></p>
       <div id="riddleOptions"></div>
     </div>
   </div>
 
-  <!-- Модальное окно инвентаря в стиле Resident Evil 2 -->
   <div class="modal-backdrop" id="invModal">
     <div class="modal">
       <div class="modal-header">
         <h3>🎒 ИНВЕНТАРЬ (RE2)</h3>
         <button class="close-btn" id="btnCloseInv">Закрыть</button>
       </div>
-
       <div class="re2-top-row">
         <div class="equip-slot" id="equipWeaponSlot">
           <div class="equip-label">Активное оружие (перетащи сюда)</div>
           <div class="equip-value" id="equipSlotTitle">Пистолет</div>
-          <div class="equip-sub" id="equipSlotDesc">Одиночный выстрел • 1 урон</div>
+          <div class="equip-sub" id="equipSlotDesc">Точный выстрел • 1 урон • 1 патрон</div>
         </div>
       </div>
-
       <div class="re2-grid" id="invGrid"></div>
       <div class="inv-hint">
-        Перетащи <b>Дробовик</b> на блок <b>«Активное оружие»</b> (или нажми на предмет), чтобы взять его в руки. Кнопка <b>НОЖ</b> появится только после того, как найдёшь нож в лесу.
+        Перетащи <b>Дробовик</b> на блок <b>«Активное оружие»</b> (или нажми на предмет), чтобы взять его в руки. Кнопка <b>НОЖ</b> появится после того, как найдёшь нож в сундуке с загадкой.
       </div>
     </div>
   </div>
@@ -380,7 +338,6 @@
 
     const invModal = document.getElementById("invModal");
     const invGrid = document.getElementById("invGrid");
-    const equipWeaponSlot = document.getElementById("equipWeaponSlot");
     const equipSlotTitle = document.getElementById("equipSlotTitle");
     const equipSlotDesc = document.getElementById("equipSlotDesc");
 
@@ -398,50 +355,16 @@
     ];
 
     const riddles = [
-      {
-        q: "В лесу без рук, без ног, а ветками машет?",
-        options: ["Дерево", "Ручей", "Камень"],
-        answer: 0
-      },
-      {
-        q: "Рыжий зверь в лесу живёт, но не зверь и не кот — в ветвях скачет?",
-        options: ["Белка", "Волк", "Ёж"],
-        answer: 0
-      },
-      {
-        q: "Стоит в лесу на одной ножке, на голове — шляпка?",
-        options: ["Гриб", "Пень", "Мох"],
-        answer: 0
-      },
-      {
-        q: "Что в лесу растёт вниз головой?",
-        options: ["Сосулька", "Папоротник", "Кора"],
-        answer: 0
-      }
+      { q: "В лесу без рук, без ног, а ветками машет?", options: ["Дерево", "Ручей", "Камень"], answer: 0 },
+      { q: "Рыжий зверь в лесу живёт, но не зверь и не кот — в ветвях скачет?", options: ["Белка", "Волк", "Ёж"], answer: 0 },
+      { q: "Стоит в лесу на одной ножке, на голове — шляпка?", options: ["Гриб", "Пень", "Мох"], answer: 0 },
+      { q: "Что в лесу растёт вниз головой?", options: ["Сосулька", "Папоротник", "Кора"], answer: 0 }
     ];
 
     const WEAPON_SPECS = {
-      pistol: {
-        id: "pistol",
-        name: "Пистолет",
-        shortBtn: "ПИСТОЛЕТ",
-        desc: "Точный выстрел • 1 урон • 1 патрон",
-        widthCells: 1
-      },
-      shotgun: {
-        id: "shotgun",
-        name: "Дробовик",
-        shortBtn: "ДРОБОВИК",
-        desc: "Веер из 5 дробин • мощный урон • 2 патрона",
-        widthCells: 2
-      },
-      knife: {
-        id: "knife",
-        name: "Боевой нож",
-        shortBtn: "НОЖ",
-        desc: "Ближний удар без траты патронов",
-        widthCells: 1
-      }
+      pistol: { id: "pistol", name: "Пистолет", shortBtn: "ПИСТОЛЕТ", desc: "Точный выстрел • 1 урон • 1 патрон", widthCells: 1 },
+      shotgun: { id: "shotgun", name: "Дробовик", shortBtn: "ДРОБОВИК", desc: "Веер из 5 дробин • мощный урон • 2 патрона", widthCells: 2 },
+      knife: { id: "knife", name: "Боевой нож", shortBtn: "НОЖ", desc: "Ближний удар без траты патронов", widthCells: 1 }
     };
 
     let paused = false;
@@ -452,27 +375,16 @@
     let animTime = 0;
     let knifeUnlocked = false;
     let foundKnifeInStage = false;
-
-    // Инвентарь RE2: активное оружие + предметы в сетке 4x2
-    let equippedFirearm = "pistol"; // "pistol" или "shotgun"
+    let equippedFirearm = "pistol";
     let inventoryItems = [];
 
     const input = { left: false, right: false };
 
     const player = {
-      x: 75,
-      y: GROUND_Y,
-      vx: 0,
-      vy: 0,
-      speed: 4.2,
-      jumpPower: -12.7,
-      onGround: false,
-      facing: 1,
-      hp: 100,
-      ammo: 14,
-      knifeTimer: 0,
-      knifeCooldown: 0,
-      gunCooldown: 0
+      x: 75, y: GROUND_Y, vx: 0, vy: 0,
+      speed: 4.2, jumpPower: -12.7, onGround: false, facing: 1,
+      hp: 100, ammo: 14,
+      knifeTimer: 0, knifeCooldown: 0, gunCooldown: 0
     };
 
     function resetInventory() {
@@ -481,14 +393,7 @@
       foundKnifeInStage = false;
       btnKnife.classList.remove("unlocked");
       inventoryItems = [
-        {
-          uid: "shotgun_1",
-          type: "shotgun",
-          label: "🔫 Дробовик",
-          cells: 2,
-          col: 0,
-          row: 0
-        }
+        { uid: "shotgun_1", type: "shotgun", label: "🔫 Дробовик", cells: 2, col: 0, row: 0 }
       ];
       syncWeaponHud();
     }
@@ -502,22 +407,12 @@
     }
 
     function spawnStage(keepInventory = false) {
-      player.x = 75;
-      player.y = GROUND_Y;
-      player.vx = 0;
-      player.vy = 0;
-      player.onGround = true;
-      player.facing = 1;
-      player.hp = 100;
-      player.ammo = 14;
+      player.x = 75; player.y = GROUND_Y; player.vx = 0; player.vy = 0;
+      player.onGround = true; player.facing = 1; player.hp = 100; player.ammo = 14;
       bullets = [];
       foundKnifeInStage = false;
-
-      if (!keepInventory) {
-        resetInventory();
-      } else {
-        syncWeaponHud();
-      }
+      if (!keepInventory) resetInventory();
+      else syncWeaponHud();
 
       guards = [
         { x: 265, y: 345, minX: 175, maxX: 300, vx: 1.35, hp: 3, hitCooldown: 0, walkPhase: 0 },
@@ -531,7 +426,6 @@
         { x: 665, y: 340, opened: false, hasRiddle: false, riddle: null, givesKnife: false },
         { x: 720, y: GROUND_Y, opened: false, hasRiddle: true, riddle: pool[1], givesKnife: false }
       ];
-
       updateHud();
     }
 
@@ -541,9 +435,7 @@
       scoreEl.textContent = score;
     }
 
-    function setMsg(text) {
-      msgEl.textContent = text;
-    }
+    function setMsg(text) { msgEl.textContent = text; }
 
     function findFreeCell(cellsNeeded, ignoreUid = null) {
       for (let r = 0; r < GRID_ROWS; r++) {
@@ -554,10 +446,7 @@
             if (item.row === r) {
               const itemEnd = item.col + item.cells - 1;
               const targetEnd = c + cellsNeeded - 1;
-              if (!(targetEnd < item.col || c > itemEnd)) {
-                blocked = true;
-                break;
-              }
+              if (!(targetEnd < item.col || c > itemEnd)) { blocked = true; break; }
             }
           }
           if (!blocked) return { row: r, col: c };
@@ -572,14 +461,7 @@
       btnKnife.classList.add("unlocked");
       const spot = findFreeCell(1);
       if (spot) {
-        inventoryItems.push({
-          uid: "knife_1",
-          type: "knife",
-          label: "🗡️ Нож",
-          cells: 1,
-          col: spot.col,
-          row: spot.row
-        });
+        inventoryItems.push({ uid: "knife_1", type: "knife", label: "🗡️ Нож", cells: 1, col: spot.col, row: spot.row });
       }
       setMsg("Найден боевой нож! Кнопка НОЖ теперь доступна.");
     }
@@ -593,7 +475,6 @@
         renderInventory();
         return;
       }
-
       if (item.type === "shotgun" || item.type === "pistol") {
         const previousWeapon = equippedFirearm;
         equippedFirearm = item.type;
@@ -622,7 +503,6 @@
     function renderInventory() {
       syncWeaponHud();
       invGrid.innerHTML = "";
-
       for (let r = 0; r < GRID_ROWS; r++) {
         for (let c = 0; c < GRID_COLS; c++) {
           const cell = document.createElement("div");
@@ -639,15 +519,12 @@
             attachDragHandlers(card, item);
             cell.appendChild(card);
           }
-
           invGrid.appendChild(cell);
         }
       }
     }
 
-    // Перетаскивание предметов в инвентаре (работает и на тачскрине планшета, и мышью)
     let activeDrag = null;
-
     function attachDragHandlers(cardEl, item) {
       cardEl.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
@@ -659,31 +536,20 @@
         ghost.style.left = `${e.clientX - rect.width / 2}px`;
         ghost.style.top = `${e.clientY - rect.height / 2}px`;
         document.body.appendChild(ghost);
-
-        activeDrag = {
-          item,
-          ghost,
-          startX: e.clientX,
-          startY: e.clientY,
-          moved: false
-        };
+        activeDrag = { item, ghost, startX: e.clientX, startY: e.clientY, moved: false };
       });
     }
 
     window.addEventListener("pointermove", (e) => {
       if (!activeDrag) return;
-      if (Math.hypot(e.clientX - activeDrag.startX, e.clientY - activeDrag.startY) > 6) {
-        activeDrag.moved = true;
-      }
+      if (Math.hypot(e.clientX - activeDrag.startX, e.clientY - activeDrag.startY) > 6) activeDrag.moved = true;
       const w = parseFloat(activeDrag.ghost.style.width) || 90;
       const h = parseFloat(activeDrag.ghost.style.height) || 56;
       activeDrag.ghost.style.left = `${e.clientX - w / 2}px`;
       activeDrag.ghost.style.top = `${e.clientY - h / 2}px`;
-
       document.querySelectorAll(".grid-cell, .equip-slot").forEach(el => el.classList.remove("drag-over"));
       const target = document.elementFromPoint(e.clientX, e.clientY);
-      if (!target) return;
-      const dropZone = target.closest(".grid-cell, .equip-slot");
+      const dropZone = target && target.closest(".grid-cell, .equip-slot");
       if (dropZone) dropZone.classList.add("drag-over");
     });
 
@@ -694,18 +560,10 @@
       document.querySelectorAll(".grid-cell, .equip-slot").forEach(el => el.classList.remove("drag-over"));
       activeDrag = null;
 
-      if (!moved) {
-        equipItemFromInventory(item);
-        return;
-      }
-
+      if (!moved) { equipItemFromInventory(item); return; }
       const target = document.elementFromPoint(e.clientX, e.clientY);
       if (!target) return;
-
-      if (target.closest(".equip-slot")) {
-        equipItemFromInventory(item);
-        return;
-      }
+      if (target.closest(".equip-slot")) { equipItemFromInventory(item); return; }
 
       const cell = target.closest(".grid-cell");
       if (cell) {
@@ -717,17 +575,10 @@
           if (other.row === targetRow) {
             const oEnd = other.col + other.cells - 1;
             const tEnd = targetCol + item.cells - 1;
-            if (!(tEnd < other.col || targetCol > oEnd)) {
-              conflict = true;
-              break;
-            }
+            if (!(tEnd < other.col || targetCol > oEnd)) { conflict = true; break; }
           }
         }
-        if (!conflict) {
-          item.row = targetRow;
-          item.col = targetCol;
-          renderInventory();
-        }
+        if (!conflict) { item.row = targetRow; item.col = targetCol; renderInventory(); }
       }
     });
 
@@ -744,8 +595,7 @@
     }
 
     function jump() {
-      if (paused) return;
-      if (player.onGround) {
+      if (!paused && player.onGround) {
         player.vy = player.jumpPower;
         player.onGround = false;
       }
@@ -755,16 +605,12 @@
       if (paused || !knifeUnlocked || player.knifeCooldown > 0) return;
       player.knifeTimer = 10;
       player.knifeCooldown = 15;
-
       const hitX = player.x + player.facing * 34;
       const hitY = player.y - 25;
       let hitAny = false;
-
       for (let i = guards.length - 1; i >= 0; i--) {
         const g = guards[i];
-        const dx = Math.abs(g.x - hitX);
-        const dy = Math.abs((g.y - 24) - hitY);
-        if (dx < 36 && dy < 38) {
+        if (Math.abs(g.x - hitX) < 36 && Math.abs((g.y - 24) - hitY) < 38) {
           g.hp -= 2;
           g.x += player.facing * 24;
           hitAny = true;
@@ -780,28 +626,21 @@
           checkStageState();
         }
       }
-
       if (!hitAny) setMsg("Взмах ножом");
     }
 
     function fireEquippedWeapon() {
       if (paused || player.gunCooldown > 0) return;
-
       if (equippedFirearm === "shotgun") {
-        if (player.ammo < 2) {
-          setMsg("Для дробовика нужно минимум 2 патрона!");
-          return;
-        }
+        if (player.ammo < 2) { setMsg("Для дробовика нужно минимум 2 патрона!"); return; }
         player.ammo -= 2;
         player.gunCooldown = 26;
-        const spreadAngles = [-0.14, -0.07, 0, 0.07, 0.14];
-        for (const ang of spreadAngles) {
+        for (const ang of [-0.14, -0.07, 0, 0.07, 0.14]) {
           const speed = 9.5 + (Math.random() - 0.5) * 1.2;
-          const dirSign = player.facing;
           bullets.push({
-            x: player.x + dirSign * 26,
+            x: player.x + player.facing * 26,
             y: player.y - 30,
-            vx: Math.cos(ang) * speed * dirSign,
+            vx: Math.cos(ang) * speed * player.facing,
             vy: Math.sin(ang) * speed,
             dmg: 1,
             life: 32,
@@ -812,12 +651,7 @@
         updateHud();
         return;
       }
-
-      // Простой пистолет по умолчанию
-      if (player.ammo <= 0) {
-        setMsg("Патроны закончились! Открой сундук или возьми нож");
-        return;
-      }
+      if (player.ammo <= 0) { setMsg("Патроны закончились! Открой сундук или возьми нож"); return; }
       player.ammo -= 1;
       player.gunCooldown = 14;
       bullets.push({
@@ -837,7 +671,6 @@
       paused = true;
       riddleText.textContent = chest.riddle.q;
       riddleOptions.innerHTML = "";
-
       chest.riddle.options.forEach((option, idx) => {
         const btn = document.createElement("button");
         btn.className = "opt-btn";
@@ -847,15 +680,9 @@
           paused = false;
           chest.opened = true;
           if (idx === chest.riddle.answer) {
-            score += 120;
-            player.ammo += 6;
-            player.hp = Math.min(100, player.hp + 15);
-            if (chest.givesKnife && !foundKnifeInStage) {
-              foundKnifeInStage = true;
-              unlockKnifeItem();
-            } else {
-              setMsg("Верно! +120 очков, +6 патронов, +15 HP");
-            }
+            score += 120; player.ammo += 6; player.hp = Math.min(100, player.hp + 15);
+            if (chest.givesKnife && !foundKnifeInStage) { foundKnifeInStage = true; unlockKnifeItem(); }
+            else setMsg("Верно! +120 очков, +6 патронов, +15 HP");
           } else {
             player.hp -= 15;
             setMsg("Неверно! Лесная ловушка ударила на -15 HP");
@@ -865,28 +692,18 @@
         };
         riddleOptions.appendChild(btn);
       });
-
       riddleModal.style.display = "flex";
     }
 
     function interactChest() {
       if (paused) return;
-      const near = chests.find(
-        c => !c.opened && Math.hypot(c.x - player.x, c.y - player.y) < 48
-      );
-      if (!near) {
-        setMsg("Подойди ближе к сундуку");
-        return;
-      }
-      if (near.hasRiddle && near.riddle) {
-        openRiddleModal(near);
-      } else {
-        near.opened = true;
-        score += 75;
-        player.ammo += 5;
+      const near = chests.find(c => !c.opened && Math.hypot(c.x - player.x, c.y - player.y) < 48);
+      if (!near) { setMsg("Подойди ближе к сундуку"); return; }
+      if (near.hasRiddle && near.riddle) openRiddleModal(near);
+      else {
+        near.opened = true; score += 75; player.ammo += 5;
         setMsg("Сундук открыт! +75 очков и +5 патронов");
-        updateHud();
-        checkStageState();
+        updateHud(); checkStageState();
       }
     }
 
@@ -907,7 +724,6 @@
     function update() {
       if (paused) return;
       animTime += 0.17;
-
       if (player.knifeTimer > 0) player.knifeTimer--;
       if (player.knifeCooldown > 0) player.knifeCooldown--;
       if (player.gunCooldown > 0) player.gunCooldown--;
@@ -915,14 +731,8 @@
       let moveDir = 0;
       if (input.left) moveDir -= 1;
       if (input.right) moveDir += 1;
-
-      if (moveDir !== 0) {
-        player.facing = moveDir;
-        player.vx = moveDir * player.speed;
-      } else {
-        player.vx *= 0.72;
-        if (Math.abs(player.vx) < 0.15) player.vx = 0;
-      }
+      if (moveDir !== 0) { player.facing = moveDir; player.vx = moveDir * player.speed; }
+      else { player.vx *= 0.72; if (Math.abs(player.vx) < 0.15) player.vx = 0; }
 
       const prevY = player.y;
       player.x = Math.max(22, Math.min(canvas.width - 22, player.x + player.vx));
@@ -932,23 +742,16 @@
       player.onGround = false;
       if (player.vy >= 0) {
         for (const p of platforms) {
-          const withinX = player.x >= p.x - 8 && player.x <= p.x + p.w + 8;
-          if (withinX && prevY <= p.y + 6 && player.y >= p.y) {
-            player.y = p.y;
-            player.vy = 0;
-            player.onGround = true;
-            break;
+          if (player.x >= p.x - 8 && player.x <= p.x + p.w + 8 && prevY <= p.y + 6 && player.y >= p.y) {
+            player.y = p.y; player.vy = 0; player.onGround = true; break;
           }
         }
       }
 
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
-        b.x += b.vx;
-        b.y += b.vy;
-        b.life -= 1;
+        b.x += b.vx; b.y += b.vy; b.life -= 1;
         let removeBullet = b.life <= 0 || b.x < 0 || b.x > canvas.width;
-
         if (!removeBullet) {
           for (let j = guards.length - 1; j >= 0; j--) {
             const g = guards[j];
@@ -956,275 +759,139 @@
               g.hp -= b.dmg;
               g.x += Math.sign(b.vx) * (b.isPellet ? 22 : 13);
               removeBullet = true;
-              if (g.hp <= 0) {
-                guards.splice(j, 1);
-                score += 65;
-                setMsg("Охранник повержен! (+65 очков)");
-              } else {
-                setMsg(b.isPellet ? "Дробь ударила охранника!" : "Попадание из пистолета!");
-              }
-              updateHud();
-              checkStageState();
-              break;
+              if (g.hp <= 0) { guards.splice(j, 1); score += 65; setMsg("Охранник повержен! (+65 очков)"); }
+              else setMsg(b.isPellet ? "Дробь ударила охранника!" : "Попадание из пистолета!");
+              updateHud(); checkStageState(); break;
             }
           }
         }
-
         if (removeBullet) bullets.splice(i, 1);
       }
 
       for (const g of guards) {
         if (g.hitCooldown > 0) g.hitCooldown--;
         g.walkPhase += 0.15;
-
         const distToPlayer = Math.hypot(player.x - g.x, player.y - g.y);
         if (distToPlayer < 165 && Math.abs(player.y - g.y) < 55) {
-          const dir = player.x >= g.x ? 1 : -1;
-          g.x += dir * 1.9;
+          g.x += (player.x >= g.x ? 1 : -1) * 1.9;
         } else {
           g.x += g.vx;
           if (g.x < g.minX) { g.x = g.minX; g.vx = Math.abs(g.vx); }
           if (g.x > g.maxX) { g.x = g.maxX; g.vx = -Math.abs(g.vx); }
         }
-
         if (distToPlayer < 28 && Math.abs(player.y - g.y) < 35 && g.hitCooldown === 0) {
-          player.hp -= 15;
-          g.hitCooldown = 45;
+          player.hp -= 15; g.hitCooldown = 45;
           player.vx = (player.x < g.x ? -1 : 1) * 5.2;
           setMsg("Охранник задел тебя! -15 HP");
-          updateHud();
-          checkStageState();
+          updateHud(); checkStageState();
         }
       }
     }
 
     function drawShadowForestBackground() {
       const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-      sky.addColorStop(0, "#121629");
-      sky.addColorStop(0.55, "#261d36");
-      sky.addColorStop(1, "#182428");
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+      sky.addColorStop(0, "#121629"); sky.addColorStop(0.55, "#261d36"); sky.addColorStop(1, "#182428");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, GROUND_Y);
 
       const glow = ctx.createRadialGradient(620, 120, 15, 620, 120, 210);
-      glow.addColorStop(0, "rgba(251, 113, 133, 0.24)");
-      glow.addColorStop(1, "rgba(251, 113, 133, 0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(620, 120, 210, 0, Math.PI * 2);
-      ctx.fill();
+      glow.addColorStop(0, "rgba(251, 113, 133, 0.24)"); glow.addColorStop(1, "rgba(251, 113, 133, 0)");
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(620, 120, 210, 0, Math.PI * 2); ctx.fill();
 
-      const treeXs = [50, 145, 255, 385, 515, 645, 755];
-      for (const tx of treeXs) {
-        ctx.fillStyle = "#0b0e17";
-        ctx.fillRect(tx - 9, 55, 18, GROUND_Y - 55);
-
+      for (const tx of [50, 145, 255, 385, 515, 645, 755]) {
+        ctx.fillStyle = "#0b0e17"; ctx.fillRect(tx - 9, 55, 18, GROUND_Y - 55);
         ctx.fillStyle = "#0e1320";
-        ctx.beginPath();
-        ctx.arc(tx, 62, 42, 0, Math.PI * 2);
-        ctx.arc(tx - 22, 80, 30, 0, Math.PI * 2);
-        ctx.arc(tx + 22, 80, 30, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(tx, 62, 42, 0, Math.PI * 2); ctx.arc(tx - 22, 80, 30, 0, Math.PI * 2); ctx.arc(tx + 22, 80, 30, 0, Math.PI * 2); ctx.fill();
       }
 
       for (const p of platforms) {
         if (p.main) {
-          ctx.fillStyle = "#07090f";
-          ctx.fillRect(p.x, p.y, p.w, p.h);
-          ctx.fillStyle = "#1f293d";
-          ctx.fillRect(p.x, p.y, p.w, 4);
+          ctx.fillStyle = "#07090f"; ctx.fillRect(p.x, p.y, p.w, p.h);
+          ctx.fillStyle = "#1f293d"; ctx.fillRect(p.x, p.y, p.w, 4);
         } else {
-          ctx.fillStyle = "#090c14";
-          ctx.fillRect(p.x, p.y, p.w, p.h);
-          ctx.strokeStyle = "#3b4664";
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
+          ctx.fillStyle = "#090c14"; ctx.fillRect(p.x, p.y, p.w, p.h);
+          ctx.strokeStyle = "#3b4664"; ctx.lineWidth = 1.5; ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
         }
       }
     }
 
     function drawShadowFighter() {
-      ctx.save();
-      ctx.translate(player.x, player.y);
-
+      ctx.save(); ctx.translate(player.x, player.y);
       const moving = Math.abs(player.vx) > 0.3 && player.onGround;
       const inAir = !player.onGround;
       const lean = moving ? player.facing * 0.18 : (inAir ? player.facing * (player.vy < 0 ? -0.14 : 0.14) : 0);
       const bob = moving ? Math.abs(Math.sin(animTime * 1.5)) * 3.5 : 0;
 
-      // Развевающийся шарф/лента
-      ctx.strokeStyle = "#e11d48";
-      ctx.lineWidth = 3;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      const scarfStartX = -player.facing * 4;
-      const scarfStartY = -36 - bob;
-      ctx.moveTo(scarfStartX, scarfStartY);
-      ctx.quadraticCurveTo(
-        scarfStartX - player.facing * 14,
-        scarfStartY - 4 + Math.sin(animTime * 2.2) * 5,
-        scarfStartX - player.facing * 26,
-        scarfStartY + 3 + Math.cos(animTime * 2.2) * 6
-      );
+      ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath();
+      const sx = -player.facing * 4, sy = -36 - bob;
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(sx - player.facing * 14, sy - 4 + Math.sin(animTime * 2.2) * 5, sx - player.facing * 26, sy + 3 + Math.cos(animTime * 2.2) * 6);
       ctx.stroke();
 
       ctx.rotate(lean);
-
-      const sil = "#05070c";
-      const rim = "#38bdf8";
-
+      const sil = "#05070c", rim = "#38bdf8";
       const legA = moving ? Math.sin(animTime * 1.5) * 0.75 : (inAir ? 0.45 : 0.12);
       const legB = moving ? -Math.sin(animTime * 1.5) * 0.75 : (inAir ? -0.55 : -0.12);
 
       function drawLeg(angle, kneeBend) {
         const hipX = 0, hipY = -18 - bob;
-        const kneeX = hipX + Math.sin(angle) * 12;
-        const kneeY = hipY + Math.cos(angle) * 11;
-        const footX = kneeX + Math.sin(angle + kneeBend) * 12;
-        const footY = Math.min(0, kneeY + Math.cos(angle + kneeBend) * 11);
-
-        ctx.strokeStyle = sil;
-        ctx.lineWidth = 6.5;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(hipX, hipY);
-        ctx.lineTo(kneeX, kneeY);
-        ctx.lineTo(footX, footY);
-        ctx.stroke();
+        const kneeX = hipX + Math.sin(angle) * 12, kneeY = hipY + Math.cos(angle) * 11;
+        const footX = kneeX + Math.sin(angle + kneeBend) * 12, footY = Math.min(0, kneeY + Math.cos(angle + kneeBend) * 11);
+        ctx.strokeStyle = sil; ctx.lineWidth = 6.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(kneeX, kneeY); ctx.lineTo(footX, footY); ctx.stroke();
       }
+      drawLeg(legB, -0.35); drawLeg(legA, 0.35);
 
-      drawLeg(legB, -0.35);
-      drawLeg(legA, 0.35);
+      ctx.fillStyle = sil; ctx.beginPath();
+      ctx.moveTo(-7, -18 - bob); ctx.lineTo(-5, -37 - bob); ctx.lineTo(5, -37 - bob); ctx.lineTo(7, -18 - bob);
+      ctx.closePath(); ctx.fill();
 
-      ctx.fillStyle = sil;
-      ctx.beginPath();
-      ctx.moveTo(-7, -18 - bob);
-      ctx.lineTo(-5, -37 - bob);
-      ctx.lineTo(5, -37 - bob);
-      ctx.lineTo(7, -18 - bob);
-      ctx.closePath();
-      ctx.fill();
+      ctx.fillStyle = sil; ctx.strokeStyle = "rgba(148, 163, 184, 0.35)"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(player.facing * 1.5, -44 - bob, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = sil;
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(player.facing * 1.5, -44 - bob, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = rim; ctx.shadowColor = rim; ctx.shadowBlur = 7;
+      ctx.beginPath(); ctx.arc(player.facing * 5.2, -44.5 - bob, 1.8, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
 
-      ctx.fillStyle = rim;
-      ctx.shadowColor = rim;
-      ctx.shadowBlur = 7;
-      ctx.beginPath();
-      ctx.arc(player.facing * 5.2, -44.5 - bob, 1.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-
-      // Рука и активное оружие в руке
-      ctx.save();
-      ctx.translate(player.facing * 3, -32 - bob);
-      ctx.scale(player.facing, 1);
-
-      ctx.strokeStyle = sil;
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(11, 2);
-      ctx.stroke();
+      ctx.save(); ctx.translate(player.facing * 3, -32 - bob); ctx.scale(player.facing, 1);
+      ctx.strokeStyle = sil; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(11, 2); ctx.stroke();
 
       if (equippedFirearm === "shotgun") {
-        // Длинный ствол дробовика + цевьё
-        ctx.fillStyle = "#1e293b";
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 1.2;
-        ctx.fillRect(9, -2, 18, 5);
-        ctx.strokeRect(9, -2, 18, 5);
-        ctx.fillStyle = "#78350f";
-        ctx.fillRect(11, 2, 10, 4);
+        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.2;
+        ctx.fillRect(9, -2, 18, 5); ctx.strokeRect(9, -2, 18, 5);
+        ctx.fillStyle = "#78350f"; ctx.fillRect(11, 2, 10, 4);
       } else {
-        // Компактный пистолет
-        ctx.fillStyle = "#1e293b";
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.lineWidth = 1;
-        ctx.fillRect(10, -1, 11, 5);
-        ctx.strokeRect(10, -1, 11, 5);
-        ctx.fillRect(10, 3, 4, 5);
+        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1;
+        ctx.fillRect(10, -1, 11, 5); ctx.strokeRect(10, -1, 11, 5); ctx.fillRect(10, 3, 4, 5);
       }
 
       if (player.knifeTimer > 0) {
-        ctx.strokeStyle = "#f43f5e";
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.moveTo(12, 1);
-        ctx.lineTo(31, -4);
-        ctx.stroke();
+        ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(12, 1); ctx.lineTo(31, -4); ctx.stroke();
       }
-
-      ctx.restore();
-      ctx.restore();
+      ctx.restore(); ctx.restore();
     }
 
     function drawShadowGuards() {
       for (const g of guards) {
         const swing = Math.sin(g.walkPhase) * 6;
-        ctx.save();
-        ctx.translate(g.x, g.y);
-
-        ctx.strokeStyle = "#05070c";
-        ctx.lineWidth = 6;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(-3, -17);
-        ctx.lineTo(-4 + swing, -1);
-        ctx.moveTo(3, -17);
-        ctx.lineTo(4 - swing, -1);
-        ctx.stroke();
-
-        ctx.fillStyle = "#06080e";
-        ctx.beginPath();
-        ctx.moveTo(-8, -17);
-        ctx.lineTo(-6, -36);
-        ctx.lineTo(6, -36);
-        ctx.lineTo(8, -17);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(0, -43, 7.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#e11d48";
-        ctx.fillRect(-8, -49, 16, 3.5);
-
-        ctx.fillStyle = "#fb7185";
-        ctx.beginPath();
-        ctx.arc(g.vx >= 0 ? 4 : -4, -43, 1.7, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`HP ${g.hp}`, 0, -56);
-
+        ctx.save(); ctx.translate(g.x, g.y);
+        ctx.strokeStyle = "#05070c"; ctx.lineWidth = 6; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-3, -17); ctx.lineTo(-4 + swing, -1); ctx.moveTo(3, -17); ctx.lineTo(4 - swing, -1); ctx.stroke();
+        ctx.fillStyle = "#06080e"; ctx.beginPath();
+        ctx.moveTo(-8, -17); ctx.lineTo(-6, -36); ctx.lineTo(6, -36); ctx.lineTo(8, -17); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -43, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#e11d48"; ctx.fillRect(-8, -49, 16, 3.5);
+        ctx.fillStyle = "#fb7185"; ctx.beginPath(); ctx.arc(g.vx >= 0 ? 4 : -4, -43, 1.7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f8fafc"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText(`HP ${g.hp}`, 0, -56);
         ctx.restore();
       }
     }
 
     function drawChests() {
       for (const c of chests) {
-        ctx.save();
-        ctx.translate(c.x, c.y);
-        ctx.fillStyle = c.opened ? "#27272a" : "#78350f";
-        ctx.fillRect(-13, -18, 26, 18);
-        ctx.strokeStyle = c.opened ? "#71717a" : "#fbbf24";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-13, -18, 26, 18);
-
-        ctx.fillStyle = c.opened ? "#a1a1aa" : "#fef08a";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
+        ctx.save(); ctx.translate(c.x, c.y);
+        ctx.fillStyle = c.opened ? "#27272a" : "#78350f"; ctx.fillRect(-13, -18, 26, 18);
+        ctx.strokeStyle = c.opened ? "#71717a" : "#fbbf24"; ctx.lineWidth = 2; ctx.strokeRect(-13, -18, 26, 18);
+        ctx.fillStyle = c.opened ? "#a1a1aa" : "#fef08a"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
         ctx.fillText(c.opened ? "✓" : (c.hasRiddle ? "?" : "★"), 0, -5);
         ctx.restore();
       }
@@ -1235,9 +902,7 @@
         ctx.fillStyle = b.isPellet ? "#fb923c" : "#fde047";
         ctx.shadowColor = b.isPellet ? "#ea580c" : "#f59e0b";
         ctx.shadowBlur = 8;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.isPellet ? 3.5 : 3, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.isPellet ? 3.5 : 3, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
       }
     }
@@ -1250,20 +915,14 @@
       drawBullets();
     }
 
-    function loop() {
-      update();
-      draw();
-      requestAnimationFrame(loop);
-    }
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
 
     document.querySelectorAll("button.btn-move[data-dir]").forEach(btn => {
       const dir = btn.dataset.dir;
       const on = (e) => { e.preventDefault(); input[dir] = true; btn.classList.add("active"); };
       const off = (e) => { e.preventDefault(); input[dir] = false; btn.classList.remove("active"); };
-      btn.addEventListener("pointerdown", on);
-      btn.addEventListener("pointerup", off);
-      btn.addEventListener("pointerleave", off);
-      btn.addEventListener("pointercancel", off);
+      btn.addEventListener("pointerdown", on); btn.addEventListener("pointerup", off);
+      btn.addEventListener("pointerleave", off); btn.addEventListener("pointercancel", off);
     });
 
     document.getElementById("btnBag").addEventListener("click", openInventory);
@@ -1282,8 +941,7 @@
       if (e.key === "e" || e.key === "у" || e.key === "Enter") interactChest();
       if (e.key === "i" || e.key === "ш" || e.key === "Tab") {
         e.preventDefault();
-        if (invModal.style.display === "flex") closeInventory();
-        else openInventory();
+        if (invModal.style.display === "flex") closeInventory(); else openInventory();
       }
     });
 
