@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Assassin-runn</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      background: #111318;
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 8px;
+      touch-action: none;
+    }
+    .hud {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      background: #1b1f2a;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    canvas {
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      background: #182026;
+      border: 2px solid #2e3748;
+      border-radius: 12px;
+      display: block;
+    }
+    .controls {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 12px;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 54px);
+      grid-template-rows: repeat(2, 54px);
+      gap: 6px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+    button.pad {
+      background: #252c3b;
+      color: #fff;
+      border: 1px solid #3c475e;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.pad:active, button.pad.active {
+      background: #3b82f6;
+      border-color: #60a5fa;
+    }
+    button.act-hit {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: #dc2626;
+      border: 2px solid #f87171;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    button.act-use {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: #d97706;
+      border: 2px solid #fbbf24;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+    .modal {
+      background: #1e2433;
+      border: 1px solid #475569;
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 16px;
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 17px; color: #fbbf24; }
+    .modal p { margin: 0 0 14px; line-height: 1.4; font-size: 15px; }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      border: 1px solid #3b465c;
+      background: #283044;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .opt-btn:hover { background: #334155; }
+    .status-msg {
+      min-height: 20px;
+      font-size: 13px;
+      color: #93c5fd;
+      margin-top: 6px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div>HP: <span id="hp">100</span></div>
+    <div>Очки: <span id="score">0</span></div>
+    <div>Сундуков: <span id="chestsLeft">0</span> | Охранников: <span id="guardsLeft">0</span></div>
+  </div>
+
+  <canvas id="game" width="640" height="480"></canvas>
+  <div class="status-msg" id="msg">Убирай охранников, открывай сундуки и решай загадки!</div>
+
+  <div class="controls">
+    <div class="dpad">
+      <div></div>
+      <button class="pad" data-dir="up">▲</button>
+      <div></div>
+      <button class="pad" data-dir="left">◀</button>
+      <button class="pad" data-dir="down">▼</button>
+      <button class="pad" data-dir="right">▶</button>
+    </div>
+    <div class="actions">
+      <button class="act-use" id="btnUse">СУНДУК</button>
+      <button class="act-hit" id="btnHit">УДАР</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="riddleModal">
+    <div class="modal">
+      <h3>Загадка сундука</h3>
+      <p id="riddleText"></p>
+      <div id="riddleOptions"></div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const hpEl = document.getElementById("hp");
+    const scoreEl = document.getElementById("score");
+    const chestsLeftEl = document.getElementById("chestsLeft");
+    const guardsLeftEl = document.getElementById("guardsLeft");
+    const msgEl = document.getElementById("msg");
+
+    const modal = document.getElementById("riddleModal");
+    const riddleText = document.getElementById("riddleText");
+    const riddleOptions = document.getElementById("riddleOptions");
+
+    const riddles = [
+      {
+        q: "У кого есть города, но нет домов; горы, но нет деревьев; и вода, но нет рыбы?",
+        options: ["У карты", "У пустыни", "У компаса"],
+        answer: 0
+      },
+      {
+        q: "Что можно сломать, даже не прикоснувшись к нему?",
+        options: ["Стекло", "Обещание", "Замок"],
+        answer: 1
+      },
+      {
+        q: "Чем больше из неё берёшь, тем больше она становится?",
+        options: ["Батарея", "Яма", "Тень"],
+        answer: 1
+      },
+      {
+        q: "Идёт всегда, но с места не сходит.",
+        options: ["Часы", "Река", "Поезд"],
+        answer: 0
+      }
+    ];
+
+    let paused = false;
+    let score = 0;
+
+    const player = {
+      x: 80,
+      y: 80,
+      r: 14,
+      speed: 3.1,
+      hp: 100,
+      dirX: 1,
+      dirY: 0,
+      attackTimer: 0
+    };
+
+    const input = { up: false, down: false, left: false, right: false };
+
+    let guards = [];
+    let chests = [];
+
+    function spawnLevel() {
+      player.x = 70;
+      player.y = 70;
+      player.hp = 100;
+
+      guards = [
+        { x: 320, y: 120, r: 14, speed: 1.35, hp: 2, vx: 1.35, vy: 0, hitCooldown: 0 },
+        { x: 500, y: 240, r: 14, speed: 1.45, hp: 2, vx: 0, vy: 1.45, hitCooldown: 0 },
+        { x: 260, y: 370, r: 14, speed: 1.4, hp: 2, vx: -1.4, vy: 0, hitCooldown: 0 }
+      ];
+
+      const shuffled = [...riddles].sort(() => Math.random() - 0.5);
+      chests = [
+        { x: 540, y: 80, size: 24, opened: false, hasRiddle: true, riddle: shuffled[0] },
+        { x: 110, y: 390, size: 24, opened: false, hasRiddle: false, riddle: null },
+        { x: 530, y: 390, size: 24, opened: false, hasRiddle: true, riddle: shuffled[1] }
+      ];
+      updateHud();
+    }
+
+    function updateHud() {
+      hpEl.textContent = Math.max(0, Math.round(player.hp));
+      scoreEl.textContent = score;
+      chestsLeftEl.textContent = chests.filter(c => !c.opened).length;
+      guardsLeftEl.textContent = guards.length;
+    }
+
+    function setMsg(text) {
+      msgEl.textContent = text;
+    }
+
+    function performAttack() {
+      if (paused) return;
+      player.attackTimer = 10;
+      const reachX = player.x + player.dirX * 26;
+      const reachY = player.y + player.dirY * 26;
+      let hitAny = false;
+
+      for (let i = guards.length - 1; i >= 0; i--) {
+        const g = guards[i];
+        const dist = Math.hypot(g.x - reachX, g.y - reachY);
+        if (dist <= g.r + 22) {
+          g.hp -= 1;
+          g.x += player.dirX * 16;
+          g.y += player.dirY * 16;
+          hitAny = true;
+          if (g.hp <= 0) {
+            guards.splice(i, 1);
+            score += 50;
+            setMsg("Охранник убран! +50 очков");
+          } else {
+            setMsg("Точный удар! Охранник шатается");
+          }
+        }
+      }
+      if (!hitAny) setMsg("Удар в воздух");
+      updateHud();
+    }
+
+    function openRiddle(chest) {
+      paused = true;
+      riddleText.textContent = chest.riddle.q;
+      riddleOptions.innerHTML = "";
+
+      chest.riddle.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = opt;
+        btn.onclick = () => {
+          modal.style.display = "none";
+          paused = false;
+          chest.opened = true;
+          if (idx === chest.riddle.answer) {
+            score += 120;
+            player.hp = Math.min(100, player.hp + 15);
+            setMsg("Верно! Тайник сундука открыт: +120 очков и +15 HP");
+          } else {
+            player.hp -= 20;
+            setMsg("Неверно! Ловушка сработала: -20 HP");
+          }
+          updateHud();
+          checkWinOrLoss();
+        };
+        riddleOptions.appendChild(btn);
+      });
+
+      modal.style.display = "flex";
+    }
+
+    function interactChest() {
+      if (paused) return;
+      const near = chests.find(c => !c.opened && Math.hypot(c.x - player.x, c.y - player.y) < 42);
+      if (!near) {
+        setMsg("Подойди ближе к закрытому сундуку");
+        return;
+      }
+      if (near.hasRiddle && near.riddle) {
+        openRiddle(near);
+      } else {
+        near.opened = true;
+        score += 75;
+        setMsg("Сундук открыт! Найдена добыча: +75 очков");
+        updateHud();
+        checkWinOrLoss();
+      }
+    }
+
+    function checkWinOrLoss() {
+      if (player.hp <= 0) {
+        setMsg("Герой выбыл! Перезапускаем этап...");
+        score = Math.max(0, score - 50);
+        spawnLevel();
+        return;
+      }
+      if (guards.length === 0 && chests.every(c => c.opened)) {
+        score += 200;
+        setMsg("Этап зачищен! +200 очков — новый раунд!");
+        spawnLevel();
+      }
+    }
+
+    function update() {
+      if (paused) return;
+
+      let mx = 0, my = 0;
+      if (input.left) mx -= 1;
+      if (input.right) mx += 1;
+      if (input.up) my -= 1;
+      if (input.down) my += 1;
+
+      if (mx !== 0 || my !== 0) {
+        const len = Math.hypot(mx, my);
+        mx /= len;
+        my /= len;
+        player.dirX = mx;
+        player.dirY = my;
+        player.x = Math.max(player.r + 8, Math.min(canvas.width - player.r - 8, player.x + mx * player.speed));
+        player.y = Math.max(player.r + 8, Math.min(canvas.height - player.r - 8, player.y + my * player.speed));
+      }
+
+      if (player.attackTimer > 0) player.attackTimer--;
+
+      for (const g of guards) {
+        if (g.hitCooldown > 0) g.hitCooldown--;
+        const distToPlayer = Math.hypot(player.x - g.x, player.y - g.y);
+
+        if (distToPlayer < 170) {
+          const angle = Math.atan2(player.y - g.y, player.x - g.x);
+          g.x += Math.cos(angle) * g.speed;
+          g.y += Math.sin(angle) * g.speed;
+        } else {
+          g.x += g.vx;
+          g.y += g.vy;
+          if (g.x < 30 || g.x > canvas.width - 30) g.vx *= -1;
+          if (g.y < 30 || g.y > canvas.height - 30) g.vy *= -1;
+        }
+
+        if (distToPlayer < g.r + player.r + 4 && g.hitCooldown === 0) {
+          player.hp -= 15;
+          g.hitCooldown = 45;
+          setMsg("Охранник задел тебя! -15 HP");
+          updateHud();
+          checkWinOrLoss();
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Сетка пола
+      ctx.strokeStyle = "#222c35";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      // Сундуки
+      for (const c of chests) {
+        ctx.fillStyle = c.opened ? "#4b5563" : (c.hasRiddle ? "#f59e0b" : "#eab308");
+        ctx.fillRect(c.x - c.size / 2, c.y - c.size / 2, c.size, c.size);
+        ctx.strokeStyle = "#fef08a";
+        ctx.strokeRect(c.x - c.size / 2, c.y - c.size / 2, c.size, c.size);
+        ctx.fillStyle = "#111827";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(c.opened ? "✓" : (c.hasRiddle ? "?" : "$"), c.x, c.y + 4);
+      }
+
+      // Охранники
+      for (const g of guards) {
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(g.hp, g.x, g.y + 4);
+      }
+
+      // Зона удара
+      if (player.attackTimer > 0) {
+        ctx.fillStyle = "rgba(96, 165, 250, 0.35)";
+        ctx.beginPath();
+        ctx.arc(player.x + player.dirX * 26, player.y + player.dirY * 26, 20, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Герой
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    // Тач-кнопки
+    document.querySelectorAll("button.pad[data-dir]").forEach(btn => {
+      const dir = btn.dataset.dir;
+      const on = (e) => { e.preventDefault(); input[dir] = true; btn.classList.add("active"); };
+      const off = (e) => { e.preventDefault(); input[dir] = false; btn.classList.remove("active"); };
+      btn.addEventListener("pointerdown", on);
+      btn.addEventListener("pointerup", off);
+      btn.addEventListener("pointerleave", off);
+      btn.addEventListener("pointercancel", off);
+    });
+
+    document.getElementById("btnHit").addEventListener("pointerdown", (e) => { e.preventDefault(); performAttack(); });
+    document.getElementById("btnUse").addEventListener("pointerdown", (e) => { e.preventDefault(); interactChest(); });
+
+    // Клавиатура для проверки на ПК/внешней клаве
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "ц") input.up = true;
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "ы") input.down = true;
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "ф") input.left = true;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "в") input.right = true;
+      if (e.key === " ") performAttack();
+      if (e.key === "e" || e.key === "у" || e.key === "Enter") interactChest();
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "ц") input.up = false;
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "ы") input.down = false;
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "ф") input.left = false;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "в") input.right = false;
+    });
+
+    spawnLevel();
+    loop();
+  </script>
+</body>
+</html>
