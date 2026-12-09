@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Чёрный лес и Особняк</title>
+  <title>Assassin-runn — Реворк 0.6</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
       margin: 0;
-      background: #06070b;
+      background: #05060a;
       color: #f3f4f6;
       font-family: system-ui, -apple-system, sans-serif;
       display: flex;
@@ -20,19 +20,20 @@
     }
     .hud {
       width: 100%;
-      max-width: 780px;
+      max-width: 820px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: #121622;
-      border: 1px solid #283047;
+      background: rgba(16, 20, 32, 0.94);
+      border: 1px solid #2b3550;
       padding: 8px 12px;
       border-radius: 10px;
       margin-bottom: 8px;
       font-size: 13px;
       font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
     .loc-badge { color: #93c5fd; }
     .equipped-badge { color: #fbbf24; }
@@ -59,23 +60,24 @@
     .stage-wrap {
       position: relative;
       width: 100%;
-      max-width: 780px;
+      max-width: 820px;
     }
     canvas {
       width: 100%;
       height: auto;
       aspect-ratio: 16 / 10;
-      background: #090c14;
+      background: #07090f;
       border: 2px solid #2e3854;
       border-radius: 12px;
       display: block;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
     }
 
     .start-menu {
       position: absolute;
       inset: 0;
       border-radius: 12px;
-      background: linear-gradient(180deg, rgba(4, 5, 9, 0.38) 0%, rgba(4, 5, 9, 0.78) 100%);
+      background: radial-gradient(circle at 50% 42%, rgba(8, 11, 18, 0.35), rgba(3, 4, 8, 0.86));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -85,18 +87,18 @@
       text-align: center;
     }
     .menu-title {
-      font-size: clamp(26px, 5vw, 42px);
-      font-weight: 800;
-      letter-spacing: 1.5px;
+      font-size: clamp(28px, 5.2vw, 44px);
+      font-weight: 900;
+      letter-spacing: 2px;
       color: #f8fafc;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95);
       margin: 0 0 6px;
     }
     .menu-sub {
       font-size: 13px;
       color: #cbd5e1;
       margin: 0 0 22px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
     }
     .menu-buttons {
       display: flex;
@@ -114,14 +116,14 @@
       font-size: 17px;
       font-weight: 800;
       letter-spacing: 0.6px;
-      box-shadow: 0 8px 24px rgba(225, 29, 72, 0.35);
+      box-shadow: 0 8px 24px rgba(225, 29, 72, 0.38);
     }
     .btn-play:active { transform: scale(0.98); }
     .btn-settings-main {
       padding: 12px 20px;
       border-radius: 12px;
       border: 1.5px solid #475569;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       color: #f8fafc;
       font-size: 15px;
       font-weight: 700;
@@ -137,7 +139,7 @@
     }
     .controls {
       width: 100%;
-      max-width: 780px;
+      max-width: 820px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -416,7 +418,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Чёрный лес → Особняк</p>
+      <p class="menu-sub">Чёрный лес → Особняк • Реворк 0.6</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenSettings">Настройки</button>
@@ -424,7 +426,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Чёрный лес: зачисти уровень или дойди до выхода справа, чтобы перейти в особняк.</div>
+  <div class="status-msg" id="msg">Реворк 0.6: в лесу достаточно убрать охрану и уйти вправо за край экрана.</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -439,7 +441,6 @@
     </div>
   </div>
 
-  <!-- Окно выбора уровня / перехода в особняк -->
   <div class="modal-backdrop" id="levelsModal">
     <div class="modal">
       <div class="modal-header">
@@ -448,12 +449,11 @@
       </div>
       <div class="level-list" id="levelButtons"></div>
       <div class="inv-hint">
-        Уровни 1–2 проходят в <b>Чёрном лесу</b>, уровни 3–4 — внутри <b>Особняка</b>. Также переход в следующий уровень открывается на правой двери/проходе после зачистки охранников.
+        В уровнях <b>Чёрного леса</b> выход происходит естественным уходом за правый край экрана после зачистки охранников. Внутри <b>Особняка</b> переход идёт через дубовые двери зала.
       </div>
     </div>
   </div>
 
-  <!-- Окно настроек -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <div class="modal-header">
@@ -478,7 +478,6 @@
     </div>
   </div>
 
-  <!-- Окно инвентаря -->
   <div class="modal-backdrop" id="invModal">
     <div class="modal">
       <div class="modal-header">
@@ -542,7 +541,7 @@
         zone: "forest",
         name: "Ур. 1 • Чёрный лес",
         short: "1. Чёрный лес",
-        exitX: 755,
+        exitX: 760,
         exitY: GROUND_Y,
         platforms: [
           { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
@@ -565,9 +564,9 @@
       {
         id: 1,
         zone: "forest",
-        name: "Ур. 2 • Глухой лес",
+        name: "Ур. 2 • Глухой лес (к особняку)",
         short: "2. Глухой лес",
-        exitX: 755,
+        exitX: 760,
         exitY: GROUND_Y,
         platforms: [
           { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
@@ -659,6 +658,12 @@
     let guards = [];
     let chests = [];
     let droppedKeys = [];
+    let particles = [];
+    let shells = [];
+    let ambientMotes = [];
+    let muzzleFlash = 0;
+    let screenShake = 0;
+    let fadeAlpha = 0;
     let animTime = 0;
     let knifeUnlocked = false;
     let equippedFirearm = "pistol";
@@ -670,11 +675,38 @@
       x: 75, y: GROUND_Y, vx: 0, vy: 0,
       speed: 4.2, jumpPower: -12.7, onGround: false, facing: 1,
       hp: 100, ammo: 14,
-      knifeTimer: 0, knifeCooldown: 0, gunCooldown: 0
+      knifeTimer: 0, knifeCooldown: 0, gunCooldown: 0, hitFlash: 0
     };
+
+    for (let i = 0; i < 28; i++) {
+      ambientMotes.push({
+        x: Math.random() * 800,
+        y: 40 + Math.random() * 380,
+        r: 0.8 + Math.random() * 1.8,
+        vx: -0.25 + Math.random() * 0.5,
+        vy: -0.2 + Math.random() * 0.4,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
 
     function getCurrentLevel() {
       return LEVELS[currentLevelIndex] || LEVELS[0];
+    }
+
+    function spawnBurst(x, y, color, count = 10, speedScale = 1) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = (1.2 + Math.random() * 3.4) * speedScale;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 0.8,
+          life: 16 + Math.floor(Math.random() * 14),
+          maxLife: 30,
+          color,
+          size: 1.8 + Math.random() * 2.4
+        });
+      }
     }
 
     function resetInventory() {
@@ -700,12 +732,13 @@
       currentLevelIndex = ((index % LEVELS.length) + LEVELS.length) % LEVELS.length;
       const lvl = getCurrentLevel();
 
-      player.x = 75;
+      player.x = 65;
       player.y = GROUND_Y;
       player.vx = 0;
       player.vy = 0;
       player.onGround = true;
       player.facing = 1;
+      fadeAlpha = 0.85;
 
       if (!keepProgress) {
         player.hp = 100;
@@ -719,6 +752,8 @@
 
       bullets = [];
       droppedKeys = [];
+      particles = [];
+      shells = [];
 
       const speedMul = hardMode ? 1.3 : 1.0;
       const hpBonus = hardMode ? 1 : 0;
@@ -730,7 +765,9 @@
         maxX: g.maxX,
         vx: g.vx * speedMul,
         hp: g.hp + hpBonus,
+        maxHp: g.hp + hpBonus,
         hitCooldown: 0,
+        hurtTimer: 0,
         walkPhase: idx * 1.4
       }));
 
@@ -770,7 +807,10 @@
       startMenu.style.display = "none";
       settingsModal.style.display = "none";
       levelsModal.style.display = "none";
-      setMsg(`${getCurrentLevel().name}: убирай охранников, подбирай ключи 🔑 и открывай сундуки!`);
+      const lvl = getCurrentLevel();
+      setMsg(lvl.zone === "forest"
+        ? `${lvl.name}: убери охрану и иди вправо за край экрана!`
+        : `${lvl.name}: зачисти зал и открой дубовые двери.`);
     }
 
     function openMenu() {
@@ -982,12 +1022,13 @@
       if (!paused && player.onGround) {
         player.vy = player.jumpPower;
         player.onGround = false;
+        spawnBurst(player.x, player.y, "#64748b", 6, 0.6);
       }
     }
 
     function dropKeyAt(x, y) {
       droppedKeys.push({
-        x: Math.max(24, Math.min(canvas.width - 24, x)),
+        x: Math.max(24, Math.min(canvas.width - 36, x)),
         y,
         bobPhase: 0
       });
@@ -995,11 +1036,20 @@
 
     function defeatGuard(index) {
       const g = guards[index];
+      spawnBurst(g.x, g.y - 28, "#fb7185", 16, 1.2);
       guards.splice(index, 1);
       score += 70;
       player.ammo += 3;
       dropKeyAt(g.x, g.y);
-      setMsg("Охранник повержен! Выпал ключ 🔑 (+70 очков, +3 патрона)");
+
+      const lvl = getCurrentLevel();
+      if (guards.length === 0) {
+        setMsg(lvl.zone === "forest"
+          ? "Охрана снята! Иди дальше вправо за край экрана ▶"
+          : "Зал зачищен! Проходи в дубовые двери справа ▶");
+      } else {
+        setMsg("Охранник повержен! Выпал ключ 🔑 (+70 очков, +3 патрона)");
+      }
       updateHud();
     }
 
@@ -1014,8 +1064,10 @@
         const g = guards[i];
         if (Math.abs(g.x - hitX) < 38 && Math.abs((g.y - 26) - hitY) < 42) {
           g.hp -= 2;
+          g.hurtTimer = 7;
           g.x += player.facing * 24;
           hitAny = true;
+          spawnBurst(g.x, g.y - 28, "#f43f5e", 10, 0.9);
           if (g.hp <= 0) {
             defeatGuard(i);
           } else {
@@ -1027,14 +1079,31 @@
       if (!hitAny) setMsg("Взмах ножом");
     }
 
+    function spawnShell(isRed) {
+      shells.push({
+        x: player.x + player.facing * 12,
+        y: player.y - 36,
+        vx: -player.facing * (1.5 + Math.random() * 1.5),
+        vy: -2.8 - Math.random() * 1.4,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.4,
+        life: 36,
+        isRed
+      });
+    }
+
     function fireEquippedWeapon() {
       if (paused || player.gunCooldown > 0) return;
       if (equippedFirearm === "shotgun") {
         if (player.ammo < 2) { setMsg("Для дробовика нужно минимум 2 патрона!"); return; }
         player.ammo -= 2;
         player.gunCooldown = 26;
+        muzzleFlash = 6;
+        screenShake = 6;
+        player.vx -= player.facing * 2.4;
+        spawnShell(true);
         for (const ang of [-0.14, -0.07, 0, 0.07, 0.14]) {
-          const speed = 9.5 + (Math.random() - 0.5) * 1.2;
+          const speed = 9.8 + (Math.random() - 0.5) * 1.2;
           bullets.push({
             x: player.x + player.facing * 30,
             y: player.y - 34,
@@ -1052,10 +1121,13 @@
       if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника ножом"); return; }
       player.ammo -= 1;
       player.gunCooldown = 14;
+      muzzleFlash = 4;
+      screenShake = 2.5;
+      spawnShell(false);
       bullets.push({
         x: player.x + player.facing * 28,
         y: player.y - 34,
-        vx: player.facing * 10.5,
+        vx: player.facing * 11,
         vy: 0,
         dmg: 1,
         life: 65,
@@ -1081,6 +1153,7 @@
       score += 90;
       player.ammo += 5;
       player.hp = Math.min(100, player.hp + 15);
+      spawnBurst(near.x, near.y - 12, "#fde047", 14, 1.0);
       if (near.givesKnife && !knifeUnlocked) {
         unlockKnifeItem();
       } else {
@@ -1099,6 +1172,19 @@
 
     function update() {
       animTime += 0.17;
+      if (fadeAlpha > 0) fadeAlpha = Math.max(0, fadeAlpha - 0.03);
+      if (screenShake > 0) screenShake = Math.max(0, screenShake - 0.6);
+      if (muzzleFlash > 0) muzzleFlash--;
+
+      for (const m of ambientMotes) {
+        m.x += m.vx + Math.sin(animTime * 0.3 + m.phase) * 0.15;
+        m.y += m.vy;
+        if (m.x < 0) m.x = 800;
+        if (m.x > 800) m.x = 0;
+        if (m.y < 20) m.y = GROUND_Y - 10;
+        if (m.y > GROUND_Y - 10) m.y = 20;
+      }
+
       if (paused || inMenu) return;
 
       const lvl = getCurrentLevel();
@@ -1106,6 +1192,7 @@
       if (player.knifeTimer > 0) player.knifeTimer--;
       if (player.knifeCooldown > 0) player.knifeCooldown--;
       if (player.gunCooldown > 0) player.gunCooldown--;
+      if (player.hitFlash > 0) player.hitFlash--;
 
       let moveDir = 0;
       if (input.left) moveDir -= 1;
@@ -1114,7 +1201,9 @@
       else { player.vx *= 0.72; if (Math.abs(player.vx) < 0.15) player.vx = 0; }
 
       const prevY = player.y;
-      player.x = Math.max(24, Math.min(canvas.width - 24, player.x + player.vx));
+      const canExitRight = guards.length === 0;
+      const rightLimit = canExitRight ? canvas.width + 18 : canvas.width - 24;
+      player.x = Math.max(24, Math.min(rightLimit, player.x + player.vx));
       player.vy += GRAVITY;
       player.y += player.vy;
 
@@ -1127,10 +1216,41 @@
         }
       }
 
-      // Переход через правый выход, когда охрана снята
-      if (guards.length === 0 && Math.abs(player.x - lvl.exitX) < 34 && Math.abs(player.y - lvl.exitY) < 55) {
-        advanceToNextLevel();
-        return;
+      // В лесу: переход при уходе за правый край экрана (x > 792)
+      // В особняке: переход при подходе к правой двери
+      if (canExitRight) {
+        if (lvl.zone === "forest" && player.x > canvas.width - 8) {
+          advanceToNextLevel();
+          return;
+        }
+        if (lvl.zone === "mansion" && Math.abs(player.x - lvl.exitX) < 34 && Math.abs(player.y - lvl.exitY) < 55) {
+          advanceToNextLevel();
+          return;
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.14;
+        pt.life--;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = shells.length - 1; i >= 0; i--) {
+        const s = shells[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.25;
+        s.rot += s.vrot;
+        if (s.y > GROUND_Y - 2) {
+          s.y = GROUND_Y - 2;
+          s.vy *= -0.35;
+          s.vx *= 0.6;
+        }
+        s.life--;
+        if (s.life <= 0) shells.splice(i, 1);
       }
 
       for (let i = droppedKeys.length - 1; i >= 0; i--) {
@@ -1139,6 +1259,7 @@
         if (Math.hypot(dk.x - player.x, dk.y - 14 - (player.y - 26)) < 38) {
           droppedKeys.splice(i, 1);
           keys += 1;
+          spawnBurst(player.x, player.y - 30, "#fde047", 10, 0.8);
           setMsg("Подобран ключ 🔑! Подойди к сундуку и нажми СУНДУК");
           updateHud();
         }
@@ -1153,7 +1274,9 @@
             const g = guards[j];
             if (Math.abs(b.x - g.x) < 19 && Math.abs(b.y - (g.y - 28)) < 30) {
               g.hp -= b.dmg;
+              g.hurtTimer = 6;
               g.x += Math.sign(b.vx) * (b.isPellet ? 22 : 13);
+              spawnBurst(b.x, b.y, b.isPellet ? "#fb923c" : "#fde047", 8, 0.85);
               removeBullet = true;
               if (g.hp <= 0) { defeatGuard(j); }
               else { setMsg(b.isPellet ? "Дробь ударила охранника!" : "Попадание из пистолета!"); updateHud(); }
@@ -1169,6 +1292,7 @@
 
       for (const g of guards) {
         if (g.hitCooldown > 0) g.hitCooldown--;
+        if (g.hurtTimer > 0) g.hurtTimer--;
         g.walkPhase += 0.15;
         const distToPlayer = Math.hypot(player.x - g.x, player.y - g.y);
         if (distToPlayer < 165 && Math.abs(player.y - g.y) < 55) {
@@ -1179,8 +1303,12 @@
           if (g.x > g.maxX) { g.x = g.maxX; g.vx = -Math.abs(g.vx); }
         }
         if (distToPlayer < 28 && Math.abs(player.y - g.y) < 38 && g.hitCooldown === 0) {
-          player.hp -= guardDmg; g.hitCooldown = 45;
+          player.hp -= guardDmg;
+          player.hitFlash = 10;
+          screenShake = 5;
+          g.hitCooldown = 45;
           player.vx = (player.x < g.x ? -1 : 1) * 5.2;
+          spawnBurst(player.x, player.y - 28, "#ef4444", 10, 0.9);
           setMsg(`Охранник задел тебя! -${guardDmg} HP`);
           updateHud();
           if (player.hp <= 0) {
@@ -1197,96 +1325,162 @@
       const lvl = getCurrentLevel();
 
       if (lvl.zone === "mansion") {
-        // Интерьер особняка: тёмные стены, колонны, оконные проёмы и тёплые бра
+        // Высокодетализированный интерьер особняка
         const wallGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-        wallGrad.addColorStop(0, "#170e14");
-        wallGrad.addColorStop(0.6, "#24141c");
-        wallGrad.addColorStop(1, "#120a0e");
+        wallGrad.addColorStop(0, "#140b10");
+        wallGrad.addColorStop(0.55, "#26131c");
+        wallGrad.addColorStop(1, "#11080c");
         ctx.fillStyle = wallGrad;
         ctx.fillRect(0, 0, canvas.width, GROUND_Y);
 
-        // Вертикальные колонны особняка
+        // Декоративные молдинги и панели на стене
+        ctx.strokeStyle = "rgba(180, 83, 9, 0.16)";
+        ctx.lineWidth = 1;
+        for (let px = 20; px < 780; px += 95) {
+          ctx.strokeRect(px, 28, 75, GROUND_Y - 56);
+        }
+
+        // Колонны с капителями
         for (const cx of [90, 275, 460, 645]) {
-          ctx.fillStyle = "#10080c";
-          ctx.fillRect(cx - 12, 0, 24, GROUND_Y);
-          ctx.fillStyle = "#3b232e";
-          ctx.fillRect(cx - 14, 0, 28, 12);
+          const colGrad = ctx.createLinearGradient(cx - 14, 0, cx + 14, 0);
+          colGrad.addColorStop(0, "#0b0508");
+          colGrad.addColorStop(0.5, "#1f1118");
+          colGrad.addColorStop(1, "#090406");
+          ctx.fillStyle = colGrad;
+          ctx.fillRect(cx - 13, 0, 26, GROUND_Y);
+          ctx.fillStyle = "#5c3444";
+          ctx.fillRect(cx - 16, 0, 32, 12);
+          ctx.fillRect(cx - 16, GROUND_Y - 12, 32, 12);
         }
 
-        // Высокие окна особняка с лунным светом
+        // Готические окна с лунным светом и световыми конусами
         for (const wx of [182, 552]) {
-          ctx.fillStyle = "#0b1324";
-          ctx.fillRect(wx - 28, 65, 56, 120);
-          ctx.strokeStyle = "#5c3a49";
+          ctx.fillStyle = "#091122";
+          ctx.fillRect(wx - 28, 60, 56, 128);
+          ctx.strokeStyle = "#6d4355";
           ctx.lineWidth = 3;
-          ctx.strokeRect(wx - 28, 65, 56, 120);
+          ctx.strokeRect(wx - 28, 60, 56, 128);
 
-          // Переплёт окна
           ctx.beginPath();
-          ctx.moveTo(wx, 65); ctx.lineTo(wx, 185);
-          ctx.moveTo(wx - 28, 125); ctx.lineTo(wx + 28, 125);
+          ctx.moveTo(wx, 60); ctx.lineTo(wx, 188);
+          ctx.moveTo(wx - 28, 124); ctx.lineTo(wx + 28, 124);
           ctx.stroke();
+
+          const shaft = ctx.createLinearGradient(wx, 60, wx + 45, GROUND_Y);
+          shaft.addColorStop(0, "rgba(147, 197, 253, 0.12)");
+          shaft.addColorStop(1, "rgba(147, 197, 253, 0)");
+          ctx.fillStyle = shaft;
+          ctx.beginPath();
+          ctx.moveTo(wx - 28, 188);
+          ctx.lineTo(wx + 28, 188);
+          ctx.lineTo(wx + 95, GROUND_Y);
+          ctx.lineTo(wx + 15, GROUND_Y);
+          ctx.closePath();
+          ctx.fill();
         }
 
-        // Тёплый свет настенных бра
+        // Настенные канделябры
         for (const lx of [368, 738]) {
-          const glow = ctx.createRadialGradient(lx, 145, 4, lx, 145, 95);
-          glow.addColorStop(0, "rgba(251, 191, 36, 0.28)");
+          const glow = ctx.createRadialGradient(lx, 145, 4, lx, 145, 105);
+          glow.addColorStop(0, "rgba(251, 191, 36, 0.32)");
           glow.addColorStop(1, "rgba(251, 191, 36, 0)");
           ctx.fillStyle = glow;
           ctx.beginPath();
-          ctx.arc(lx, 145, 95, 0, Math.PI * 2);
+          ctx.arc(lx, 145, 105, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = "#fbbf24";
+          ctx.fillStyle = "#fde047";
           ctx.beginPath();
-          ctx.arc(lx, 145, 5, 0, Math.PI * 2);
+          ctx.arc(lx, 145, 4.5, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Пол и балконы особняка
+        // Пол с ковровой дорожкой и балконы особняка
         for (const p of lvl.platforms) {
           if (p.main) {
-            ctx.fillStyle = "#1b1016";
+            ctx.fillStyle = "#180d13";
             ctx.fillRect(p.x, p.y, p.w, p.h);
-            ctx.fillStyle = "#7c2d12";
-            ctx.fillRect(p.x, p.y, p.w, 4);
+            ctx.fillStyle = "#991b1b";
+            ctx.fillRect(p.x, p.y, p.w, 5);
+            ctx.fillStyle = "#fbbf24";
+            ctx.fillRect(p.x, p.y + 5, p.w, 1.5);
           } else {
             ctx.fillStyle = "#26151d";
             ctx.fillRect(p.x, p.y, p.w, p.h);
-            ctx.strokeStyle = "#b45309";
+            ctx.strokeStyle = "#d97706";
             ctx.lineWidth = 1.5;
             ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
           }
         }
+
+        // Дверь внутри особняка
+        const unlockedExit = guards.length === 0;
+        ctx.save();
+        ctx.translate(lvl.exitX, lvl.exitY);
+        ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "#1c1015";
+        ctx.strokeStyle = unlockedExit ? "#4ade80" : "#78350f";
+        ctx.lineWidth = 2.2;
+        ctx.fillRect(-19, -66, 38, 66);
+        ctx.strokeRect(-19, -66, 38, 66);
+        ctx.beginPath();
+        ctx.moveTo(0, -66);
+        ctx.lineTo(0, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = unlockedExit ? "#86efac" : "#cbd5e1";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(unlockedExit ? "ДАЛЕЕ ▶" : "СТРАЖА", 0, -72);
+        ctx.restore();
       } else {
-        // Чёрный лес
+        // Глубокий многослойный чёрный лес без дверей
         const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-        sky.addColorStop(0, "#05060a");
-        sky.addColorStop(0.55, "#0d111a");
-        sky.addColorStop(1, "#07090e");
+        sky.addColorStop(0, "#040509");
+        sky.addColorStop(0.55, "#0c111c");
+        sky.addColorStop(1, "#06080d");
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, canvas.width, GROUND_Y);
 
-        const glow = ctx.createRadialGradient(400, 140, 20, 400, 140, 280);
-        glow.addColorStop(0, "rgba(30, 41, 59, 0.34)");
-        glow.addColorStop(1, "rgba(5, 6, 10, 0)");
-        ctx.fillStyle = glow;
+        // Полная туманная луна в глубине леса
+        const moonGlow = ctx.createRadialGradient(610, 95, 10, 610, 95, 220);
+        moonGlow.addColorStop(0, "rgba(186, 230, 253, 0.24)");
+        moonGlow.addColorStop(0.45, "rgba(56, 189, 248, 0.08)");
+        moonGlow.addColorStop(1, "rgba(5, 6, 10, 0)");
+        ctx.fillStyle = moonGlow;
         ctx.beginPath();
-        ctx.arc(400, 140, 280, 0, Math.PI * 2);
+        ctx.arc(610, 95, 220, 0, Math.PI * 2);
         ctx.fill();
 
+        ctx.fillStyle = "rgba(224, 242, 254, 0.35)";
+        ctx.beginPath();
+        ctx.arc(610, 95, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Дальний слой деревьев в тумане
         for (const bx of [85, 205, 330, 465, 590, 715]) {
-          ctx.fillStyle = "#040508";
+          ctx.fillStyle = "#06080e";
           ctx.fillRect(bx - 7, 35, 14, GROUND_Y - 35);
           ctx.beginPath();
-          ctx.arc(bx, 45, 36, 0, Math.PI * 2);
+          ctx.arc(bx, 45, 38, 0, Math.PI * 2);
           ctx.arc(bx - 18, 62, 26, 0, Math.PI * 2);
           ctx.arc(bx + 18, 62, 26, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        for (const tx of [42, 145, 255, 385, 515, 645, 758]) {
+        // Косые лучи лунного света сквозь ветви
+        ctx.fillStyle = "rgba(148, 163, 184, 0.045)";
+        for (const rx of [160, 420, 660]) {
+          ctx.beginPath();
+          ctx.moveTo(rx, 0);
+          ctx.lineTo(rx + 65, 0);
+          ctx.lineTo(rx + 150, GROUND_Y);
+          ctx.lineTo(rx + 60, GROUND_Y);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Передний слой плотных чёрных стволов и ветвей
+        for (const tx of [42, 145, 255, 385, 515, 645]) {
           ctx.fillStyle = "#020305";
           ctx.fillRect(tx - 11, 50, 22, GROUND_Y - 50);
 
@@ -1298,50 +1492,81 @@
           ctx.fill();
         }
 
+        // Земля с травяной кромкой и лесные ветки-платформы
         for (const p of lvl.platforms) {
           if (p.main) {
-            ctx.fillStyle = "#030406";
+            ctx.fillStyle = "#020305";
             ctx.fillRect(p.x, p.y, p.w, p.h);
-            ctx.fillStyle = "#182030";
+            ctx.fillStyle = "#162032";
             ctx.fillRect(p.x, p.y, p.w, 3);
+            ctx.strokeStyle = "#1e293b";
+            ctx.lineWidth = 1.2;
+            for (let gx = 8; gx < p.w; gx += 18) {
+              ctx.beginPath();
+              ctx.moveTo(gx, p.y);
+              ctx.lineTo(gx - 3, p.y - 5);
+              ctx.moveTo(gx + 5, p.y);
+              ctx.lineTo(gx + 8, p.y - 4);
+              ctx.stroke();
+            }
           } else {
             ctx.fillStyle = "#040508";
             ctx.fillRect(p.x, p.y, p.w, p.h);
-            ctx.strokeStyle = "#2d3748";
+            ctx.strokeStyle = "#334155";
             ctx.lineWidth = 1.4;
             ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
           }
         }
+
+        // В лесу: вместо двери мягкий просвет в чащу на правом краю экрана
+        const unlockedExit = guards.length === 0;
+        const edgeGlow = ctx.createLinearGradient(730, 0, 800, 0);
+        edgeGlow.addColorStop(0, "rgba(74, 222, 128, 0)");
+        edgeGlow.addColorStop(1, unlockedExit ? "rgba(74, 222, 128, 0.24)" : "rgba(148, 163, 184, 0.05)");
+        ctx.fillStyle = edgeGlow;
+        ctx.fillRect(730, 180, 70, GROUND_Y - 180);
+
+        if (unlockedExit) {
+          const pulse = 0.65 + Math.sin(animTime * 1.4) * 0.35;
+          ctx.fillStyle = `rgba(134, 239, 172, ${pulse})`;
+          ctx.font = "bold 12px sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText("В ЧАЩУ ▶▶", 788, GROUND_Y - 22);
+        }
       }
 
-      // Дверь / проход перехода в следующий уровень справа
-      const unlockedExit = guards.length === 0;
-      ctx.save();
-      ctx.translate(lvl.exitX, lvl.exitY);
-      ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "rgba(100, 116, 139, 0.16)";
-      ctx.strokeStyle = unlockedExit ? "#4ade80" : "#64748b";
-      ctx.lineWidth = 2;
-      ctx.fillRect(-18, -62, 36, 62);
-      ctx.strokeRect(-18, -62, 36, 62);
-
-      ctx.fillStyle = unlockedExit ? "#86efac" : "#94a3b8";
-      ctx.font = "bold 10px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(unlockedExit ? "ВХОД ▶" : "СТРАЖА", 0, -68);
-      ctx.restore();
+      // Плавающие светлячки / пылинки в воздухе
+      for (const m of ambientMotes) {
+        const a = 0.2 + Math.abs(Math.sin(animTime * 0.6 + m.phase)) * 0.35;
+        ctx.fillStyle = lvl.zone === "mansion"
+          ? `rgba(253, 224, 71, ${a})`
+          : `rgba(147, 197, 253, ${a})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     function drawRealisticHumanHero() {
       ctx.save();
       ctx.translate(player.x, player.y);
 
+      // Мягкая тень под ногами на опоре
+      if (player.onGround) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 14, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       const moving = Math.abs(player.vx) > 0.3 && player.onGround;
       const inAir = !player.onGround;
       const lean = moving ? player.facing * 0.16 : (inAir ? player.facing * (player.vy < 0 ? -0.12 : 0.14) : 0.03 * player.facing);
       const bob = moving ? Math.abs(Math.sin(animTime * 1.5)) * 3.5 : Math.sin(animTime * 0.45) * 0.8;
 
+      // Развевающийся шарф
       ctx.strokeStyle = "#e11d48";
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.2;
       ctx.lineCap = "round";
       ctx.beginPath();
       const sx = -player.facing * 3;
@@ -1350,14 +1575,14 @@
       ctx.quadraticCurveTo(
         sx - player.facing * 15,
         sy - 3 + Math.sin(animTime * 2.2) * 5,
-        sx - player.facing * 28,
+        sx - player.facing * 29,
         sy + 4 + Math.cos(animTime * 2.2) * 6
       );
       ctx.stroke();
 
       ctx.rotate(lean);
 
-      const sil = "#05070c";
+      const sil = player.hitFlash > 0 ? "#991b1b" : "#05070c";
       const rim = "#38bdf8";
 
       function drawHumanLeg(hipAngle, kneeAngle, isBack) {
@@ -1404,7 +1629,10 @@
       drawHumanLeg(backHip, backKnee, true);
       drawHumanLeg(frontHip, frontKnee, false);
 
+      // Торс с лёгкой окантовкой силуэта и ремнём
       ctx.fillStyle = sil;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(-6, -21 - bob);
       ctx.lineTo(-5, -31 - bob);
@@ -1414,9 +1642,17 @@
       ctx.lineTo(6, -21 - bob);
       ctx.closePath();
       ctx.fill();
+      ctx.stroke();
 
+      // Поясной ремень
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(-5.5, -24 - bob, 11, 2.2);
+
+      // Шея
+      ctx.fillStyle = sil;
       ctx.fillRect(-3, -45 - bob, 6, 4);
 
+      // Голова
       ctx.save();
       ctx.translate(player.facing * 1.5, -51 - bob);
       ctx.fillStyle = sil;
@@ -1436,6 +1672,7 @@
       ctx.shadowBlur = 0;
       ctx.restore();
 
+      // Дальняя рука
       ctx.save();
       ctx.translate(0, -40 - bob);
       const armSwing = moving ? -Math.sin(animTime * 1.5) * 0.55 : 0.15;
@@ -1450,6 +1687,7 @@
       ctx.stroke();
       ctx.restore();
 
+      // Передняя рука с оружием и дульной вспышкой
       ctx.save();
       ctx.translate(player.facing * 5, -39 - bob);
       ctx.scale(player.facing, 1);
@@ -1481,6 +1719,13 @@
 
         ctx.fillStyle = "#78350f";
         ctx.fillRect(15, 6.5, 9, 3.2);
+
+        if (muzzleFlash > 0) {
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(33, 4.2, 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
       } else {
         ctx.fillStyle = "#1e293b";
         ctx.strokeStyle = "#cbd5e1";
@@ -1495,6 +1740,13 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+
+        if (muzzleFlash > 0) {
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(28, 4.5, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       if (player.knifeTimer > 0) {
@@ -1525,6 +1777,12 @@
         ctx.save();
         ctx.translate(g.x, g.y);
 
+        // Тень под ногами
+        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 14, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
         function drawGuardLeg(angle, isBack) {
           const hipX = 0;
           const hipY = -21 - bob;
@@ -1533,7 +1791,7 @@
           const footX = kneeX + Math.sin(angle * 0.7) * 11;
           const footY = Math.min(-2, kneeY + Math.cos(angle * 0.7) * 11);
 
-          ctx.strokeStyle = isBack ? "#080c14" : "#05070c";
+          ctx.strokeStyle = isBack ? "#080c14" : (g.hurtTimer > 0 ? "#7f1d1d" : "#05070c");
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
           ctx.lineWidth = 7;
@@ -1554,7 +1812,7 @@
         drawGuardLeg(-swing, true);
         drawGuardLeg(swing, false);
 
-        ctx.fillStyle = "#06080e";
+        ctx.fillStyle = g.hurtTimer > 0 ? "#991b1b" : "#06080e";
         ctx.beginPath();
         ctx.moveTo(-6.5, -20 - bob);
         ctx.lineTo(-5.5, -31 - bob);
@@ -1606,10 +1864,13 @@
         ctx.stroke();
         ctx.restore();
 
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`HP ${g.hp}`, 0, -64 - bob);
+        // Аккуратная полоска HP над охранником
+        const barW = 28;
+        const ratio = Math.max(0, g.hp / g.maxHp);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.fillRect(-barW / 2, -67 - bob, barW, 4.5);
+        ctx.fillStyle = "#f43f5e";
+        ctx.fillRect(-barW / 2, -67 - bob, barW * ratio, 4.5);
 
         ctx.restore();
       }
@@ -1633,7 +1894,7 @@
         ctx.translate(dk.x, floatY);
         ctx.fillStyle = "#fde047";
         ctx.shadowColor = "#f59e0b";
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 10;
         ctx.beginPath();
         ctx.arc(-5, 0, 4.5, 0, Math.PI * 2);
         ctx.fill();
@@ -1645,23 +1906,60 @@
       }
     }
 
-    function drawBullets() {
-      for (const b of bullets) {
-        ctx.fillStyle = b.isPellet ? "#fb923c" : "#fde047";
-        ctx.shadowColor = b.isPellet ? "#ea580c" : "#f59e0b";
-        ctx.shadowBlur = 8;
-        ctx.beginPath(); ctx.arc(b.x, b.y, b.isPellet ? 3.5 : 3, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0;
+    function drawBulletsAndEffects() {
+      for (const s of shells) {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.rot);
+        ctx.fillStyle = s.isRed ? "#dc2626" : "#fbbf24";
+        ctx.fillRect(-2.5, -1.2, 5, 2.4);
+        ctx.restore();
       }
+
+      for (const b of bullets) {
+        ctx.strokeStyle = b.isPellet ? "rgba(251, 146, 60, 0.55)" : "rgba(253, 224, 71, 0.55)";
+        ctx.lineWidth = b.isPellet ? 2 : 2.5;
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y);
+        ctx.lineTo(b.x - b.vx * 1.4, b.y - b.vy * 1.4);
+        ctx.stroke();
+
+        ctx.fillStyle = b.isPellet ? "#fb923c" : "#fde047";
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.isPellet ? 3.2 : 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+
+      for (const pt of particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
 
     function draw() {
+      ctx.save();
+      if (screenShake > 0) {
+        const dx = (Math.random() - 0.5) * screenShake;
+        const dy = (Math.random() - 0.5) * screenShake;
+        ctx.translate(dx, dy);
+      }
+
       drawBackground();
       drawChests();
       drawDroppedKeys();
       drawRealisticGuards();
       drawRealisticHumanHero();
-      drawBullets();
+      drawBulletsAndEffects();
+
+      ctx.restore();
+
+      // Плавное затемнение при переходе между локациями
+      if (fadeAlpha > 0) {
+        ctx.fillStyle = `rgba(3, 4, 8, ${fadeAlpha})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
     }
 
     function loop() { update(); draw(); requestAnimationFrame(loop); }
@@ -1724,4 +2022,3 @@
   </script>
 </body>
 </html>
-
