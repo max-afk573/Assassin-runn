@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.3</title>
+  <title>Assassin-runn — Реворк 0.4</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -278,7 +278,7 @@
   </div>
 
   <canvas id="game" width="800" height="500"></canvas>
-  <div class="status-msg" id="msg">Реворк 0.3: убирай охранников, подбирай ключи и открывай сундуки!</div>
+  <div class="status-msg" id="msg">Реворк 0.4: реалистичные силуэты людей в лесу — выбивай ключи и открывай сундуки!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -618,12 +618,12 @@
       if (paused || !knifeUnlocked || player.knifeCooldown > 0) return;
       player.knifeTimer = 10;
       player.knifeCooldown = 15;
-      const hitX = player.x + player.facing * 34;
-      const hitY = player.y - 25;
+      const hitX = player.x + player.facing * 36;
+      const hitY = player.y - 28;
       let hitAny = false;
       for (let i = guards.length - 1; i >= 0; i--) {
         const g = guards[i];
-        if (Math.abs(g.x - hitX) < 36 && Math.abs((g.y - 24) - hitY) < 38) {
+        if (Math.abs(g.x - hitX) < 38 && Math.abs((g.y - 26) - hitY) < 42) {
           g.hp -= 2;
           g.x += player.facing * 24;
           hitAny = true;
@@ -647,8 +647,8 @@
         for (const ang of [-0.14, -0.07, 0, 0.07, 0.14]) {
           const speed = 9.5 + (Math.random() - 0.5) * 1.2;
           bullets.push({
-            x: player.x + player.facing * 26,
-            y: player.y - 30,
+            x: player.x + player.facing * 30,
+            y: player.y - 34,
             vx: Math.cos(ang) * speed * player.facing,
             vy: Math.sin(ang) * speed,
             dmg: 1,
@@ -664,8 +664,8 @@
       player.ammo -= 1;
       player.gunCooldown = 14;
       bullets.push({
-        x: player.x + player.facing * 24,
-        y: player.y - 30,
+        x: player.x + player.facing * 28,
+        y: player.y - 34,
         vx: player.facing * 10.5,
         vy: 0,
         dmg: 1,
@@ -704,7 +704,7 @@
 
     function checkStageState() {
       if (player.hp <= 0) {
-        setMsg("Силуэт пал! Перезапуск этапа...");
+        setMsg("Герой пал! Перезапуск этапа...");
         score = Math.max(0, score - 50);
         spawnStage(false);
         return;
@@ -730,7 +730,7 @@
       else { player.vx *= 0.72; if (Math.abs(player.vx) < 0.15) player.vx = 0; }
 
       const prevY = player.y;
-      player.x = Math.max(22, Math.min(canvas.width - 22, player.x + player.vx));
+      player.x = Math.max(24, Math.min(canvas.width - 24, player.x + player.vx));
       player.vy += GRAVITY;
       player.y += player.vy;
 
@@ -743,11 +743,10 @@
         }
       }
 
-      // Подбор выпавших ключей
       for (let i = droppedKeys.length - 1; i >= 0; i--) {
         const dk = droppedKeys[i];
         dk.bobPhase += 0.12;
-        if (Math.hypot(dk.x - player.x, dk.y - 14 - (player.y - 22)) < 36) {
+        if (Math.hypot(dk.x - player.x, dk.y - 14 - (player.y - 26)) < 38) {
           droppedKeys.splice(i, 1);
           keys += 1;
           setMsg("Подобран ключ 🔑! Подойди к сундуку и нажми СУНДУК");
@@ -763,16 +762,12 @@
         if (!removeBullet) {
           for (let j = guards.length - 1; j >= 0; j--) {
             const g = guards[j];
-            if (Math.abs(b.x - g.x) < 18 && Math.abs(b.y - (g.y - 24)) < 26) {
+            if (Math.abs(b.x - g.x) < 19 && Math.abs(b.y - (g.y - 28)) < 30) {
               g.hp -= b.dmg;
               g.x += Math.sign(b.vx) * (b.isPellet ? 22 : 13);
               removeBullet = true;
-              if (g.hp <= 0) {
-                defeatGuard(j);
-              } else {
-                setMsg(b.isPellet ? "Дробь ударила охранника!" : "Попадание из пистолета!");
-                updateHud();
-              }
+              if (g.hp <= 0) { defeatGuard(j); }
+              else { setMsg(b.isPellet ? "Дробь ударила охранника!" : "Попадание из пистолета!"); updateHud(); }
               break;
             }
           }
@@ -791,7 +786,7 @@
           if (g.x < g.minX) { g.x = g.minX; g.vx = Math.abs(g.vx); }
           if (g.x > g.maxX) { g.x = g.maxX; g.vx = -Math.abs(g.vx); }
         }
-        if (distToPlayer < 28 && Math.abs(player.y - g.y) < 35 && g.hitCooldown === 0) {
+        if (distToPlayer < 28 && Math.abs(player.y - g.y) < 38 && g.hitCooldown === 0) {
           player.hp -= 15; g.hitCooldown = 45;
           player.vx = (player.x < g.x ? -1 : 1) * 5.2;
           setMsg("Охранник задел тебя! -15 HP");
@@ -826,74 +821,309 @@
       }
     }
 
-    function drawShadowFighter() {
-      ctx.save(); ctx.translate(player.x, player.y);
+    // Реалистичный силуэт человека-героя: анатомические пропорции, суставы, корпус, голова, оружие
+    function drawRealisticHumanHero() {
+      ctx.save();
+      ctx.translate(player.x, player.y);
+
       const moving = Math.abs(player.vx) > 0.3 && player.onGround;
       const inAir = !player.onGround;
-      const lean = moving ? player.facing * 0.18 : (inAir ? player.facing * (player.vy < 0 ? -0.14 : 0.14) : 0);
-      const bob = moving ? Math.abs(Math.sin(animTime * 1.5)) * 3.5 : 0;
+      const lean = moving ? player.facing * 0.16 : (inAir ? player.facing * (player.vy < 0 ? -0.12 : 0.14) : 0.03 * player.facing);
+      const bob = moving ? Math.abs(Math.sin(animTime * 1.5)) * 3.5 : Math.sin(animTime * 0.45) * 0.8;
 
-      ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath();
-      const sx = -player.facing * 4, sy = -36 - bob;
+      // Развевающийся шарф на шее
+      ctx.strokeStyle = "#e11d48";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      const sx = -player.facing * 3;
+      const sy = -42 - bob;
       ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo(sx - player.facing * 14, sy - 4 + Math.sin(animTime * 2.2) * 5, sx - player.facing * 26, sy + 3 + Math.cos(animTime * 2.2) * 6);
+      ctx.quadraticCurveTo(
+        sx - player.facing * 15,
+        sy - 3 + Math.sin(animTime * 2.2) * 5,
+        sx - player.facing * 28,
+        sy + 4 + Math.cos(animTime * 2.2) * 6
+      );
       ctx.stroke();
 
       ctx.rotate(lean);
-      const sil = "#05070c", rim = "#38bdf8";
-      const legA = moving ? Math.sin(animTime * 1.5) * 0.75 : (inAir ? 0.45 : 0.12);
-      const legB = moving ? -Math.sin(animTime * 1.5) * 0.75 : (inAir ? -0.55 : -0.12);
 
-      function drawLeg(angle, kneeBend) {
-        const hipX = 0, hipY = -18 - bob;
-        const kneeX = hipX + Math.sin(angle) * 12, kneeY = hipY + Math.cos(angle) * 11;
-        const footX = kneeX + Math.sin(angle + kneeBend) * 12, footY = Math.min(0, kneeY + Math.cos(angle + kneeBend) * 11);
-        ctx.strokeStyle = sil; ctx.lineWidth = 6.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
-        ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(kneeX, kneeY); ctx.lineTo(footX, footY); ctx.stroke();
+      const sil = "#05070c";
+      const rim = "#38bdf8";
+
+      // Реалистичная двухзвенная нога (бедро -> колено -> голень -> стопа)
+      function drawHumanLeg(hipAngle, kneeAngle, isBack) {
+        const hipX = 0;
+        const hipY = -22 - bob;
+        const thighLen = 12.5;
+        const shinLen = 12.5;
+
+        const kneeX = hipX + Math.sin(hipAngle) * thighLen;
+        const kneeY = hipY + Math.cos(hipAngle) * thighLen;
+
+        const totalAngle = hipAngle + kneeAngle;
+        const ankleX = kneeX + Math.sin(totalAngle) * shinLen;
+        const ankleY = Math.min(-2, kneeY + Math.cos(totalAngle) * shinLen);
+
+        ctx.strokeStyle = isBack ? "#080c14" : sil;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // Бедро
+        ctx.lineWidth = 7.5;
+        ctx.beginPath();
+        ctx.moveTo(hipX, hipY);
+        ctx.lineTo(kneeX, kneeY);
+        ctx.stroke();
+
+        // Голень
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        ctx.moveTo(kneeX, kneeY);
+        ctx.lineTo(ankleX, ankleY);
+        ctx.stroke();
+
+        // Стопа с носком вперёд
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.moveTo(ankleX - 2, ankleY);
+        ctx.lineTo(ankleX + player.facing * 7.5, ankleY);
+        ctx.stroke();
       }
-      drawLeg(legB, -0.35); drawLeg(legA, 0.35);
 
-      ctx.fillStyle = sil; ctx.beginPath();
-      ctx.moveTo(-7, -18 - bob); ctx.lineTo(-5, -37 - bob); ctx.lineTo(5, -37 - bob); ctx.lineTo(7, -18 - bob);
-      ctx.closePath(); ctx.fill();
+      const backHip = moving ? -Math.sin(animTime * 1.5) * 0.72 : (inAir ? -0.45 : -0.14);
+      const backKnee = moving ? Math.max(0.1, Math.cos(animTime * 1.5) * 0.65) : (inAir ? 0.5 : 0.15);
+      const frontHip = moving ? Math.sin(animTime * 1.5) * 0.72 : (inAir ? 0.55 : 0.16);
+      const frontKnee = moving ? Math.max(0.1, -Math.cos(animTime * 1.5) * 0.65) : (inAir ? 0.35 : 0.12);
 
-      ctx.fillStyle = sil; ctx.strokeStyle = "rgba(148, 163, 184, 0.35)"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(player.facing * 1.5, -44 - bob, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      drawHumanLeg(backHip, backKnee, true);
+      drawHumanLeg(frontHip, frontKnee, false);
 
-      ctx.fillStyle = rim; ctx.shadowColor = rim; ctx.shadowBlur = 7;
-      ctx.beginPath(); ctx.arc(player.facing * 5.2, -44.5 - bob, 1.8, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+      // Анатомический торс (трапеция: таз -> талия -> широкие плечи)
+      ctx.fillStyle = sil;
+      ctx.beginPath();
+      ctx.moveTo(-6, -21 - bob);
+      ctx.lineTo(-5, -31 - bob);
+      ctx.lineTo(-9.5, -42 - bob);
+      ctx.lineTo(9.5, -42 - bob);
+      ctx.lineTo(5.5, -31 - bob);
+      ctx.lineTo(6, -21 - bob);
+      ctx.closePath();
+      ctx.fill();
 
-      ctx.save(); ctx.translate(player.facing * 3, -32 - bob); ctx.scale(player.facing, 1);
-      ctx.strokeStyle = sil; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(11, 2); ctx.stroke();
+      // Шея
+      ctx.fillRect(-3, -45 - bob, 6, 4);
+
+      // Реалистичная форма головы (овал лица + затылок + подбородок)
+      ctx.save();
+      ctx.translate(player.facing * 1.5, -51 - bob);
+      ctx.fillStyle = sil;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 7.2, 8.6, player.facing * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Лёгкий акцент глаза
+      ctx.fillStyle = rim;
+      ctx.shadowColor = rim;
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.ellipse(player.facing * 4.2, -0.5, 2, 1.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.restore();
+
+      // Дальняя рука (балансировка при беге)
+      ctx.save();
+      ctx.translate(0, -40 - bob);
+      const armSwing = moving ? -Math.sin(animTime * 1.5) * 0.55 : 0.15;
+      ctx.rotate(armSwing);
+      ctx.strokeStyle = "#080c14";
+      ctx.lineWidth = 4.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(2, 10);
+      ctx.lineTo(player.facing * 5, 17);
+      ctx.stroke();
+      ctx.restore();
+
+      // Передняя рука с активным оружием
+      ctx.save();
+      ctx.translate(player.facing * 5, -39 - bob);
+      ctx.scale(player.facing, 1);
+
+      ctx.strokeStyle = sil;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(8, 4);
+      ctx.lineTo(15, 5);
+      ctx.stroke();
 
       if (equippedFirearm === "shotgun") {
-        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1.2;
-        ctx.fillRect(9, -2, 18, 5); ctx.strokeRect(9, -2, 18, 5);
-        ctx.fillStyle = "#78350f"; ctx.fillRect(11, 2, 10, 4);
+        // Реалистичный силуэт дробовика: приклад, ствольная коробка, длинный ствол, цевьё
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(4, 5);
+        ctx.lineTo(12, 3);
+        ctx.lineTo(29, 2.5);
+        ctx.lineTo(29, 6);
+        ctx.lineTo(12, 7);
+        ctx.lineTo(4, 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(15, 6.5, 9, 3.2);
       } else {
-        ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1;
-        ctx.fillRect(10, -1, 11, 5); ctx.strokeRect(10, -1, 11, 5); ctx.fillRect(10, 3, 4, 5);
+        // Реалистичный силуэт пистолета: рукоять, затвор, ствол
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        ctx.fillRect(13, 2.5, 12, 4.2);
+        ctx.strokeRect(13, 2.5, 12, 4.2);
+        ctx.beginPath();
+        ctx.moveTo(13, 6.5);
+        ctx.lineTo(16.5, 6.5);
+        ctx.lineTo(15, 12.5);
+        ctx.lineTo(11.5, 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
       }
 
+      // Клинок ножа при ближней атаке
       if (player.knifeTimer > 0) {
-        ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.moveTo(12, 1); ctx.lineTo(31, -4); ctx.stroke();
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(14, 5);
+        ctx.lineTo(33, 0);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(244, 63, 94, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(16, 4, 20, -0.65, 0.45);
+        ctx.stroke();
       }
-      ctx.restore(); ctx.restore();
+
+      ctx.restore();
+      ctx.restore();
     }
 
-    function drawShadowGuards() {
+    // Реалистичные силуэты охранников: крепкое телосложение, шлем, броня и дубинка/патрульная стойка
+    function drawRealisticGuards() {
       for (const g of guards) {
-        const swing = Math.sin(g.walkPhase) * 6;
-        ctx.save(); ctx.translate(g.x, g.y);
-        ctx.strokeStyle = "#05070c"; ctx.lineWidth = 6; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(-3, -17); ctx.lineTo(-4 + swing, -1); ctx.moveTo(3, -17); ctx.lineTo(4 - swing, -1); ctx.stroke();
-        ctx.fillStyle = "#06080e"; ctx.beginPath();
-        ctx.moveTo(-8, -17); ctx.lineTo(-6, -36); ctx.lineTo(6, -36); ctx.lineTo(8, -17); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.arc(0, -43, 7.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#e11d48"; ctx.fillRect(-8, -49, 16, 3.5);
-        ctx.fillStyle = "#fb7185"; ctx.beginPath(); ctx.arc(g.vx >= 0 ? 4 : -4, -43, 1.7, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#f8fafc"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText(`HP ${g.hp}`, 0, -56);
+        const swing = Math.sin(g.walkPhase) * 0.65;
+        const bob = Math.abs(Math.cos(g.walkPhase)) * 2.5;
+        const dir = g.vx >= 0 ? 1 : -1;
+
+        ctx.save();
+        ctx.translate(g.x, g.y);
+
+        // Ноги охранника (бедро + голень + стопа)
+        function drawGuardLeg(angle, isBack) {
+          const hipX = 0;
+          const hipY = -21 - bob;
+          const kneeX = hipX + Math.sin(angle) * 11.5;
+          const kneeY = hipY + Math.cos(angle) * 11.5;
+          const footX = kneeX + Math.sin(angle * 0.7) * 11;
+          const footY = Math.min(-2, kneeY + Math.cos(angle * 0.7) * 11);
+
+          ctx.strokeStyle = isBack ? "#080c14" : "#05070c";
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(hipX, hipY);
+          ctx.lineTo(kneeX, kneeY);
+          ctx.stroke();
+
+          ctx.lineWidth = 5.5;
+          ctx.beginPath();
+          ctx.moveTo(kneeX, kneeY);
+          ctx.lineTo(footX, footY);
+          ctx.moveTo(footX - 2, footY);
+          ctx.lineTo(footX + dir * 7, footY);
+          ctx.stroke();
+        }
+
+        drawGuardLeg(-swing, true);
+        drawGuardLeg(swing, false);
+
+        // Крепкий корпус охранника
+        ctx.fillStyle = "#06080e";
+        ctx.beginPath();
+        ctx.moveTo(-6.5, -20 - bob);
+        ctx.lineTo(-5.5, -31 - bob);
+        ctx.lineTo(-10.5, -42 - bob);
+        ctx.lineTo(10.5, -42 - bob);
+        ctx.lineTo(6.5, -31 - bob);
+        ctx.lineTo(6.5, -20 - bob);
+        ctx.closePath();
+        ctx.fill();
+
+        // Красная полоса экипировки на груди/плече
+        ctx.fillStyle = "#e11d48";
+        ctx.fillRect(-7, -38 - bob, 14, 3);
+
+        // Голова и шлем охранника
+        ctx.fillStyle = "#06080e";
+        ctx.beginPath();
+        ctx.ellipse(dir * 1, -50 - bob, 7.2, 8.2, dir * 0.06, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#e11d48";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(dir * 0.5, -51.5 - bob, 8.2, Math.PI * 1.02, Math.PI * 1.98);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Глаз
+        ctx.fillStyle = "#fb7185";
+        ctx.beginPath();
+        ctx.arc(dir * 4.5, -50 - bob, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Рука с дубинкой
+        ctx.save();
+        ctx.translate(dir * 5, -39 - bob);
+        ctx.scale(dir, 1);
+        ctx.strokeStyle = "#05070c";
+        ctx.lineWidth = 4.8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(9, 4);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(8, 4);
+        ctx.lineTo(18, -3);
+        ctx.stroke();
+        ctx.restore();
+
+        // HP над головой
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`HP ${g.hp}`, 0, -64 - bob);
+
         ctx.restore();
       }
     }
@@ -942,8 +1172,8 @@
       drawShadowForestBackground();
       drawChests();
       drawDroppedKeys();
-      drawShadowGuards();
-      drawShadowFighter();
+      drawRealisticGuards();
+      drawRealisticHumanHero();
       drawBullets();
     }
 
