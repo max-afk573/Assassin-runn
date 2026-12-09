@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.4</title>
+  <title>Assassin-runn — Реворк 0.5</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
       margin: 0;
-      background: #090b10;
+      background: #06070b;
       color: #f3f4f6;
       font-family: system-ui, -apple-system, sans-serif;
       display: flex;
@@ -36,7 +36,12 @@
     }
     .equipped-badge { color: #fbbf24; }
     .keys-badge { color: #fcd34d; }
-    .bag-btn {
+    .hud-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .bag-btn, .menu-mini-btn {
       background: #1e293b;
       border: 1px solid #64748b;
       color: #f8fafc;
@@ -46,19 +51,83 @@
       font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
-    .bag-btn:active { background: #334155; }
-    canvas {
+    .bag-btn:active, .menu-mini-btn:active { background: #334155; }
+
+    .stage-wrap {
+      position: relative;
       width: 100%;
       max-width: 780px;
+    }
+    canvas {
+      width: 100%;
       height: auto;
       aspect-ratio: 16 / 10;
-      background: #121824;
+      background: #090c14;
       border: 2px solid #2e3854;
       border-radius: 12px;
       display: block;
     }
+
+    /* Стартовое меню поверх чёрного леса */
+    .start-menu {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(4, 5, 9, 0.38) 0%, rgba(4, 5, 9, 0.78) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 15;
+      text-align: center;
+    }
+    .menu-title {
+      font-size: clamp(26px, 5vw, 42px);
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #f8fafc;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+      margin: 0 0 6px;
+    }
+    .menu-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin: 0 0 22px;
+      letter-spacing: 0.5px;
+    }
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 260px;
+    }
+    .btn-play {
+      padding: 13px 20px;
+      border-radius: 12px;
+      border: 1.5px solid #fb7185;
+      background: linear-gradient(180deg, #e11d48, #9f1239);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      box-shadow: 0 8px 24px rgba(225, 29, 72, 0.35);
+    }
+    .btn-play:active { transform: scale(0.98); }
+    .btn-settings-main {
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 1.5px solid #475569;
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .btn-settings-main:active { background: #1e293b; }
+
     .status-msg {
       min-height: 20px;
       font-size: 13px;
@@ -141,6 +210,14 @@
       font-size: 12px;
       font-weight: 700;
     }
+
+    /* Крупные кнопки для планшета */
+    body.big-pad .btn-move { width: 70px; height: 70px; font-size: 25px; }
+    body.big-pad .btn-jump,
+    body.big-pad .btn-knife { width: 78px; height: 78px; }
+    body.big-pad .btn-gun { width: 84px; height: 84px; }
+    body.big-pad .btn-chest { height: 54px; padding: 0 14px; }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -176,6 +253,38 @@
       border-radius: 8px;
       padding: 5px 10px;
       font-size: 13px;
+      font-weight: 700;
+    }
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #1e293b;
+      gap: 10px;
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-label { font-size: 14px; font-weight: 600; }
+    .setting-sub { font-size: 12px; color: #94a3b8; }
+    .toggle-btn {
+      background: #1e293b;
+      border: 1px solid #60a5fa;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 112px;
+    }
+    .to-menu-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #64748b;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 14px;
       font-weight: 700;
     }
     .top-row {
@@ -274,11 +383,27 @@
     <div class="keys-badge">🔑 Ключи: <span id="keysCount">0</span></div>
     <div class="equipped-badge">В руках: <span id="equippedName">Пистолет</span></div>
     <div>Очки: <span id="score">0</span></div>
-    <button class="bag-btn" id="btnBag">🎒 Сумка</button>
+    <div class="hud-actions">
+      <button class="bag-btn" id="btnBag">🎒 Сумка</button>
+      <button class="menu-mini-btn" id="btnHudMenu">☰ Меню</button>
+    </div>
   </div>
 
-  <canvas id="game" width="800" height="500"></canvas>
-  <div class="status-msg" id="msg">Реворк 0.4: реалистичные силуэты людей в лесу — выбивай ключи и открывай сундуки!</div>
+  <div class="stage-wrap">
+    <canvas id="game" width="800" height="500"></canvas>
+
+    <!-- Меню на фоне чёрного леса -->
+    <div class="start-menu" id="startMenu">
+      <h1 class="menu-title">ASSASSIN-RUNN</h1>
+      <p class="menu-sub">Чёрный лес • Реворк 0.5</p>
+      <div class="menu-buttons">
+        <button class="btn-play" id="btnPlay">Играть</button>
+        <button class="btn-settings-main" id="btnOpenSettings">Настройки</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-msg" id="msg">Реворк 0.5: выбери «Играть» или «Настройки» в меню чёрного леса.</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -293,6 +418,32 @@
     </div>
   </div>
 
+  <!-- Окно настроек -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙ НАСТРОЙКИ</h3>
+        <button class="close-btn" id="btnCloseSettings">Закрыть</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Сложность охранников</div>
+          <div class="setting-sub">Скорость патруля и урон стражи</div>
+        </div>
+        <button class="toggle-btn" id="btnToggleDiff">Обычный</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Размер кнопок управления</div>
+          <div class="setting-sub">Удобно для игры на планшете</div>
+        </div>
+        <button class="toggle-btn" id="btnTogglePadSize">Обычный</button>
+      </div>
+      <button class="to-menu-btn" id="btnReturnToMenu">Вернуться в меню</button>
+    </div>
+  </div>
+
+  <!-- Окно инвентаря -->
   <div class="modal-backdrop" id="invModal">
     <div class="modal">
       <div class="modal-header">
@@ -332,6 +483,11 @@
     const btnKnife = document.getElementById("btnKnife");
     const btnGun = document.getElementById("btnGun");
 
+    const startMenu = document.getElementById("startMenu");
+    const settingsModal = document.getElementById("settingsModal");
+    const btnToggleDiff = document.getElementById("btnToggleDiff");
+    const btnTogglePadSize = document.getElementById("btnTogglePadSize");
+
     const invModal = document.getElementById("invModal");
     const invGrid = document.getElementById("invGrid");
     const equipSlotTitle = document.getElementById("equipSlotTitle");
@@ -356,7 +512,10 @@
       knife: { id: "knife", name: "Боевой нож", shortBtn: "НОЖ", desc: "Ближний удар без траты патронов", widthCells: 1 }
     };
 
-    let paused = false;
+    let inMenu = true;
+    let paused = true;
+    let hardMode = false;
+    let bigPad = false;
     let score = 0;
     let keys = 0;
     let bullets = [];
@@ -407,10 +566,13 @@
       if (!keepInventory) resetInventory();
       else syncWeaponHud();
 
+      const speedMul = hardMode ? 1.3 : 1.0;
+      const hpBonus = hardMode ? 1 : 0;
+
       guards = [
-        { x: 265, y: 345, minX: 175, maxX: 300, vx: 1.35, hp: 3, hitCooldown: 0, walkPhase: 0 },
-        { x: 455, y: 270, minX: 385, maxX: 525, vx: -1.45, hp: 3, hitCooldown: 0, walkPhase: 1.5 },
-        { x: 640, y: GROUND_Y, minX: 500, maxX: 760, vx: 1.55, hp: 4, hitCooldown: 0, walkPhase: 3 }
+        { x: 265, y: 345, minX: 175, maxX: 300, vx: 1.35 * speedMul, hp: 3 + hpBonus, hitCooldown: 0, walkPhase: 0 },
+        { x: 455, y: 270, minX: 385, maxX: 525, vx: -1.45 * speedMul, hp: 3 + hpBonus, hitCooldown: 0, walkPhase: 1.5 },
+        { x: 640, y: GROUND_Y, minX: 500, maxX: 760, vx: 1.55 * speedMul, hp: 4 + hpBonus, hitCooldown: 0, walkPhase: 3 }
       ];
 
       chests = [
@@ -419,6 +581,33 @@
         { x: 720, y: GROUND_Y, opened: false, givesKnife: false }
       ];
       updateHud();
+    }
+
+    function startGame() {
+      inMenu = false;
+      paused = false;
+      startMenu.style.display = "none";
+      settingsModal.style.display = "none";
+      setMsg("Вперёд в чёрный лес: убирай охранников, подбирай ключи и открывай сундуки!");
+    }
+
+    function openMenu() {
+      inMenu = true;
+      paused = true;
+      invModal.style.display = "none";
+      settingsModal.style.display = "none";
+      startMenu.style.display = "flex";
+      setMsg("Меню чёрного леса: нажми «Играть» или «Настройки».");
+    }
+
+    function openSettings() {
+      paused = true;
+      settingsModal.style.display = "flex";
+    }
+
+    function closeSettings() {
+      settingsModal.style.display = "none";
+      if (!inMenu && invModal.style.display !== "flex") paused = false;
     }
 
     function updateHud() {
@@ -578,6 +767,7 @@
     });
 
     function openInventory() {
+      if (inMenu || settingsModal.style.display === "flex") return;
       paused = true;
       renderInventory();
       invModal.style.display = "flex";
@@ -585,7 +775,7 @@
 
     function closeInventory() {
       invModal.style.display = "none";
-      paused = false;
+      if (!inMenu && settingsModal.style.display !== "flex") paused = false;
     }
 
     function jump() {
@@ -717,8 +907,9 @@
     }
 
     function update() {
-      if (paused) return;
       animTime += 0.17;
+      if (paused || inMenu) return;
+
       if (player.knifeTimer > 0) player.knifeTimer--;
       if (player.knifeCooldown > 0) player.knifeCooldown--;
       if (player.gunCooldown > 0) player.gunCooldown--;
@@ -775,53 +966,88 @@
         if (removeBullet) bullets.splice(i, 1);
       }
 
+      const chaseSpeed = hardMode ? 2.45 : 1.9;
+      const guardDmg = hardMode ? 22 : 15;
+
       for (const g of guards) {
         if (g.hitCooldown > 0) g.hitCooldown--;
         g.walkPhase += 0.15;
         const distToPlayer = Math.hypot(player.x - g.x, player.y - g.y);
         if (distToPlayer < 165 && Math.abs(player.y - g.y) < 55) {
-          g.x += (player.x >= g.x ? 1 : -1) * 1.9;
+          g.x += (player.x >= g.x ? 1 : -1) * chaseSpeed;
         } else {
           g.x += g.vx;
           if (g.x < g.minX) { g.x = g.minX; g.vx = Math.abs(g.vx); }
           if (g.x > g.maxX) { g.x = g.maxX; g.vx = -Math.abs(g.vx); }
         }
         if (distToPlayer < 28 && Math.abs(player.y - g.y) < 38 && g.hitCooldown === 0) {
-          player.hp -= 15; g.hitCooldown = 45;
+          player.hp -= guardDmg; g.hitCooldown = 45;
           player.vx = (player.x < g.x ? -1 : 1) * 5.2;
-          setMsg("Охранник задел тебя! -15 HP");
+          setMsg(`Охранник задел тебя! -${guardDmg} HP`);
           updateHud(); checkStageState();
         }
       }
     }
 
-    function drawShadowForestBackground() {
+    // Чёрный лес с глубокими тёмными силуэтами деревьев и ночным туманом
+    function drawBlackForestBackground() {
       const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-      sky.addColorStop(0, "#121629"); sky.addColorStop(0.55, "#261d36"); sky.addColorStop(1, "#182428");
-      ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+      sky.addColorStop(0, "#05060a");
+      sky.addColorStop(0.55, "#0d111a");
+      sky.addColorStop(1, "#07090e");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, canvas.width, GROUND_Y);
 
-      const glow = ctx.createRadialGradient(620, 120, 15, 620, 120, 210);
-      glow.addColorStop(0, "rgba(251, 113, 133, 0.24)"); glow.addColorStop(1, "rgba(251, 113, 133, 0)");
-      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(620, 120, 210, 0, Math.PI * 2); ctx.fill();
+      // Тусклое ночное свечение в глубине чёрного леса
+      const glow = ctx.createRadialGradient(400, 140, 20, 400, 140, 280);
+      glow.addColorStop(0, "rgba(30, 41, 59, 0.34)");
+      glow.addColorStop(1, "rgba(5, 6, 10, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(400, 140, 280, 0, Math.PI * 2);
+      ctx.fill();
 
-      for (const tx of [50, 145, 255, 385, 515, 645, 755]) {
-        ctx.fillStyle = "#0b0e17"; ctx.fillRect(tx - 9, 55, 18, GROUND_Y - 55);
-        ctx.fillStyle = "#0e1320";
-        ctx.beginPath(); ctx.arc(tx, 62, 42, 0, Math.PI * 2); ctx.arc(tx - 22, 80, 30, 0, Math.PI * 2); ctx.arc(tx + 22, 80, 30, 0, Math.PI * 2); ctx.fill();
+      // Дальний ряд чёрных деревьев
+      for (const bx of [85, 205, 330, 465, 590, 715]) {
+        ctx.fillStyle = "#040508";
+        ctx.fillRect(bx - 7, 35, 14, GROUND_Y - 35);
+        ctx.beginPath();
+        ctx.arc(bx, 45, 36, 0, Math.PI * 2);
+        ctx.arc(bx - 18, 62, 26, 0, Math.PI * 2);
+        ctx.arc(bx + 18, 62, 26, 0, Math.PI * 2);
+        ctx.fill();
       }
 
+      // Передний ряд плотных чёрных стволов и крон
+      for (const tx of [42, 145, 255, 385, 515, 645, 758]) {
+        ctx.fillStyle = "#020305";
+        ctx.fillRect(tx - 11, 50, 22, GROUND_Y - 50);
+
+        ctx.fillStyle = "#030407";
+        ctx.beginPath();
+        ctx.arc(tx, 58, 46, 0, Math.PI * 2);
+        ctx.arc(tx - 24, 78, 32, 0, Math.PI * 2);
+        ctx.arc(tx + 24, 78, 32, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Платформы и земля
       for (const p of platforms) {
         if (p.main) {
-          ctx.fillStyle = "#07090f"; ctx.fillRect(p.x, p.y, p.w, p.h);
-          ctx.fillStyle = "#1f293d"; ctx.fillRect(p.x, p.y, p.w, 4);
+          ctx.fillStyle = "#030406";
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+          ctx.fillStyle = "#182030";
+          ctx.fillRect(p.x, p.y, p.w, 3);
         } else {
-          ctx.fillStyle = "#090c14"; ctx.fillRect(p.x, p.y, p.w, p.h);
-          ctx.strokeStyle = "#3b4664"; ctx.lineWidth = 1.5; ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
+          ctx.fillStyle = "#040508";
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+          ctx.strokeStyle = "#2d3748";
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
         }
       }
     }
 
-    // Реалистичный силуэт человека-героя: анатомические пропорции, суставы, корпус, голова, оружие
     function drawRealisticHumanHero() {
       ctx.save();
       ctx.translate(player.x, player.y);
@@ -831,7 +1057,6 @@
       const lean = moving ? player.facing * 0.16 : (inAir ? player.facing * (player.vy < 0 ? -0.12 : 0.14) : 0.03 * player.facing);
       const bob = moving ? Math.abs(Math.sin(animTime * 1.5)) * 3.5 : Math.sin(animTime * 0.45) * 0.8;
 
-      // Развевающийся шарф на шее
       ctx.strokeStyle = "#e11d48";
       ctx.lineWidth = 3;
       ctx.lineCap = "round";
@@ -852,7 +1077,6 @@
       const sil = "#05070c";
       const rim = "#38bdf8";
 
-      // Реалистичная двухзвенная нога (бедро -> колено -> голень -> стопа)
       function drawHumanLeg(hipAngle, kneeAngle, isBack) {
         const hipX = 0;
         const hipY = -22 - bob;
@@ -870,21 +1094,18 @@
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
 
-        // Бедро
         ctx.lineWidth = 7.5;
         ctx.beginPath();
         ctx.moveTo(hipX, hipY);
         ctx.lineTo(kneeX, kneeY);
         ctx.stroke();
 
-        // Голень
         ctx.lineWidth = 5.5;
         ctx.beginPath();
         ctx.moveTo(kneeX, kneeY);
         ctx.lineTo(ankleX, ankleY);
         ctx.stroke();
 
-        // Стопа с носком вперёд
         ctx.lineWidth = 4.2;
         ctx.beginPath();
         ctx.moveTo(ankleX - 2, ankleY);
@@ -900,7 +1121,6 @@
       drawHumanLeg(backHip, backKnee, true);
       drawHumanLeg(frontHip, frontKnee, false);
 
-      // Анатомический торс (трапеция: таз -> талия -> широкие плечи)
       ctx.fillStyle = sil;
       ctx.beginPath();
       ctx.moveTo(-6, -21 - bob);
@@ -912,10 +1132,8 @@
       ctx.closePath();
       ctx.fill();
 
-      // Шея
       ctx.fillRect(-3, -45 - bob, 6, 4);
 
-      // Реалистичная форма головы (овал лица + затылок + подбородок)
       ctx.save();
       ctx.translate(player.facing * 1.5, -51 - bob);
       ctx.fillStyle = sil;
@@ -926,7 +1144,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Лёгкий акцент глаза
       ctx.fillStyle = rim;
       ctx.shadowColor = rim;
       ctx.shadowBlur = 6;
@@ -936,7 +1153,6 @@
       ctx.shadowBlur = 0;
       ctx.restore();
 
-      // Дальняя рука (балансировка при беге)
       ctx.save();
       ctx.translate(0, -40 - bob);
       const armSwing = moving ? -Math.sin(animTime * 1.5) * 0.55 : 0.15;
@@ -951,7 +1167,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Передняя рука с активным оружием
       ctx.save();
       ctx.translate(player.facing * 5, -39 - bob);
       ctx.scale(player.facing, 1);
@@ -967,7 +1182,6 @@
       ctx.stroke();
 
       if (equippedFirearm === "shotgun") {
-        // Реалистичный силуэт дробовика: приклад, ствольная коробка, длинный ствол, цевьё
         ctx.fillStyle = "#1e293b";
         ctx.strokeStyle = "#fbbf24";
         ctx.lineWidth = 1.1;
@@ -985,7 +1199,6 @@
         ctx.fillStyle = "#78350f";
         ctx.fillRect(15, 6.5, 9, 3.2);
       } else {
-        // Реалистичный силуэт пистолета: рукоять, затвор, ствол
         ctx.fillStyle = "#1e293b";
         ctx.strokeStyle = "#cbd5e1";
         ctx.lineWidth = 1;
@@ -1001,7 +1214,6 @@
         ctx.stroke();
       }
 
-      // Клинок ножа при ближней атаке
       if (player.knifeTimer > 0) {
         ctx.strokeStyle = "#f43f5e";
         ctx.lineWidth = 3.5;
@@ -1021,7 +1233,6 @@
       ctx.restore();
     }
 
-    // Реалистичные силуэты охранников: крепкое телосложение, шлем, броня и дубинка/патрульная стойка
     function drawRealisticGuards() {
       for (const g of guards) {
         const swing = Math.sin(g.walkPhase) * 0.65;
@@ -1031,7 +1242,6 @@
         ctx.save();
         ctx.translate(g.x, g.y);
 
-        // Ноги охранника (бедро + голень + стопа)
         function drawGuardLeg(angle, isBack) {
           const hipX = 0;
           const hipY = -21 - bob;
@@ -1061,7 +1271,6 @@
         drawGuardLeg(-swing, true);
         drawGuardLeg(swing, false);
 
-        // Крепкий корпус охранника
         ctx.fillStyle = "#06080e";
         ctx.beginPath();
         ctx.moveTo(-6.5, -20 - bob);
@@ -1073,11 +1282,9 @@
         ctx.closePath();
         ctx.fill();
 
-        // Красная полоса экипировки на груди/плече
         ctx.fillStyle = "#e11d48";
         ctx.fillRect(-7, -38 - bob, 14, 3);
 
-        // Голова и шлем охранника
         ctx.fillStyle = "#06080e";
         ctx.beginPath();
         ctx.ellipse(dir * 1, -50 - bob, 7.2, 8.2, dir * 0.06, 0, Math.PI * 2);
@@ -1092,13 +1299,11 @@
         ctx.fill();
         ctx.stroke();
 
-        // Глаз
         ctx.fillStyle = "#fb7185";
         ctx.beginPath();
         ctx.arc(dir * 4.5, -50 - bob, 1.7, 0, Math.PI * 2);
         ctx.fill();
 
-        // Рука с дубинкой
         ctx.save();
         ctx.translate(dir * 5, -39 - bob);
         ctx.scale(dir, 1);
@@ -1118,7 +1323,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // HP над головой
         ctx.fillStyle = "#f8fafc";
         ctx.font = "bold 11px sans-serif";
         ctx.textAlign = "center";
@@ -1169,7 +1373,7 @@
     }
 
     function draw() {
-      drawShadowForestBackground();
+      drawBlackForestBackground();
       drawChests();
       drawDroppedKeys();
       drawRealisticGuards();
@@ -1178,6 +1382,24 @@
     }
 
     function loop() { update(); draw(); requestAnimationFrame(loop); }
+
+    document.getElementById("btnPlay").addEventListener("click", startGame);
+    document.getElementById("btnOpenSettings").addEventListener("click", openSettings);
+    document.getElementById("btnCloseSettings").addEventListener("click", closeSettings);
+    document.getElementById("btnHudMenu").addEventListener("click", openMenu);
+    document.getElementById("btnReturnToMenu").addEventListener("click", openMenu);
+
+    btnToggleDiff.addEventListener("click", () => {
+      hardMode = !hardMode;
+      btnToggleDiff.textContent = hardMode ? "Жёсткий" : "Обычный";
+      spawnStage(false);
+    });
+
+    btnTogglePadSize.addEventListener("click", () => {
+      bigPad = !bigPad;
+      document.body.classList.toggle("big-pad", bigPad);
+      btnTogglePadSize.textContent = bigPad ? "Крупный" : "Обычный";
+    });
 
     document.querySelectorAll("button.btn-move[data-dir]").forEach(btn => {
       const dir = btn.dataset.dir;
