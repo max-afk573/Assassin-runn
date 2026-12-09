@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.1 (Shadow Forest)</title>
+  <title>Assassin-runn — Реворк 0.2 (RE2 Inventory)</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -20,10 +20,11 @@
     }
     .hud {
       width: 100%;
-      max-width: 760px;
+      max-width: 780px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
       background: #121622;
       border: 1px solid #283047;
@@ -33,12 +34,27 @@
       font-size: 13px;
       font-weight: 600;
     }
-    .weapon-badge {
-      color: #fb7185;
+    .equipped-badge {
+      color: #fbbf24;
+    }
+    .bag-btn {
+      background: #1e293b;
+      border: 1px solid #64748b;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bag-btn:active {
+      background: #334155;
     }
     canvas {
       width: 100%;
-      max-width: 760px;
+      max-width: 780px;
       height: auto;
       aspect-ratio: 16 / 10;
       background: #121824;
@@ -55,7 +71,7 @@
     }
     .controls {
       width: 100%;
-      max-width: 760px;
+      max-width: 780px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -72,8 +88,8 @@
       cursor: pointer;
     }
     .btn-move {
-      width: 62px;
-      height: 62px;
+      width: 60px;
+      height: 60px;
       border-radius: 14px;
       background: #181e2e;
       border: 1px solid #354163;
@@ -84,36 +100,41 @@
     .btn-move:active, .btn-move.active {
       background: #e11d48;
       border-color: #fb7185;
-      color: #fff;
     }
     .btn-jump {
-      width: 72px;
-      height: 72px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
       background: #1d4ed8;
       border: 2px solid #60a5fa;
       color: #fff;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
     }
     .btn-knife {
-      width: 72px;
-      height: 72px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
       background: #be123c;
       border: 2px solid #fb7185;
       color: #fff;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
+      display: none; /* Появляется только после получения ножа */
+    }
+    .btn-knife.unlocked {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .btn-gun {
-      width: 72px;
-      height: 72px;
+      width: 74px;
+      height: 74px;
       border-radius: 50%;
       background: #b45309;
       border: 2px solid #fbbf24;
       color: #fff;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
     }
     .btn-chest {
@@ -126,26 +147,147 @@
       font-size: 12px;
       font-weight: 700;
     }
+
+    /* Модальные окна (загадки + инвентарь в стиле RE2) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 25;
+      padding: 12px;
+      z-index: 30;
     }
     .modal {
-      background: #131826;
+      background: #111520;
       border: 1px solid #475569;
       border-radius: 14px;
-      max-width: 440px;
+      max-width: 520px;
       width: 100%;
       padding: 16px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.65);
     }
-    .modal h3 { margin: 0 0 8px; font-size: 17px; color: #fb7185; }
-    .modal p { margin: 0 0 14px; line-height: 1.45; font-size: 15px; }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #263047;
+      padding-bottom: 8px;
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 17px;
+      color: #fbbf24;
+      letter-spacing: 0.4px;
+    }
+    .close-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .re2-top-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .equip-slot {
+      flex: 1;
+      min-width: 190px;
+      background: #0b0e16;
+      border: 2px dashed #64748b;
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 78px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .equip-slot.drag-over {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+    }
+    .equip-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 4px;
+      letter-spacing: 0.6px;
+    }
+    .equip-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fde047;
+    }
+    .equip-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .re2-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: #090c14;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #263047;
+    }
+    .grid-cell {
+      height: 68px;
+      background: #131928;
+      border: 1px solid #27334d;
+      border-radius: 8px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .grid-cell.drag-over {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .item-card {
+      background: linear-gradient(145deg, #27324a, #192133);
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      padding: 6px 8px;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+    .item-card.wide {
+      width: calc(200% + 8px);
+      z-index: 4;
+    }
+    .item-card.single {
+      width: 100%;
+    }
+    .item-card.dragging {
+      position: fixed;
+      z-index: 99;
+      pointer-events: none;
+      opacity: 0.92;
+      transform: scale(1.05);
+    }
+    .inv-hint {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
     .opt-btn {
       display: block;
       width: 100%;
@@ -164,14 +306,14 @@
 <body>
   <div class="hud">
     <div>HP: <span id="hp">100</span></div>
-    <div>Патроны: <span id="ammo">12</span></div>
-    <div class="weapon-badge">Стиль: Shadow Fight • Нож + Пистолет</div>
+    <div>Патроны: <span id="ammo">14</span></div>
+    <div class="equipped-badge">В руках: <span id="equippedName">Пистолет</span></div>
     <div>Очки: <span id="score">0</span></div>
-    <div>Сундуков: <span id="chestsLeft">0</span> | Охранников: <span id="guardsLeft">0</span></div>
+    <button class="bag-btn" id="btnBag">🎒 Сумка</button>
   </div>
 
   <canvas id="game" width="800" height="500"></canvas>
-  <div class="status-msg" id="msg">Реворк 0.1: силуэт в туманном лесу — бей ножом, стреляй, открывай сундуки!</div>
+  <div class="status-msg" id="msg">Реворк 0.2: открой 🎒 Сумку, перетащи дробовик в слот оружия и испытай его в лесу!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -182,15 +324,41 @@
     <div class="combat-btns">
       <button class="btn-jump" id="btnJump">ПРЫЖОК</button>
       <button class="btn-knife" id="btnKnife">НОЖ</button>
-      <button class="btn-gun" id="btnGun">ПИСТОЛЕТ</button>
+      <button class="btn-gun" id="btnGun">ОГОНЬ</button>
     </div>
   </div>
 
+  <!-- Модальное окно загадки -->
   <div class="modal-backdrop" id="riddleModal">
     <div class="modal">
-      <h3>Загадка сундука теней</h3>
-      <p id="riddleText"></p>
+      <div class="modal-header">
+        <h3>Загадка сундука теней</h3>
+      </div>
+      <p id="riddleText" style="margin:0 0 14px;line-height:1.45;"></p>
       <div id="riddleOptions"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно инвентаря в стиле Resident Evil 2 -->
+  <div class="modal-backdrop" id="invModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🎒 ИНВЕНТАРЬ (RE2)</h3>
+        <button class="close-btn" id="btnCloseInv">Закрыть</button>
+      </div>
+
+      <div class="re2-top-row">
+        <div class="equip-slot" id="equipWeaponSlot">
+          <div class="equip-label">Активное оружие (перетащи сюда)</div>
+          <div class="equip-value" id="equipSlotTitle">Пистолет</div>
+          <div class="equip-sub" id="equipSlotDesc">Одиночный выстрел • 1 урон</div>
+        </div>
+      </div>
+
+      <div class="re2-grid" id="invGrid"></div>
+      <div class="inv-hint">
+        Перетащи <b>Дробовик</b> на блок <b>«Активное оружие»</b> (или нажми на предмет), чтобы взять его в руки. Кнопка <b>НОЖ</b> появится только после того, как найдёшь нож в лесу.
+      </div>
     </div>
   </div>
 
@@ -200,17 +368,26 @@
 
     const hpEl = document.getElementById("hp");
     const ammoEl = document.getElementById("ammo");
+    const equippedNameEl = document.getElementById("equippedName");
     const scoreEl = document.getElementById("score");
-    const chestsLeftEl = document.getElementById("chestsLeft");
-    const guardsLeftEl = document.getElementById("guardsLeft");
     const msgEl = document.getElementById("msg");
+    const btnKnife = document.getElementById("btnKnife");
+    const btnGun = document.getElementById("btnGun");
 
-    const modal = document.getElementById("riddleModal");
+    const riddleModal = document.getElementById("riddleModal");
     const riddleText = document.getElementById("riddleText");
     const riddleOptions = document.getElementById("riddleOptions");
 
+    const invModal = document.getElementById("invModal");
+    const invGrid = document.getElementById("invGrid");
+    const equipWeaponSlot = document.getElementById("equipWeaponSlot");
+    const equipSlotTitle = document.getElementById("equipSlotTitle");
+    const equipSlotDesc = document.getElementById("equipSlotDesc");
+
     const GROUND_Y = 435;
     const GRAVITY = 0.62;
+    const GRID_COLS = 4;
+    const GRID_ROWS = 2;
 
     const platforms = [
       { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
@@ -243,17 +420,47 @@
       }
     ];
 
+    const WEAPON_SPECS = {
+      pistol: {
+        id: "pistol",
+        name: "Пистолет",
+        shortBtn: "ПИСТОЛЕТ",
+        desc: "Точный выстрел • 1 урон • 1 патрон",
+        widthCells: 1
+      },
+      shotgun: {
+        id: "shotgun",
+        name: "Дробовик",
+        shortBtn: "ДРОБОВИК",
+        desc: "Веер из 5 дробин • мощный урон • 2 патрона",
+        widthCells: 2
+      },
+      knife: {
+        id: "knife",
+        name: "Боевой нож",
+        shortBtn: "НОЖ",
+        desc: "Ближний удар без траты патронов",
+        widthCells: 1
+      }
+    };
+
     let paused = false;
     let score = 0;
     let bullets = [];
     let guards = [];
     let chests = [];
     let animTime = 0;
+    let knifeUnlocked = false;
+    let foundKnifeInStage = false;
+
+    // Инвентарь RE2: активное оружие + предметы в сетке 4x2
+    let equippedFirearm = "pistol"; // "pistol" или "shotgun"
+    let inventoryItems = [];
 
     const input = { left: false, right: false };
 
     const player = {
-      x: 80,
+      x: 75,
       y: GROUND_Y,
       vx: 0,
       vy: 0,
@@ -262,13 +469,39 @@
       onGround: false,
       facing: 1,
       hp: 100,
-      ammo: 12,
+      ammo: 14,
       knifeTimer: 0,
       knifeCooldown: 0,
       gunCooldown: 0
     };
 
-    function spawnStage() {
+    function resetInventory() {
+      equippedFirearm = "pistol";
+      knifeUnlocked = false;
+      foundKnifeInStage = false;
+      btnKnife.classList.remove("unlocked");
+      inventoryItems = [
+        {
+          uid: "shotgun_1",
+          type: "shotgun",
+          label: "🔫 Дробовик",
+          cells: 2,
+          col: 0,
+          row: 0
+        }
+      ];
+      syncWeaponHud();
+    }
+
+    function syncWeaponHud() {
+      const spec = WEAPON_SPECS[equippedFirearm] || WEAPON_SPECS.pistol;
+      equippedNameEl.textContent = spec.name;
+      btnGun.textContent = spec.shortBtn;
+      equipSlotTitle.textContent = spec.name;
+      equipSlotDesc.textContent = spec.desc;
+    }
+
+    function spawnStage(keepInventory = false) {
       player.x = 75;
       player.y = GROUND_Y;
       player.vx = 0;
@@ -276,20 +509,27 @@
       player.onGround = true;
       player.facing = 1;
       player.hp = 100;
-      player.ammo = 12;
+      player.ammo = 14;
       bullets = [];
+      foundKnifeInStage = false;
+
+      if (!keepInventory) {
+        resetInventory();
+      } else {
+        syncWeaponHud();
+      }
 
       guards = [
-        { x: 265, y: 345, minX: 175, maxX: 300, vx: 1.35, hp: 2, hitCooldown: 0, walkPhase: 0 },
-        { x: 455, y: 270, minX: 385, maxX: 525, vx: -1.45, hp: 2, hitCooldown: 0, walkPhase: 1.5 },
-        { x: 640, y: GROUND_Y, minX: 500, maxX: 760, vx: 1.55, hp: 3, hitCooldown: 0, walkPhase: 3 }
+        { x: 265, y: 345, minX: 175, maxX: 300, vx: 1.35, hp: 3, hitCooldown: 0, walkPhase: 0 },
+        { x: 455, y: 270, minX: 385, maxX: 525, vx: -1.45, hp: 3, hitCooldown: 0, walkPhase: 1.5 },
+        { x: 640, y: GROUND_Y, minX: 500, maxX: 760, vx: 1.55, hp: 4, hitCooldown: 0, walkPhase: 3 }
       ];
 
       const pool = [...riddles].sort(() => Math.random() - 0.5);
       chests = [
-        { x: 305, y: 185, opened: false, hasRiddle: true, riddle: pool[0] },
-        { x: 665, y: 340, opened: false, hasRiddle: false, riddle: null },
-        { x: 720, y: GROUND_Y, opened: false, hasRiddle: true, riddle: pool[1] }
+        { x: 305, y: 185, opened: false, hasRiddle: true, riddle: pool[0], givesKnife: true },
+        { x: 665, y: 340, opened: false, hasRiddle: false, riddle: null, givesKnife: false },
+        { x: 720, y: GROUND_Y, opened: false, hasRiddle: true, riddle: pool[1], givesKnife: false }
       ];
 
       updateHud();
@@ -299,12 +539,208 @@
       hpEl.textContent = Math.max(0, Math.round(player.hp));
       ammoEl.textContent = player.ammo;
       scoreEl.textContent = score;
-      chestsLeftEl.textContent = chests.filter(c => !c.opened).length;
-      guardsLeftEl.textContent = guards.length;
     }
 
     function setMsg(text) {
       msgEl.textContent = text;
+    }
+
+    function findFreeCell(cellsNeeded, ignoreUid = null) {
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c <= GRID_COLS - cellsNeeded; c++) {
+          let blocked = false;
+          for (const item of inventoryItems) {
+            if (item.uid === ignoreUid) continue;
+            if (item.row === r) {
+              const itemEnd = item.col + item.cells - 1;
+              const targetEnd = c + cellsNeeded - 1;
+              if (!(targetEnd < item.col || c > itemEnd)) {
+                blocked = true;
+                break;
+              }
+            }
+          }
+          if (!blocked) return { row: r, col: c };
+        }
+      }
+      return null;
+    }
+
+    function unlockKnifeItem() {
+      if (knifeUnlocked) return;
+      knifeUnlocked = true;
+      btnKnife.classList.add("unlocked");
+      const spot = findFreeCell(1);
+      if (spot) {
+        inventoryItems.push({
+          uid: "knife_1",
+          type: "knife",
+          label: "🗡️ Нож",
+          cells: 1,
+          col: spot.col,
+          row: spot.row
+        });
+      }
+      setMsg("Найден боевой нож! Кнопка НОЖ теперь доступна.");
+    }
+
+    function equipItemFromInventory(item) {
+      if (!item) return;
+      if (item.type === "knife") {
+        knifeUnlocked = true;
+        btnKnife.classList.add("unlocked");
+        setMsg("Нож готов к бою! Нажми кнопку НОЖ.");
+        renderInventory();
+        return;
+      }
+
+      if (item.type === "shotgun" || item.type === "pistol") {
+        const previousWeapon = equippedFirearm;
+        equippedFirearm = item.type;
+        inventoryItems = inventoryItems.filter(x => x.uid !== item.uid);
+
+        if (previousWeapon && previousWeapon !== item.type) {
+          const prevSpec = WEAPON_SPECS[previousWeapon];
+          const spot = findFreeCell(prevSpec.widthCells);
+          if (spot) {
+            inventoryItems.push({
+              uid: `${previousWeapon}_${Date.now()}`,
+              type: previousWeapon,
+              label: previousWeapon === "shotgun" ? "🔫 Дробовик" : "🔫 Пистолет",
+              cells: prevSpec.widthCells,
+              col: spot.col,
+              row: spot.row
+            });
+          }
+        }
+        syncWeaponHud();
+        setMsg(`Экипирован: ${WEAPON_SPECS[equippedFirearm].name}!`);
+        renderInventory();
+      }
+    }
+
+    function renderInventory() {
+      syncWeaponHud();
+      invGrid.innerHTML = "";
+
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          const cell = document.createElement("div");
+          cell.className = "grid-cell";
+          cell.dataset.row = r;
+          cell.dataset.col = c;
+
+          const item = inventoryItems.find(it => it.row === r && it.col === c);
+          if (item) {
+            const card = document.createElement("div");
+            card.className = `item-card ${item.cells >= 2 ? "wide" : "single"}`;
+            card.textContent = item.label;
+            card.addEventListener("click", () => equipItemFromInventory(item));
+            attachDragHandlers(card, item);
+            cell.appendChild(card);
+          }
+
+          invGrid.appendChild(cell);
+        }
+      }
+    }
+
+    // Перетаскивание предметов в инвентаре (работает и на тачскрине планшета, и мышью)
+    let activeDrag = null;
+
+    function attachDragHandlers(cardEl, item) {
+      cardEl.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        const rect = cardEl.getBoundingClientRect();
+        const ghost = cardEl.cloneNode(true);
+        ghost.classList.add("dragging");
+        ghost.style.width = `${rect.width}px`;
+        ghost.style.height = `${rect.height}px`;
+        ghost.style.left = `${e.clientX - rect.width / 2}px`;
+        ghost.style.top = `${e.clientY - rect.height / 2}px`;
+        document.body.appendChild(ghost);
+
+        activeDrag = {
+          item,
+          ghost,
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false
+        };
+      });
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (!activeDrag) return;
+      if (Math.hypot(e.clientX - activeDrag.startX, e.clientY - activeDrag.startY) > 6) {
+        activeDrag.moved = true;
+      }
+      const w = parseFloat(activeDrag.ghost.style.width) || 90;
+      const h = parseFloat(activeDrag.ghost.style.height) || 56;
+      activeDrag.ghost.style.left = `${e.clientX - w / 2}px`;
+      activeDrag.ghost.style.top = `${e.clientY - h / 2}px`;
+
+      document.querySelectorAll(".grid-cell, .equip-slot").forEach(el => el.classList.remove("drag-over"));
+      const target = document.elementFromPoint(e.clientX, e.clientY);
+      if (!target) return;
+      const dropZone = target.closest(".grid-cell, .equip-slot");
+      if (dropZone) dropZone.classList.add("drag-over");
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (!activeDrag) return;
+      const { item, ghost, moved } = activeDrag;
+      ghost.remove();
+      document.querySelectorAll(".grid-cell, .equip-slot").forEach(el => el.classList.remove("drag-over"));
+      activeDrag = null;
+
+      if (!moved) {
+        equipItemFromInventory(item);
+        return;
+      }
+
+      const target = document.elementFromPoint(e.clientX, e.clientY);
+      if (!target) return;
+
+      if (target.closest(".equip-slot")) {
+        equipItemFromInventory(item);
+        return;
+      }
+
+      const cell = target.closest(".grid-cell");
+      if (cell) {
+        const targetRow = Number(cell.dataset.row);
+        const targetCol = Math.min(GRID_COLS - item.cells, Number(cell.dataset.col));
+        let conflict = false;
+        for (const other of inventoryItems) {
+          if (other.uid === item.uid) continue;
+          if (other.row === targetRow) {
+            const oEnd = other.col + other.cells - 1;
+            const tEnd = targetCol + item.cells - 1;
+            if (!(tEnd < other.col || targetCol > oEnd)) {
+              conflict = true;
+              break;
+            }
+          }
+        }
+        if (!conflict) {
+          item.row = targetRow;
+          item.col = targetCol;
+          renderInventory();
+        }
+      }
+    });
+
+    function openInventory() {
+      if (riddleModal.style.display === "flex") return;
+      paused = true;
+      renderInventory();
+      invModal.style.display = "flex";
+    }
+
+    function closeInventory() {
+      invModal.style.display = "none";
+      paused = false;
     }
 
     function jump() {
@@ -316,7 +752,7 @@
     }
 
     function useKnife() {
-      if (paused || player.knifeCooldown > 0) return;
+      if (paused || !knifeUnlocked || player.knifeCooldown > 0) return;
       player.knifeTimer = 10;
       player.knifeCooldown = 15;
 
@@ -329,28 +765,57 @@
         const dx = Math.abs(g.x - hitX);
         const dy = Math.abs((g.y - 24) - hitY);
         if (dx < 36 && dy < 38) {
-          g.hp -= 1;
+          g.hp -= 2;
           g.x += player.facing * 24;
           hitAny = true;
           if (g.hp <= 0) {
             guards.splice(i, 1);
-            score += 60;
+            score += 70;
             player.ammo += 3;
-            setMsg("Удар клинком тени! Охранник пал (+60 очков, +3 патрона)");
+            setMsg("Удар ножом! Охранник повержен (+70 очков, +3 патрона)");
           } else {
-            setMsg("Клинок задел охранника!");
+            setMsg("Нож нанёс 2 урона!");
           }
+          updateHud();
+          checkStageState();
         }
       }
 
-      if (!hitAny) setMsg("Резкий выпад ножом");
-      updateHud();
+      if (!hitAny) setMsg("Взмах ножом");
     }
 
-    function shootPistol() {
+    function fireEquippedWeapon() {
       if (paused || player.gunCooldown > 0) return;
+
+      if (equippedFirearm === "shotgun") {
+        if (player.ammo < 2) {
+          setMsg("Для дробовика нужно минимум 2 патрона!");
+          return;
+        }
+        player.ammo -= 2;
+        player.gunCooldown = 26;
+        const spreadAngles = [-0.14, -0.07, 0, 0.07, 0.14];
+        for (const ang of spreadAngles) {
+          const speed = 9.5 + (Math.random() - 0.5) * 1.2;
+          const dirSign = player.facing;
+          bullets.push({
+            x: player.x + dirSign * 26,
+            y: player.y - 30,
+            vx: Math.cos(ang) * speed * dirSign,
+            vy: Math.sin(ang) * speed,
+            dmg: 1,
+            life: 32,
+            isPellet: true
+          });
+        }
+        setMsg("БАХ! Залп дробовика (-2 патрона)");
+        updateHud();
+        return;
+      }
+
+      // Простой пистолет по умолчанию
       if (player.ammo <= 0) {
-        setMsg("Патроны на нуле! Используй нож или открой сундук");
+        setMsg("Патроны закончились! Открой сундук или возьми нож");
         return;
       }
       player.ammo -= 1;
@@ -358,10 +823,13 @@
       bullets.push({
         x: player.x + player.facing * 24,
         y: player.y - 30,
-        vx: player.facing * 10,
-        life: 65
+        vx: player.facing * 10.5,
+        vy: 0,
+        dmg: 1,
+        life: 65,
+        isPellet: false
       });
-      setMsg("Выстрел из пистолета!");
+      setMsg("Выстрел из пистолета");
       updateHud();
     }
 
@@ -375,17 +843,22 @@
         btn.className = "opt-btn";
         btn.textContent = option;
         btn.onclick = () => {
-          modal.style.display = "none";
+          riddleModal.style.display = "none";
           paused = false;
           chest.opened = true;
           if (idx === chest.riddle.answer) {
             score += 120;
             player.ammo += 6;
             player.hp = Math.min(100, player.hp + 15);
-            setMsg("Верно! +120 очков, +6 патронов, +15 HP");
+            if (chest.givesKnife && !foundKnifeInStage) {
+              foundKnifeInStage = true;
+              unlockKnifeItem();
+            } else {
+              setMsg("Верно! +120 очков, +6 патронов, +15 HP");
+            }
           } else {
             player.hp -= 15;
-            setMsg("Неверно! Теневая ловушка ударила на -15 HP");
+            setMsg("Неверно! Лесная ловушка ударила на -15 HP");
           }
           updateHud();
           checkStageState();
@@ -393,7 +866,7 @@
         riddleOptions.appendChild(btn);
       });
 
-      modal.style.display = "flex";
+      riddleModal.style.display = "flex";
     }
 
     function interactChest() {
@@ -410,8 +883,8 @@
       } else {
         near.opened = true;
         score += 75;
-        player.ammo += 4;
-        setMsg("Сундук открыт! +75 очков и +4 патрона");
+        player.ammo += 5;
+        setMsg("Сундук открыт! +75 очков и +5 патронов");
         updateHud();
         checkStageState();
       }
@@ -419,15 +892,15 @@
 
     function checkStageState() {
       if (player.hp <= 0) {
-        setMsg("Силуэт рассеялся! Перезапуск этапа...");
+        setMsg("Силуэт пал! Перезапуск этапа...");
         score = Math.max(0, score - 50);
-        spawnStage();
+        spawnStage(false);
         return;
       }
       if (guards.length === 0 && chests.every(c => c.opened)) {
         score += 200;
-        setMsg("Лес очищен от стражи! +200 очков — новый раунд");
-        spawnStage();
+        setMsg("Лесной участок зачищен! +200 очков — новый раунд");
+        spawnStage(true);
       }
     }
 
@@ -472,6 +945,7 @@
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
         b.x += b.vx;
+        b.y += b.vy;
         b.life -= 1;
         let removeBullet = b.life <= 0 || b.x < 0 || b.x > canvas.width;
 
@@ -479,15 +953,15 @@
           for (let j = guards.length - 1; j >= 0; j--) {
             const g = guards[j];
             if (Math.abs(b.x - g.x) < 18 && Math.abs(b.y - (g.y - 24)) < 26) {
-              g.hp -= 1;
-              g.x += Math.sign(b.vx) * 15;
+              g.hp -= b.dmg;
+              g.x += Math.sign(b.vx) * (b.isPellet ? 22 : 13);
               removeBullet = true;
               if (g.hp <= 0) {
                 guards.splice(j, 1);
                 score += 65;
-                setMsg("Точный выстрел! Охранник повержен (+65 очков)");
+                setMsg("Охранник повержен! (+65 очков)");
               } else {
-                setMsg("Пуля попала в охранника!");
+                setMsg(b.isPellet ? "Дробь ударила охранника!" : "Попадание из пистолета!");
               }
               updateHud();
               checkStageState();
@@ -517,7 +991,7 @@
           player.hp -= 15;
           g.hitCooldown = 45;
           player.vx = (player.x < g.x ? -1 : 1) * 5.2;
-          setMsg("Охранник нанёс удар! -15 HP");
+          setMsg("Охранник задел тебя! -15 HP");
           updateHud();
           checkStageState();
         }
@@ -525,7 +999,6 @@
     }
 
     function drawShadowForestBackground() {
-      // Сумеречный закатно-туманный лес в духе Shadow Fight
       const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
       sky.addColorStop(0, "#121629");
       sky.addColorStop(0.55, "#261d36");
@@ -533,7 +1006,6 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, canvas.width, GROUND_Y);
 
-      // Мягкое свечение луны/горизонта в тумане
       const glow = ctx.createRadialGradient(620, 120, 15, 620, 120, 210);
       glow.addColorStop(0, "rgba(251, 113, 133, 0.24)");
       glow.addColorStop(1, "rgba(251, 113, 133, 0)");
@@ -542,7 +1014,6 @@
       ctx.arc(620, 120, 210, 0, Math.PI * 2);
       ctx.fill();
 
-      // Силуэты деревьев на заднем плане
       const treeXs = [50, 145, 255, 385, 515, 645, 755];
       for (const tx of treeXs) {
         ctx.fillStyle = "#0b0e17";
@@ -556,7 +1027,6 @@
         ctx.fill();
       }
 
-      // Платформы и лесная земля
       for (const p of platforms) {
         if (p.main) {
           ctx.fillStyle = "#07090f";
@@ -573,7 +1043,6 @@
       }
     }
 
-    // Человек-силуэт в стиле Shadow Fight с шарнирными конечностями и лентой
     function drawShadowFighter() {
       ctx.save();
       ctx.translate(player.x, player.y);
@@ -583,7 +1052,7 @@
       const lean = moving ? player.facing * 0.18 : (inAir ? player.facing * (player.vy < 0 ? -0.14 : 0.14) : 0);
       const bob = moving ? Math.abs(Math.sin(animTime * 1.5)) * 3.5 : 0;
 
-      // Развевающаяся лента/шарф позади силуэта
+      // Развевающийся шарф/лента
       ctx.strokeStyle = "#e11d48";
       ctx.lineWidth = 3;
       ctx.lineCap = "round";
@@ -604,7 +1073,6 @@
       const sil = "#05070c";
       const rim = "#38bdf8";
 
-      // Ноги (двухзвенные силуэты)
       const legA = moving ? Math.sin(animTime * 1.5) * 0.75 : (inAir ? 0.45 : 0.12);
       const legB = moving ? -Math.sin(animTime * 1.5) * 0.75 : (inAir ? -0.55 : -0.12);
 
@@ -629,7 +1097,6 @@
       drawLeg(legB, -0.35);
       drawLeg(legA, 0.35);
 
-      // Торс
       ctx.fillStyle = sil;
       ctx.beginPath();
       ctx.moveTo(-7, -18 - bob);
@@ -639,7 +1106,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Голова + лёгкий контур силуэта
       ctx.fillStyle = sil;
       ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
       ctx.lineWidth = 1.2;
@@ -648,7 +1114,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Светящийся глаз в стиле Shadow Fight
       ctx.fillStyle = rim;
       ctx.shadowColor = rim;
       ctx.shadowBlur = 7;
@@ -657,7 +1122,7 @@
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      // Рука с пистолетом
+      // Рука и активное оружие в руке
       ctx.save();
       ctx.translate(player.facing * 3, -32 - bob);
       ctx.scale(player.facing, 1);
@@ -669,27 +1134,31 @@
       ctx.lineTo(11, 2);
       ctx.stroke();
 
-      // Пистолет
-      ctx.fillStyle = "#1e293b";
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 1;
-      ctx.fillRect(10, -1, 11, 5);
-      ctx.strokeRect(10, -1, 11, 5);
-      ctx.fillRect(10, 3, 4, 5);
+      if (equippedFirearm === "shotgun") {
+        // Длинный ствол дробовика + цевьё
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(9, -2, 18, 5);
+        ctx.strokeRect(9, -2, 18, 5);
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(11, 2, 10, 4);
+      } else {
+        // Компактный пистолет
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        ctx.fillRect(10, -1, 11, 5);
+        ctx.strokeRect(10, -1, 11, 5);
+        ctx.fillRect(10, 3, 4, 5);
+      }
 
-      // Удар ножом
       if (player.knifeTimer > 0) {
         ctx.strokeStyle = "#f43f5e";
         ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.moveTo(12, 1);
         ctx.lineTo(31, -4);
-        ctx.stroke();
-
-        ctx.strokeStyle = "rgba(244, 63, 94, 0.55)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(16, 0, 20, -0.7, 0.55);
         ctx.stroke();
       }
 
@@ -703,7 +1172,6 @@
         ctx.save();
         ctx.translate(g.x, g.y);
 
-        // Ноги-силуэты
         ctx.strokeStyle = "#05070c";
         ctx.lineWidth = 6;
         ctx.lineCap = "round";
@@ -714,7 +1182,6 @@
         ctx.lineTo(4 - swing, -1);
         ctx.stroke();
 
-        // Торс охранника
         ctx.fillStyle = "#06080e";
         ctx.beginPath();
         ctx.moveTo(-8, -17);
@@ -724,7 +1191,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Голова и шлем-силуэт
         ctx.beginPath();
         ctx.arc(0, -43, 7.5, 0, Math.PI * 2);
         ctx.fill();
@@ -732,13 +1198,11 @@
         ctx.fillStyle = "#e11d48";
         ctx.fillRect(-8, -49, 16, 3.5);
 
-        // Красный глаз охранника
         ctx.fillStyle = "#fb7185";
         ctx.beginPath();
         ctx.arc(g.vx >= 0 ? 4 : -4, -43, 1.7, 0, Math.PI * 2);
         ctx.fill();
 
-        // HP
         ctx.fillStyle = "#f8fafc";
         ctx.font = "bold 11px sans-serif";
         ctx.textAlign = "center";
@@ -768,10 +1232,12 @@
 
     function drawBullets() {
       for (const b of bullets) {
-        ctx.fillStyle = "#fde047";
-        ctx.shadowColor = "#f59e0b";
+        ctx.fillStyle = b.isPellet ? "#fb923c" : "#fde047";
+        ctx.shadowColor = b.isPellet ? "#ea580c" : "#f59e0b";
         ctx.shadowBlur = 8;
-        ctx.fillRect(b.x - 6, b.y - 2, 12, 4);
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.isPellet ? 3.5 : 3, 0, Math.PI * 2);
+        ctx.fill();
         ctx.shadowBlur = 0;
       }
     }
@@ -800,9 +1266,11 @@
       btn.addEventListener("pointercancel", off);
     });
 
+    document.getElementById("btnBag").addEventListener("click", openInventory);
+    document.getElementById("btnCloseInv").addEventListener("click", closeInventory);
     document.getElementById("btnJump").addEventListener("pointerdown", (e) => { e.preventDefault(); jump(); });
-    document.getElementById("btnKnife").addEventListener("pointerdown", (e) => { e.preventDefault(); useKnife(); });
-    document.getElementById("btnGun").addEventListener("pointerdown", (e) => { e.preventDefault(); shootPistol(); });
+    btnKnife.addEventListener("pointerdown", (e) => { e.preventDefault(); useKnife(); });
+    btnGun.addEventListener("pointerdown", (e) => { e.preventDefault(); fireEquippedWeapon(); });
     document.getElementById("btnChest").addEventListener("pointerdown", (e) => { e.preventDefault(); interactChest(); });
 
     window.addEventListener("keydown", (e) => {
@@ -810,8 +1278,13 @@
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "в") input.right = true;
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "ц" || e.key === " ") jump();
       if (e.key === "j" || e.key === "о" || e.key === "z" || e.key === "я") useKnife();
-      if (e.key === "k" || e.key === "л" || e.key === "x" || e.key === "ч") shootPistol();
+      if (e.key === "k" || e.key === "л" || e.key === "x" || e.key === "ч") fireEquippedWeapon();
       if (e.key === "e" || e.key === "у" || e.key === "Enter") interactChest();
+      if (e.key === "i" || e.key === "ш" || e.key === "Tab") {
+        e.preventDefault();
+        if (invModal.style.display === "flex") closeInventory();
+        else openInventory();
+      }
     });
 
     window.addEventListener("keyup", (e) => {
@@ -819,7 +1292,7 @@
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "в") input.right = false;
     });
 
-    spawnStage();
+    spawnStage(false);
     loop();
   </script>
 </body>
