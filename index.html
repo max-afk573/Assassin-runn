@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.23.3</title>
+  <title>Assassin-runn — Реворк 0.23.4</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -621,7 +621,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.23.3 (GitHub HTML)</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.23.4 (GitHub HTML)</p>
       <div class="menu-buttons">
         <button type="button" class="btn-play" id="btnPlay">Играть</button>
         <button type="button" class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -630,7 +630,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.23.3: Glock 21 (20%), Beretta M9 (30%), Ruger 10/22 (30%) в сундуках и Taurus Raging Bull в библиотеке!</div>
+  <div class="status-msg" id="msg">Реворк 0.23.4: баланс Glock 21, Beretta M9, Taurus Raging Bull и Ruger 10/22 ослаблен!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -1130,10 +1130,10 @@
 
     const WEAPON_SPECS = {
       pistol: { id: "pistol", name: "Пистолет (MK-II)", shortBtn: "ПИСТОЛЕТ", desc: "1.75 урона • темп 10 кадров • 1 патрон", widthCells: 1 },
-      glock21: { id: "glock21", name: "Glock 21", shortBtn: "GLOCK 21", desc: "Пистолет .45 • 2.2 урона • темп 9 кадров • шанс в сундуке 20%", widthCells: 1 },
-      berettaM9: { id: "berettaM9", name: "Beretta M9", shortBtn: "BERETTA M9", desc: "Пистолет 9мм • 1.95 урона • темп 7 кадров • шанс в сундуке 30%", widthCells: 1 },
-      taurus: { id: "taurus", name: "Taurus Raging Bull", shortBtn: "TAURUS", desc: "Магнум-револьвер • 5.4 урона • пробитие 2 целей • найден в библиотеке", widthCells: 1 },
-      ruger1022: { id: "ruger1022", name: "Ruger 10/22", shortBtn: "RUGER 10/22", desc: "Полуавтовинтовка • 3.8 урона • пробитие 2 целей • шанс в сундуке 30%", widthCells: 2 },
+      glock21: { id: "glock21", name: "Glock 21", shortBtn: "GLOCK 21", desc: "Пистолет .45 • 1.25 урона • темп 11 кадров • шанс 20%", widthCells: 1 },
+      berettaM9: { id: "berettaM9", name: "Beretta M9", shortBtn: "BERETTA M9", desc: "Пистолет 9мм • 1.1 урона • темп 9 кадров • шанс 30%", widthCells: 1 },
+      taurus: { id: "taurus", name: "Taurus Raging Bull", shortBtn: "TAURUS", desc: "Револьвер • 2.6 урона • темп 17 кадров • найден в библиотеке", widthCells: 1 },
+      ruger1022: { id: "ruger1022", name: "Ruger 10/22", shortBtn: "RUGER 10/22", desc: "Лёгкая винтовка • 1.85 урона • темп 11 кадров • шанс 30%", widthCells: 2 },
       shotgun: { id: "shotgun", name: "Дробовик (MK-II)", shortBtn: "ДРОБОВИК", desc: "6 дробин x 1.35 урона • плотный веер • 2 патрона", widthCells: 2 },
       ak46: { id: "ak46", name: "АК-46 (MK-III)", shortBtn: "АК-46", desc: "Шквальный автомат • 2.5 урона • пробитие 2 целей • темп 2 кадра", widthCells: 2 },
       rifle: { id: "rifle", name: "Винтовка (MK-III)", shortBtn: "ВИНТОВКА", desc: "Тяжёлая винтовка • 7 урона • пробитие 4 целей • сверхскорость", widthCells: 2 },
@@ -2143,25 +2143,25 @@
       if (equippedFirearm === "glock21") {
         if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника ножом"); return; }
         player.ammo -= 1;
-        player.gunCooldown = 9;
-        muzzleFlash = 5;
-        screenShake = 3.5;
-        player.vx -= player.facing * 0.95;
+        player.gunCooldown = 11;
+        muzzleFlash = 4;
+        screenShake = 2.4;
+        player.vx -= player.facing * 0.65;
         spawnShell(false);
-        alertNearbyGuardsOnNoise(player.x, player.y, 290);
+        alertNearbyGuardsOnNoise(player.x, player.y, 280);
         bullets.push({
           x: player.x + player.facing * 31,
           y: player.y - 35,
-          vx: player.facing * 15.8,
+          vx: player.facing * 15.0,
           vy: 0,
-          dmg: 2.2,
+          dmg: 1.25,
           pierce: 1,
           hitGuardSet: new Set(),
-          life: 75,
+          life: 70,
           isPellet: false,
           isPistolMK2: true
         });
-        setMsg("Выстрел из Glock 21! (2.2 урона)");
+        setMsg("Выстрел из Glock 21! (1.25 урона)");
         updateHud();
         return;
       }
@@ -2169,25 +2169,25 @@
       if (equippedFirearm === "berettaM9") {
         if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника ножом"); return; }
         player.ammo -= 1;
-        player.gunCooldown = 7;
+        player.gunCooldown = 9;
         muzzleFlash = 4;
-        screenShake = 2.6;
-        player.vx -= player.facing * 0.65;
+        screenShake = 2.0;
+        player.vx -= player.facing * 0.5;
         spawnShell(false);
-        alertNearbyGuardsOnNoise(player.x, player.y, 275);
+        alertNearbyGuardsOnNoise(player.x, player.y, 270);
         bullets.push({
           x: player.x + player.facing * 31,
           y: player.y - 35,
-          vx: player.facing * 16.2,
+          vx: player.facing * 15.2,
           vy: 0,
-          dmg: 1.95,
+          dmg: 1.1,
           pierce: 1,
           hitGuardSet: new Set(),
-          life: 74,
+          life: 70,
           isPellet: false,
           isPistolMK2: true
         });
-        setMsg("Выстрел из Beretta M9! (1.95 урона, быстрый темп)");
+        setMsg("Выстрел из Beretta M9! (1.1 урона)");
         updateHud();
         return;
       }
@@ -2195,24 +2195,24 @@
       if (equippedFirearm === "taurus") {
         if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника ножом"); return; }
         player.ammo -= 1;
-        player.gunCooldown = 14;
-        muzzleFlash = 7;
-        screenShake = 6.8;
-        player.vx -= player.facing * 1.9;
-        alertNearbyGuardsOnNoise(player.x, player.y, 370);
+        player.gunCooldown = 17;
+        muzzleFlash = 6;
+        screenShake = 4.5;
+        player.vx -= player.facing * 1.2;
+        alertNearbyGuardsOnNoise(player.x, player.y, 340);
         bullets.push({
           x: player.x + player.facing * 34,
           y: player.y - 35,
-          vx: player.facing * 20.5,
+          vx: player.facing * 17.5,
           vy: 0,
-          dmg: 5.4,
-          pierce: 2,
+          dmg: 2.6,
+          pierce: 1,
           hitGuardSet: new Set(),
-          life: 84,
+          life: 76,
           isPellet: true,
           isTaurus: true
         });
-        setMsg("Грохот Taurus Raging Bull! (5.4 урона, пробитие 2 целей)");
+        setMsg("Выстрел из Taurus Raging Bull! (2.6 урона)");
         updateHud();
         return;
       }
@@ -2220,25 +2220,25 @@
       if (equippedFirearm === "ruger1022") {
         if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника ножом"); return; }
         player.ammo -= 1;
-        player.gunCooldown = 8;
-        muzzleFlash = 5;
-        screenShake = 4.2;
-        player.vx -= player.facing * 1.1;
+        player.gunCooldown = 11;
+        muzzleFlash = 4;
+        screenShake = 2.5;
+        player.vx -= player.facing * 0.65;
         spawnShell(false);
-        alertNearbyGuardsOnNoise(player.x, player.y, 330);
+        alertNearbyGuardsOnNoise(player.x, player.y, 300);
         bullets.push({
           x: player.x + player.facing * 38,
           y: player.y - 35,
-          vx: player.facing * 22.0,
+          vx: player.facing * 18.5,
           vy: 0,
-          dmg: 3.8,
-          pierce: 2,
+          dmg: 1.85,
+          pierce: 1,
           hitGuardSet: new Set(),
-          life: 88,
+          life: 78,
           isPellet: true,
           isRifle: true
         });
-        setMsg("Точный выстрел из Ruger 10/22! (3.8 урона, пробитие 2 целей)");
+        setMsg("Выстрел из Ruger 10/22! (1.85 урона)");
         updateHud();
         return;
       }
@@ -2793,13 +2793,13 @@
               g.hp -= b.dmg;
               g.hurtTimer = 7;
               g.state = "chase";
-              g.x = Math.max(g.minX, Math.min(g.maxX, g.x + shotDir * (b.isRifle || b.isTaurus ? 18 : (b.isShotgunMK2 ? 12 : (b.isAK || b.isPistolMK2 ? 9 : 7)))));
+              g.x = Math.max(g.minX, Math.min(g.maxX, g.x + shotDir * (b.isRifle || b.isTaurus ? 12 : (b.isShotgunMK2 ? 12 : (b.isAK ? 9 : 6)))));
               spawnREBloodSplatter(
                 b.x,
                 b.y,
                 g.y,
                 shotDir,
-                b.isRifle || b.isTaurus ? 1.35 : (b.isShotgunMK2 || b.isPistolMK2 ? 1.05 : 0.95),
+                b.isRifle || b.isTaurus ? 1.15 : (b.isShotgunMK2 || b.isPistolMK2 ? 1.0 : 0.9),
                 false
               );
               if (g.hp <= 0) {
