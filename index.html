@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.23.5</title>
+  <title>Assassin-runn — Реворк 0.24.0</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -230,7 +230,7 @@
       background: #be123c;
       border: 2px solid #fb7185;
       color: #fff;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       display: none;
     }
@@ -340,6 +340,59 @@
       padding: 5px 10px;
       font-size: 13px;
       font-weight: 700;
+    }
+
+    .dialogue-box {
+      background: linear-gradient(160deg, #17121c, #0b101b);
+      border: 1.5px solid #475569;
+      border-radius: 12px;
+      padding: 18px 16px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .dialogue-speaker {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+    .dialogue-speaker.brenn { color: #fbbf24; }
+    .dialogue-speaker.leo { color: #60a5fa; }
+    .dialogue-action-note {
+      font-size: 12px;
+      color: #fda4af;
+      font-style: italic;
+      margin-bottom: 6px;
+    }
+    .dialogue-line {
+      font-size: 16px;
+      line-height: 1.55;
+      color: #f8fafc;
+      margin: 0;
+    }
+    .dialogue-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .dialogue-progress {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    .dialogue-next-btn {
+      background: linear-gradient(180deg, #2563eb, #1d4ed8);
+      border: 1px solid #93c5fd;
+      color: #fff;
+      border-radius: 9px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 800;
     }
 
     .shop-meta-bar {
@@ -629,7 +682,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.23.5 (GitHub HTML)</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.24.0 (Уровни 1–20)</p>
       <div class="menu-buttons">
         <button type="button" class="btn-play" id="btnPlay">Играть</button>
         <button type="button" class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -638,7 +691,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.23.5: инвентарь 4×4 и исправлено сохранение предметов!</div>
+  <div class="status-msg" id="msg">Реворк 0.24.0: 20 уровней, развилка на 12-м уровне и встреча с Бреддом!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -653,6 +706,26 @@
       <button type="button" class="btn-throw" id="btnThrow">ГРАНАТА (0)</button>
       <button type="button" class="btn-knife" id="btnKnife">НОЖ</button>
       <button type="button" class="btn-gun" id="btnGun">ПИСТОЛЕТ</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="dialogueModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 РАЗГОВОР В БИБЛИОТЕКЕ</h3>
+        <button type="button" class="close-btn" id="btnCloseDialogue">Закрыть</button>
+      </div>
+      <div class="dialogue-box">
+        <div>
+          <div class="dialogue-speaker brenn" id="dialogueSpeaker">Бредд</div>
+          <div class="dialogue-action-note" id="dialogueNote" style="display:none;"></div>
+          <p class="dialogue-line" id="dialogueLine"></p>
+        </div>
+        <div class="dialogue-footer">
+          <span class="dialogue-progress" id="dialogueProgress">1 / 19</span>
+          <button type="button" class="dialogue-next-btn" id="btnNextDialogue">Далее ▶</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -696,7 +769,7 @@
   <div class="modal-backdrop" id="levelsModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>🗺 УРОВНИ (1–11)</h3>
+        <h3>🗺 УРОВНИ (1–20)</h3>
         <button type="button" class="close-btn" id="btnCloseLevels">Закрыть</button>
       </div>
       <div class="level-list" id="levelButtons"></div>
@@ -763,6 +836,32 @@
       "Но теперь... пора положить этому конец."
     ];
 
+    const BRENN_DIALOGUE = [
+      { speaker: "Бредд", text: "Кто ты? Что ты здесь делаешь?" },
+      { speaker: "Лео", note: "Опускает пистолет.", text: "Стой, не стреляй. Не стреляй в меня, я полицейский." },
+      { speaker: "Бредд", text: "О'кей. Ты точно полицейский?" },
+      { speaker: "Лео", text: "Точно. Я приехал сюда по потому что местные жители жаловались на террористическую организацию Красная Луна." },
+      { speaker: "Бредд", text: "Я тоже приехал сюда по этому поводу. Но потом я больше не вернулся, потому что это не обычные террористы. Это нечто большее." },
+      { speaker: "Лео", text: "Что же?" },
+      { speaker: "Бредд", text: "Я не знаю. Но это точно не обычные преступники. Это те, кто кому-то поклоняется." },
+      { speaker: "Лео", text: "Кому же они могут поклоняться?" },
+      { speaker: "Бредд", text: "Демону, самому демону." },
+      { speaker: "Бредд", text: "Видел, какие они чёрные, какие у них красные глаза?" },
+      { speaker: "Лео", text: "Да, я видел." },
+      { speaker: "Бредд", text: "Так вот, это всё из-за того, что они пожертвовали свои души демону. Если они подведут его, они уйдут в ад." },
+      { speaker: "Лео", text: "Хм, тогда можно просто..." },
+      { speaker: "Бредд", text: "Это не очень просто. Сюда уже приезжали восемь полицейских, и их всех убили. Кроме меня. Семь полицейских сейчас мертвы. Остался я выживший только." },
+      { speaker: "Бредд", text: "Слушай, стой, я должен тебе кое-что дать." },
+      { speaker: "Лео", text: "Что ты хочешь мне дать?" },
+      { speaker: "Бредд", text: "На, возьми топор" },
+      { speaker: "Лео", text: "Зачем?" },
+      { speaker: "Бредд", text: "Возьми." },
+      { speaker: "Лео", text: "Я не могу." },
+      { speaker: "Бредд", text: "Возьми." },
+      { speaker: "Лео", text: "О'кей, я возьму этот." },
+      { speaker: "Бредд", text: "А теперь иди" }
+    ];
+
     const LEGACY_STORAGE_KEY_UNLOCKED = "assassin_runn_unlocked_level_v1";
     const INV_STORAGE_KEY = "assassin_runn_inventory_state_v1";
 
@@ -794,6 +893,13 @@
     const btnChest = document.getElementById("btnChest");
 
     const startMenu = document.getElementById("startMenu");
+    const dialogueModal = document.getElementById("dialogueModal");
+    const dialogueSpeakerEl = document.getElementById("dialogueSpeaker");
+    const dialogueNoteEl = document.getElementById("dialogueNote");
+    const dialogueLineEl = document.getElementById("dialogueLine");
+    const dialogueProgressEl = document.getElementById("dialogueProgress");
+    const btnNextDialogue = document.getElementById("btnNextDialogue");
+
     const shopModal = document.getElementById("shopModal");
     const shopScoreValEl = document.getElementById("shopScoreVal");
     const shopGridEl = document.getElementById("shopGrid");
@@ -1134,6 +1240,219 @@
           { x: 430, y: 265, givesKnife: false },
           { x: 695, y: GROUND_Y, givesKnife: false }
         ]
+      },
+      {
+        id: 11,
+        zone: "crossroads",
+        name: "Ур. 12 • Развилка: Библиотека или Гостиная",
+        short: "12. Развилка",
+        brennDoorX: 230,
+        brennDoorY: GROUND_Y,
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 365, y: 290, w: 170, h: 18, main: false }
+        ],
+        guards: [],
+        chests: []
+      },
+      {
+        id: 12,
+        zone: "lounge",
+        name: "Ур. 13 • Гостиная",
+        short: "13. Гостиная",
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 150, y: 335, w: 155, h: 18, main: false },
+          { x: 365, y: 255, w: 170, h: 18, main: false },
+          { x: 570, y: 335, w: 155, h: 18, main: false }
+        ],
+        guards: [
+          { x: 225, y: 335, minX: 166, maxX: 289, vx: 2.0, hp: 5 },
+          { x: 450, y: 255, minX: 381, maxX: 519, vx: -2.05, hp: 6 },
+          { x: 645, y: 335, minX: 586, maxX: 709, vx: 2.1, hp: 6 }
+        ],
+        chests: [
+          { x: 450, y: 255, givesKnife: false },
+          { x: 690, y: GROUND_Y, givesKnife: false }
+        ]
+      },
+      {
+        id: 13,
+        zone: "mansion",
+        name: "Ур. 14 • Восточное крыло",
+        short: "14. Восточное крыло",
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 130, y: 340, w: 155, h: 18, main: false },
+          { x: 330, y: 250, w: 170, h: 18, main: false },
+          { x: 540, y: 180, w: 160, h: 18, main: false },
+          { x: 560, y: 340, w: 165, h: 18, main: false }
+        ],
+        guards: [
+          { x: 205, y: 340, minX: 146, maxX: 269, vx: 2.0, hp: 5 },
+          { x: 415, y: 250, minX: 346, maxX: 484, vx: -2.1, hp: 6 },
+          { x: 620, y: 180, minX: 556, maxX: 684, vx: 2.1, hp: 6 },
+          { x: 540, y: GROUND_Y, minX: 320, maxX: 710, vx: -2.2, hp: 6 }
+        ],
+        chests: [
+          { x: 620, y: 180, givesKnife: false },
+          { x: 695, y: GROUND_Y, givesKnife: false }
+        ]
+      },
+      {
+        id: 14,
+        zone: "corridor",
+        name: "Ур. 15 • Тёмный переход",
+        short: "15. Тёмный переход",
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 120, y: 330, w: 150, h: 18, main: false },
+          { x: 325, y: 245, w: 165, h: 18, main: false },
+          { x: 545, y: 330, w: 155, h: 18, main: false }
+        ],
+        guards: [
+          { x: 195, y: 330, minX: 136, maxX: 254, vx: 2.05, hp: 6 },
+          { x: 405, y: 245, minX: 341, maxX: 474, vx: -2.15, hp: 6 },
+          { x: 620, y: 330, minX: 561, maxX: 684, vx: 2.15, hp: 6 },
+          { x: 525, y: GROUND_Y, minX: 300, maxX: 710, vx: -2.25, hp: 7 }
+        ],
+        chests: [
+          { x: 405, y: 245, givesKnife: false },
+          { x: 690, y: GROUND_Y, givesKnife: false }
+        ]
+      },
+      {
+        id: 15,
+        zone: "library",
+        name: "Ур. 16 • Архив «Красной луны»",
+        short: "16. Архив",
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 145, y: 340, w: 155, h: 18, main: false },
+          { x: 350, y: 255, w: 170, h: 18, main: false },
+          { x: 560, y: 340, w: 155, h: 18, main: false },
+          { x: 245, y: 170, w: 140, h: 16, main: false }
+        ],
+        guards: [
+          { x: 220, y: 340, minX: 161, maxX: 284, vx: 2.1, hp: 6 },
+          { x: 315, y: 170, minX: 261, maxX: 369, vx: -2.1, hp: 6 },
+          { x: 435, y: 255, minX: 366, maxX: 504, vx: 2.2, hp: 6 },
+          { x: 635, y: 340, minX: 576, maxX: 699, vx: -2.2, hp: 7 }
+        ],
+        chests: [
+          { x: 435, y: 255, givesKnife: false },
+          { x: 695, y: GROUND_Y, givesKnife: false }
+        ]
+      },
+      {
+        id: 16,
+        zone: "stairs",
+        name: "Ур. 17 • Спуск в подземелье",
+        short: "17. Спуск вниз",
+        exitX: 745,
+        exitY: 160,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 95, y: 375, w: 145, h: 18, main: false },
+          { x: 265, y: 320, w: 150, h: 18, main: false },
+          { x: 440, y: 265, w: 150, h: 18, main: false },
+          { x: 605, y: 210, w: 175, h: 18, main: false },
+          { x: 650, y: 160, w: 135, h: 16, main: false }
+        ],
+        guards: [
+          { x: 170, y: 375, minX: 111, maxX: 224, vx: 2.0, hp: 6 },
+          { x: 340, y: 320, minX: 281, maxX: 399, vx: -2.1, hp: 6 },
+          { x: 515, y: 265, minX: 456, maxX: 574, vx: 2.2, hp: 7 },
+          { x: 530, y: GROUND_Y, minX: 300, maxX: 710, vx: -2.25, hp: 7 }
+        ],
+        chests: [
+          { x: 515, y: 265, givesKnife: false },
+          { x: 690, y: GROUND_Y, givesKnife: false }
+        ]
+      },
+      {
+        id: 17,
+        zone: "mansion",
+        name: "Ур. 18 • Алтарь культа",
+        short: "18. Алтарь культа",
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 140, y: 335, w: 155, h: 18, main: false },
+          { x: 345, y: 250, w: 175, h: 18, main: false },
+          { x: 555, y: 335, w: 155, h: 18, main: false }
+        ],
+        guards: [
+          { x: 215, y: 335, minX: 156, maxX: 279, vx: 2.15, hp: 6 },
+          { x: 430, y: 250, minX: 361, maxX: 504, vx: -2.25, hp: 7 },
+          { x: 630, y: 335, minX: 571, maxX: 694, vx: 2.25, hp: 7 },
+          { x: 535, y: GROUND_Y, minX: 310, maxX: 710, vx: -2.35, hp: 7 }
+        ],
+        chests: [
+          { x: 430, y: 250, givesKnife: false },
+          { x: 695, y: GROUND_Y, givesKnife: false }
+        ]
+      },
+      {
+        id: 18,
+        zone: "corridor",
+        name: "Ур. 19 • Последний рубеж",
+        short: "19. Последний рубеж",
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 135, y: 340, w: 155, h: 18, main: false },
+          { x: 340, y: 255, w: 175, h: 18, main: false },
+          { x: 550, y: 340, w: 155, h: 18, main: false }
+        ],
+        guards: [
+          { x: 210, y: 340, minX: 151, maxX: 274, vx: 2.2, hp: 7 },
+          { x: 425, y: 255, minX: 356, maxX: 499, vx: -2.3, hp: 7 },
+          { x: 625, y: 340, minX: 566, maxX: 689, vx: 2.3, hp: 7 },
+          { x: 520, y: GROUND_Y, minX: 290, maxX: 710, vx: -2.4, hp: 8 }
+        ],
+        chests: [
+          { x: 425, y: 255, givesKnife: false },
+          { x: 695, y: GROUND_Y, givesKnife: false }
+        ]
+      },
+      {
+        id: 19,
+        zone: "sanctum",
+        name: "Ур. 20 • Святилище Красной Луны",
+        short: "20. Святилище",
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 130, y: 335, w: 155, h: 18, main: false },
+          { x: 335, y: 245, w: 180, h: 18, main: false },
+          { x: 550, y: 335, w: 155, h: 18, main: false },
+          { x: 350, y: 160, w: 150, h: 16, main: false }
+        ],
+        guards: [
+          { x: 205, y: 335, minX: 146, maxX: 269, vx: 2.25, hp: 7 },
+          { x: 425, y: 160, minX: 366, maxX: 484, vx: -2.25, hp: 7 },
+          { x: 425, y: 245, minX: 351, maxX: 499, vx: 2.35, hp: 8 },
+          { x: 625, y: 335, minX: 566, maxX: 689, vx: -2.35, hp: 8 },
+          { x: 530, y: GROUND_Y, minX: 300, maxX: 710, vx: -2.45, hp: 9 }
+        ],
+        chests: [
+          { x: 425, y: 160, givesKnife: false },
+          { x: 695, y: GROUND_Y, givesKnife: false }
+        ]
       }
     ];
 
@@ -1146,7 +1465,8 @@
       shotgun: { id: "shotgun", name: "Дробовик (MK-II)", shortBtn: "ДРОБОВИК", desc: "6 дробин x 1.35 урона • плотный веер • 2 патрона", widthCells: 2 },
       ak46: { id: "ak46", name: "АК-46 (MK-III)", shortBtn: "АК-46", desc: "Шквальный автомат • 2.5 урона • пробитие 2 целей • темп 2 кадра", widthCells: 2 },
       rifle: { id: "rifle", name: "Винтовка (MK-III)", shortBtn: "ВИНТОВКА", desc: "Тяжёлая винтовка • 7 урона • пробитие 4 целей • сверхскорость", widthCells: 2 },
-      knife: { id: "knife", name: "Боевой нож", shortBtn: "НОЖ", desc: "Ближний удар без траты патронов", widthCells: 1 }
+      knife: { id: "knife", name: "Боевой нож", shortBtn: "НОЖ", desc: "Ближний удар без траты патронов", widthCells: 1 },
+      axe: { id: "axe", name: "Боевой топор", shortBtn: "ТОПОР", desc: "Тяжёлый удар от Бредда • 4 урона в ближнем бою", widthCells: 1 }
     };
 
     const FIREARM_KEYS = ["pistol", "glock21", "berettaM9", "taurus", "ruger1022", "shotgun", "ak46", "rifle"];
@@ -1160,7 +1480,8 @@
         taurus: "🔫 Taurus Raging Bull",
         ruger1022: "🎯 Ruger 10/22",
         ak46: "🔫 АК-46 MK-III",
-        rifle: "🎯 Винтовка MK-III"
+        rifle: "🎯 Винтовка MK-III",
+        axe: "🪓 Топор"
       };
       return map[weaponKey] || WEAPON_SPECS[weaponKey]?.name || weaponKey;
     }
@@ -1172,6 +1493,10 @@
     let unlockedLevelIndex = 0;
     let currentLevelIndex = 0;
     let inShopRoom = false;
+    let inBrennLibraryRoom = false;
+    let brennGunLowered = false;
+    let brennGaveAxe = false;
+    let dialogueStepIndex = 0;
     let storyPageIndex = 0;
     let inMenu = true;
     let paused = true;
@@ -1205,6 +1530,7 @@
     let fadeAlpha = 0;
     let animTime = 0;
     let knifeUnlocked = false;
+    let axeUnlocked = false;
     let equippedFirearm = "pistol";
     let inventoryItems = [];
 
@@ -1237,6 +1563,18 @@
       });
     }
 
+    function refreshMeleeButton() {
+      if (axeUnlocked) {
+        btnKnife.textContent = "ТОПОР";
+        btnKnife.classList.add("unlocked");
+      } else if (knifeUnlocked) {
+        btnKnife.textContent = "НОЖ";
+        btnKnife.classList.add("unlocked");
+      } else {
+        btnKnife.classList.remove("unlocked");
+      }
+    }
+
     function saveInventoryState() {
       try {
         const sanitizedItems = inventoryItems
@@ -1258,6 +1596,8 @@
         const payload = {
           equippedFirearm: WEAPON_SPECS[equippedFirearm] ? equippedFirearm : "pistol",
           knifeUnlocked: Boolean(knifeUnlocked),
+          axeUnlocked: Boolean(axeUnlocked),
+          brennGaveAxe: Boolean(brennGaveAxe),
           keys: Math.max(0, Number(keys) || 0),
           playerGrenades: Math.max(0, Number(playerGrenades) || 0),
           playerSpikes: Math.max(0, Number(playerSpikes) || 0),
@@ -1278,8 +1618,9 @@
 
         equippedFirearm = WEAPON_SPECS[data.equippedFirearm] ? data.equippedFirearm : "pistol";
         knifeUnlocked = Boolean(data.knifeUnlocked);
-        if (knifeUnlocked) btnKnife.classList.add("unlocked");
-        else btnKnife.classList.remove("unlocked");
+        axeUnlocked = Boolean(data.axeUnlocked);
+        brennGaveAxe = Boolean(data.brennGaveAxe);
+        refreshMeleeButton();
 
         keys = Math.max(0, Number(data.keys) || 0);
         playerGrenades = Math.max(0, Number(data.playerGrenades) || 0);
@@ -1316,6 +1657,7 @@
 
     function hasAnyModalOpen() {
       return (
+        dialogueModal.style.display === "flex" ||
         shopModal.style.display === "flex" ||
         storyModal.style.display === "flex" ||
         levelsModal.style.display === "flex" ||
@@ -1325,11 +1667,21 @@
     }
 
     function getNearFloorWeapon() {
-      if (inShopRoom) return null;
+      if (inShopRoom || inBrennLibraryRoom) return null;
       return floorWeapons.find(fw => !fw.picked && Math.hypot(fw.x - player.x, fw.y - player.y) < 46) || null;
     }
 
     function getNearOpenAction() {
+      if (inBrennLibraryRoom) {
+        if (Math.abs(player.x - 105) < 58 && Math.abs(player.y - GROUND_Y) < 60) {
+          return { type: "exit_brenn_library", label: "ОТКРЫТЬ" };
+        }
+        if (Math.abs(player.x - 535) < 76 && Math.abs(player.y - GROUND_Y) < 60) {
+          return { type: "talk_brenn", label: "ПОГОВОРИТЬ" };
+        }
+        return null;
+      }
+
       if (inShopRoom) {
         if (Math.abs(player.x - 105) < 58 && Math.abs(player.y - GROUND_Y) < 60) {
           return { type: "exit_shop", label: "ОТКРЫТЬ" };
@@ -1355,6 +1707,15 @@
         return { type: "enter_shop", label: "ОТКРЫТЬ" };
       }
 
+      if (
+        lvl.id === 11 &&
+        typeof lvl.brennDoorX === "number" &&
+        Math.abs(player.x - lvl.brennDoorX) < 58 &&
+        Math.abs(player.y - lvl.brennDoorY) < 60
+      ) {
+        return { type: "enter_brenn_library", label: "ОТКРЫТЬ" };
+      }
+
       return null;
     }
 
@@ -1367,6 +1728,107 @@
         btnChest.textContent = "СУНДУК";
         btnChest.classList.remove("open-mode");
       }
+    }
+
+    function grantAxeToInventory() {
+      axeUnlocked = true;
+      refreshMeleeButton();
+      const existing = inventoryItems.find(it => it.type === "axe");
+      if (!existing) {
+        const spot = findFreeCell(1);
+        if (spot) {
+          inventoryItems.push({
+            uid: `axe_${Date.now()}`,
+            type: "axe",
+            label: "🪓 Топор",
+            cells: 1,
+            col: spot.col,
+            row: spot.row
+          });
+        }
+      }
+      brennGaveAxe = true;
+      saveInventoryState();
+      updateHud();
+    }
+
+    function renderDialogueStep() {
+      const step = BRENN_DIALOGUE[dialogueStepIndex] || BRENN_DIALOGUE[0];
+      if (dialogueStepIndex >= 1) {
+        brennGunLowered = true;
+      }
+      dialogueSpeakerEl.textContent = step.speaker;
+      dialogueSpeakerEl.className = `dialogue-speaker ${step.speaker === "Лео" ? "leo" : "brenn"}`;
+      if (step.note) {
+        dialogueNoteEl.textContent = step.note;
+        dialogueNoteEl.style.display = "block";
+      } else {
+        dialogueNoteEl.style.display = "none";
+      }
+      dialogueLineEl.textContent = `«${step.text}»`;
+      dialogueProgressEl.textContent = `${dialogueStepIndex + 1} / ${BRENN_DIALOGUE.length}`;
+      btnNextDialogue.textContent = dialogueStepIndex >= BRENN_DIALOGUE.length - 1 ? "Забрать топор 🪓" : "Далее ▶";
+    }
+
+    function openBrennDialogue() {
+      aimingGrenade = false;
+      btnThrow.classList.remove("aiming");
+      paused = true;
+      dialogueStepIndex = 0;
+      brennGunLowered = false;
+      renderDialogueStep();
+      dialogueModal.style.display = "flex";
+    }
+
+    function advanceDialogue() {
+      if (dialogueStepIndex < BRENN_DIALOGUE.length - 1) {
+        dialogueStepIndex += 1;
+        renderDialogueStep();
+        return;
+      }
+      brennGunLowered = true;
+      dialogueModal.style.display = "none";
+      grantAxeToInventory();
+      setMsg("Бредд отдал тебе топор! Он уже лежит в инвентаре (4×4) и готов к бою.");
+      if (!inMenu && !hasAnyModalOpen()) paused = false;
+    }
+
+    function closeDialogueModal() {
+      dialogueModal.style.display = "none";
+      if (!inMenu && !hasAnyModalOpen()) paused = false;
+    }
+
+    function enterBrennLibraryRoom() {
+      inBrennLibraryRoom = true;
+      inShopRoom = false;
+      brennGunLowered = false;
+      aimingGrenade = false;
+      btnThrow.classList.remove("aiming");
+      player.x = 125;
+      player.y = GROUND_Y;
+      player.vx = 0;
+      player.vy = 0;
+      player.onGround = true;
+      player.facing = 1;
+      fadeAlpha = 0.75;
+      levelLabelEl.textContent = "Ур. 12 • Библиотека (Бредд)";
+      syncInteractButtonLabel();
+      setMsg("Врагов нет. Бредд целится пистолетом в дверь — подойди к нему и нажми ПОГОВОРИТЬ.");
+    }
+
+    function exitBrennLibraryToCrossroads() {
+      inBrennLibraryRoom = false;
+      const lvl = LEVELS[11];
+      player.x = (lvl.brennDoorX || 230) + 20;
+      player.y = GROUND_Y;
+      player.vx = 0;
+      player.vy = 0;
+      player.onGround = true;
+      player.facing = 1;
+      fadeAlpha = 0.75;
+      levelLabelEl.textContent = lvl.name;
+      syncInteractButtonLabel();
+      setMsg("Вернулся на развилку: иди вправо в гостиную или снова зайди в библиотеку к Бредду.");
     }
 
     function renderShopModal() {
@@ -1485,7 +1947,7 @@
     }
 
     function placeSpikeTrap() {
-      if (paused || inShopRoom) return;
+      if (paused || inShopRoom || inBrennLibraryRoom) return;
       if (playerSpikes <= 0) {
         setMsg("Нет шипов в запасе! Купи их в торговой лавке на 3-м уровне.");
         return;
@@ -1508,6 +1970,7 @@
 
     function enterShopRoom() {
       inShopRoom = true;
+      inBrennLibraryRoom = false;
       aimingGrenade = false;
       btnThrow.classList.remove("aiming");
       player.x = 120;
@@ -1675,6 +2138,8 @@
     function resetInventory(persist = true) {
       equippedFirearm = "pistol";
       knifeUnlocked = false;
+      axeUnlocked = false;
+      brennGaveAxe = false;
       keys = 0;
       playerGrenades = 0;
       playerSpikes = 0;
@@ -1685,7 +2150,7 @@
       bloodPools = [];
       drippingBlood = [];
       fallenBodies = [];
-      btnKnife.classList.remove("unlocked");
+      refreshMeleeButton();
       inventoryItems = [
         { uid: "shotgun_1", type: "shotgun", label: "🔫 Дробовик MK-II", cells: 2, col: 0, row: 0 }
       ];
@@ -1728,6 +2193,7 @@
       const safeIndex = Math.max(0, Math.min(unlockedLevelIndex, index));
       currentLevelIndex = safeIndex;
       inShopRoom = false;
+      inBrennLibraryRoom = false;
       aimingGrenade = false;
       btnThrow.classList.remove("aiming");
       setSprintToggleState(false);
@@ -1781,7 +2247,7 @@
       const speedMul = hardMode ? 1.28 : 1.0;
       const hpBonus = hardMode ? 1 : 0;
 
-      guards = lvl.guards.map((g, idx) => {
+      guards = (lvl.guards || []).map((g, idx) => {
         const bounds = computeGuardPlatformBounds(lvl, g);
         const clampedX = Math.max(bounds.strictMinX, Math.min(bounds.strictMaxX, g.x));
         return {
@@ -1804,7 +2270,7 @@
         };
       });
 
-      chests = lvl.chests.map(c => ({
+      chests = (lvl.chests || []).map(c => ({
         x: c.x,
         y: c.y,
         opened: false,
@@ -1845,14 +2311,19 @@
       inMenu = false;
       paused = false;
       startMenu.style.display = "none";
+      dialogueModal.style.display = "none";
       settingsModal.style.display = "none";
       levelsModal.style.display = "none";
       storyModal.style.display = "none";
       shopModal.style.display = "none";
       const lvl = getCurrentLevel();
-      setMsg(lvl.id === 2
-        ? "Ур. 3: подойди к двери «ЛАВКА» слева и нажми ОТКРЫТЬ!"
-        : `${lvl.name}: проходи уровни по очереди, чтобы открывать следующие.`);
+      if (lvl.id === 2) {
+        setMsg("Ур. 3: подойди к двери «ЛАВКА» слева и нажми ОТКРЫТЬ!");
+      } else if (lvl.id === 11) {
+        setMsg("Ур. 12: зайди в дверь «БИБЛИОТЕКА» к Бредду или иди вперёд в гостиную ▶");
+      } else {
+        setMsg(`${lvl.name}: проходи уровни по очереди, чтобы открывать следующие.`);
+      }
     }
 
     function openMenu() {
@@ -1860,6 +2331,7 @@
       paused = true;
       setSprintToggleState(false);
       invModal.style.display = "none";
+      dialogueModal.style.display = "none";
       settingsModal.style.display = "none";
       levelsModal.style.display = "none";
       storyModal.style.display = "none";
@@ -1936,7 +2408,7 @@
     function unlockKnifeItem() {
       if (knifeUnlocked) return;
       knifeUnlocked = true;
-      btnKnife.classList.add("unlocked");
+      refreshMeleeButton();
       const spot = findFreeCell(1);
       if (spot) {
         inventoryItems.push({ uid: "knife_1", type: "knife", label: "🗡️ Нож", cells: 1, col: spot.col, row: spot.row });
@@ -1947,9 +2419,17 @@
 
     function equipItemFromInventory(item) {
       if (!item) return;
+      if (item.type === "axe") {
+        axeUnlocked = true;
+        refreshMeleeButton();
+        saveInventoryState();
+        setMsg("Боевой топор готов к удару! Нажми кнопку ТОПОР.");
+        renderInventory();
+        return;
+      }
       if (item.type === "knife") {
         knifeUnlocked = true;
-        btnKnife.classList.add("unlocked");
+        refreshMeleeButton();
         saveInventoryState();
         setMsg("Нож готов к бою! Нажми кнопку НОЖ.");
         renderInventory();
@@ -2154,30 +2634,33 @@
     }
 
     function useKnife() {
-      if (paused || !knifeUnlocked || player.knifeCooldown > 0) return;
+      if (paused || (!knifeUnlocked && !axeUnlocked) || player.knifeCooldown > 0) return;
+      const usingAxe = axeUnlocked && !knifeUnlocked ? true : axeUnlocked;
+      const dmg = usingAxe ? 4 : 2;
+      const reach = usingAxe ? 44 : 36;
       player.knifeTimer = 10;
-      player.knifeCooldown = 15;
-      const hitX = player.x + player.facing * 36;
+      player.knifeCooldown = usingAxe ? 18 : 15;
+      const hitX = player.x + player.facing * reach;
       const hitY = player.y - 28;
       let hitAny = false;
       for (let i = guards.length - 1; i >= 0; i--) {
         const g = guards[i];
-        if (Math.abs(g.x - hitX) < 38 && Math.abs((g.y - 26) - hitY) < 42) {
-          g.hp -= 2;
+        if (Math.abs(g.x - hitX) < 42 && Math.abs((g.y - 26) - hitY) < 44) {
+          g.hp -= dmg;
           g.hurtTimer = 7;
           g.state = "chase";
-          g.x = Math.max(g.minX, Math.min(g.maxX, g.x + player.facing * 18));
+          g.x = Math.max(g.minX, Math.min(g.maxX, g.x + player.facing * 20));
           hitAny = true;
-          spawnREBloodSplatter(g.x, g.y - 28, g.y, player.facing, 1.1, false);
+          spawnREBloodSplatter(g.x, g.y - 28, g.y, player.facing, usingAxe ? 1.35 : 1.1, false);
           if (g.hp <= 0) {
             defeatGuard(i, player.facing);
           } else {
-            setMsg("Удар ножом — брызнула кровь! (-2 HP)");
+            setMsg(usingAxe ? `Тяжёлый удар топором! (-${dmg} HP)` : `Удар ножом — брызнула кровь! (-${dmg} HP)`);
             updateHud();
           }
         }
       }
-      if (!hitAny) setMsg("Взмах ножом");
+      if (!hitAny) setMsg(usingAxe ? "Размашистый удар топором" : "Взмах ножом");
     }
 
     function computeGrenadeLaunchToTarget(targetX, targetY) {
@@ -2251,7 +2734,7 @@
       if (paused || player.gunCooldown > 0) return;
 
       if (equippedFirearm === "glock21") {
-        if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника ножом"); return; }
+        if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника в ближнем бою"); return; }
         player.ammo -= 1;
         player.gunCooldown = 11;
         muzzleFlash = 4;
@@ -2278,7 +2761,7 @@
       }
 
       if (equippedFirearm === "berettaM9") {
-        if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника ножом"); return; }
+        if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника в ближнем бою"); return; }
         player.ammo -= 1;
         player.gunCooldown = 9;
         muzzleFlash = 4;
@@ -2305,7 +2788,7 @@
       }
 
       if (equippedFirearm === "taurus") {
-        if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника ножом"); return; }
+        if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника в ближнем бою"); return; }
         player.ammo -= 1;
         player.gunCooldown = 17;
         muzzleFlash = 6;
@@ -2331,7 +2814,7 @@
       }
 
       if (equippedFirearm === "ruger1022") {
-        if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника ножом"); return; }
+        if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника в ближнем бою"); return; }
         player.ammo -= 1;
         player.gunCooldown = 11;
         muzzleFlash = 4;
@@ -2442,7 +2925,7 @@
         return;
       }
 
-      if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника ножом"); return; }
+      if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника в ближнем бою"); return; }
       player.ammo -= 1;
       player.gunCooldown = 10;
       muzzleFlash = 5;
@@ -2565,6 +3048,23 @@
           openShopModal();
           return;
         }
+        if (openAction.type === "enter_brenn_library") {
+          enterBrennLibraryRoom();
+          return;
+        }
+        if (openAction.type === "exit_brenn_library") {
+          exitBrennLibraryToCrossroads();
+          return;
+        }
+        if (openAction.type === "talk_brenn") {
+          openBrennDialogue();
+          return;
+        }
+      }
+
+      if (inBrennLibraryRoom) {
+        setMsg("Подойди ближе к Бредду (в центре библиотеки) или к двери «НА РАЗВИЛКУ» слева.");
+        return;
       }
 
       if (inShopRoom) {
@@ -2625,7 +3125,7 @@
         setMsg(`Уровень пройден! Открыт «${nextLvl.short}» (+${SCORE_REWARDS.levelComplete} оч.)`);
       } else {
         loadLevel(0, true);
-        setMsg(`Поздравляем! Все 11 уровней пройдены! (+${SCORE_REWARDS.levelComplete} оч.)`);
+        setMsg(`Поздравляем! Все 20 уровней пройдены! (+${SCORE_REWARDS.levelComplete} оч.)`);
       }
     }
 
@@ -2812,7 +3312,7 @@
         player.y = Math.min(GROUND_Y, player.y + player.vy);
 
         player.onGround = false;
-        if (!inShopRoom && player.vy >= 0) {
+        if (!inShopRoom && !inBrennLibraryRoom && player.vy >= 0) {
           for (const p of lvl.platforms) {
             const withinX = player.x >= p.x - 14 && player.x <= p.x + p.w + 14;
             const crossedTop = prevY <= p.y + 12 && player.y >= p.y;
@@ -2824,7 +3324,7 @@
               break;
             }
           }
-        } else if (inShopRoom && player.y >= GROUND_Y) {
+        } else if ((inShopRoom || inBrennLibraryRoom) && player.y >= GROUND_Y) {
           player.y = GROUND_Y;
           player.vy = 0;
           player.onGround = true;
@@ -2841,7 +3341,7 @@
 
       syncInteractButtonLabel();
 
-      if (!inShopRoom) {
+      if (!inShopRoom && !inBrennLibraryRoom) {
         const canExitRight = guards.length === 0;
         if (canExitRight) {
           if (lvl.zone === "forest" && player.x >= canvas.width - 26) {
@@ -2905,7 +3405,7 @@
         const b = bullets[i];
         b.x += b.vx; b.y += b.vy; b.life -= 1;
         let removeBullet = b.life <= 0 || b.x < 0 || b.x > canvas.width;
-        if (!removeBullet && !inShopRoom) {
+        if (!removeBullet && !inShopRoom && !inBrennLibraryRoom) {
           for (let j = guards.length - 1; j >= 0; j--) {
             const g = guards[j];
             if (b.hitGuardSet && b.hitGuardSet.has(g)) continue;
@@ -2949,7 +3449,7 @@
         ex.y = Math.min(GROUND_Y - 4, ex.y + ex.vy);
         ex.rot += ex.vrot;
 
-        if (!inShopRoom && ex.vy >= 0) {
+        if (!inShopRoom && !inBrennLibraryRoom && ex.vy >= 0) {
           for (const p of lvl.platforms) {
             if (ex.x >= p.x - 6 && ex.x <= p.x + p.w + 6 && prevExY <= p.y + 5 && ex.y >= p.y - 4) {
               ex.y = p.y - 4;
@@ -2978,7 +3478,7 @@
         if (explosions[i].life <= 0) explosions.splice(i, 1);
       }
 
-      if (inShopRoom) return;
+      if (inShopRoom || inBrennLibraryRoom) return;
 
       for (const sp of spikeTraps) {
         if (sp.cooldown > 0) sp.cooldown--;
@@ -3101,6 +3601,126 @@
       }
     }
 
+    function drawBrennLibraryRoom() {
+      const libGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+      libGrad.addColorStop(0, "#120c08");
+      libGrad.addColorStop(0.55, "#23150e");
+      libGrad.addColorStop(1, "#0f0906");
+      ctx.fillStyle = libGrad;
+      ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+
+      for (const sx of [190, 340, 490, 650]) {
+        ctx.fillStyle = "#29160d";
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(sx - 34, 58, 68, 150);
+        ctx.strokeRect(sx - 34, 58, 68, 150);
+        for (let sy = 82; sy <= 188; sy += 28) {
+          ctx.fillStyle = "#451a03";
+          ctx.fillRect(sx - 31, sy, 62, 4);
+          const bookColors = ["#b91c1c", "#1d4ed8", "#047857", "#d97706", "#7e22ce"];
+          for (let bx = sx - 28; bx < sx + 24; bx += 8) {
+            ctx.fillStyle = bookColors[(Math.abs(bx + sy)) % bookColors.length];
+            ctx.fillRect(bx, sy - 16, 6, 16);
+          }
+        }
+      }
+
+      const nearExitDoor = Math.abs(player.x - 105) < 58 && Math.abs(player.y - GROUND_Y) < 60;
+      ctx.save();
+      ctx.translate(105, GROUND_Y);
+      ctx.fillStyle = nearExitDoor ? "rgba(251, 191, 36, 0.24)" : "#171114";
+      ctx.strokeStyle = nearExitDoor ? "#fde047" : "#a16207";
+      ctx.lineWidth = nearExitDoor ? 2.8 : 2.2;
+      ctx.fillRect(-19, -66, 38, 66);
+      ctx.strokeRect(-19, -66, 38, 66);
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(nearExitDoor ? "[ОТКРЫТЬ] РАЗВИЛКА" : "РАЗВИЛКА", 0, -72);
+      ctx.restore();
+
+      const brennX = 535;
+      const nearBrenn = Math.abs(player.x - brennX) < 76 && Math.abs(player.y - GROUND_Y) < 60;
+
+      ctx.save();
+      ctx.translate(brennX, GROUND_Y);
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 14, 3.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#172554";
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-3, -21); ctx.lineTo(-4, -2);
+      ctx.moveTo(3, -21); ctx.lineTo(4, -2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#1e3a8a";
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-6, -21);
+      ctx.lineTo(-9.5, -41);
+      ctx.lineTo(9.5, -41);
+      ctx.lineTo(6, -21);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(-3.5, -34, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#f1c29b";
+      ctx.beginPath();
+      ctx.ellipse(0, -50, 6.8, 7.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#3f2718";
+      ctx.beginPath();
+      ctx.arc(0, -52.5, 7, Math.PI, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(-4, -38);
+      if (brennGunLowered) {
+        ctx.rotate(0.75);
+      } else {
+        ctx.rotate(-0.06);
+      }
+      ctx.strokeStyle = "#1e3a8a";
+      ctx.lineWidth = 4.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-14, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.fillRect(-24, -3.5, 11, 4.2);
+      ctx.strokeRect(-24, -3.5, 11, 4.2);
+      ctx.fillRect(-16, 0.5, 3.8, 6.5);
+      ctx.restore();
+
+      ctx.fillStyle = nearBrenn ? "#fde047" : "#fbbf24";
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(nearBrenn ? "[ПОГОВОРИТЬ] БРЕДД" : "БРЕДД", 0, -68);
+
+      ctx.restore();
+
+      ctx.fillStyle = "#1c1009";
+      ctx.fillRect(0, GROUND_Y, canvas.width, 65);
+      ctx.fillStyle = "#92400e";
+      ctx.fillRect(0, GROUND_Y, canvas.width, 4);
+    }
+
     function drawShopRoomBackground() {
       ctx.fillStyle = "#030406";
       ctx.fillRect(0, 0, canvas.width, GROUND_Y);
@@ -3171,7 +3791,7 @@
     }
 
     function drawBloodPoolsAndDrips() {
-      if (inShopRoom) return;
+      if (inShopRoom || inBrennLibraryRoom) return;
 
       for (const pool of bloodPools) {
         if (pool.levelIndex !== currentLevelIndex) continue;
@@ -3216,7 +3836,7 @@
     }
 
     function drawFallenBodies() {
-      if (inShopRoom) return;
+      if (inShopRoom || inBrennLibraryRoom) return;
 
       for (const body of fallenBodies) {
         if (body.levelIndex !== currentLevelIndex) continue;
@@ -3270,7 +3890,7 @@
     }
 
     function drawSpikes() {
-      if (inShopRoom) return;
+      if (inShopRoom || inBrennLibraryRoom) return;
       for (const sp of spikeTraps) {
         if (sp.levelIndex !== currentLevelIndex) continue;
         ctx.save();
@@ -3291,7 +3911,7 @@
     }
 
     function drawFloorWeapons() {
-      if (inShopRoom) return;
+      if (inShopRoom || inBrennLibraryRoom) return;
       for (const fw of floorWeapons) {
         if (fw.picked) continue;
         const bob = Math.sin(fw.bobPhase) * 2;
@@ -3339,7 +3959,7 @@
     }
 
     function drawGrenadeAimOverlay() {
-      if (!aimingGrenade || inShopRoom || paused) return;
+      if (!aimingGrenade || inShopRoom || inBrennLibraryRoom || paused) return;
       const launch = computeGrenadeLaunchToTarget(grenadeAimX, grenadeAimY);
 
       ctx.save();
@@ -3375,6 +3995,10 @@
     }
 
     function drawBackground() {
+      if (inBrennLibraryRoom) {
+        drawBrennLibraryRoom();
+        return;
+      }
       if (inShopRoom) {
         drawShopRoomBackground();
         return;
@@ -3382,7 +4006,67 @@
 
       const lvl = getCurrentLevel();
 
-      if (lvl.zone === "stairs") {
+      if (lvl.zone === "crossroads" || lvl.zone === "lounge" || lvl.zone === "sanctum") {
+        const roomGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        roomGrad.addColorStop(0, lvl.zone === "sanctum" ? "#1c0910" : "#140e18");
+        roomGrad.addColorStop(0.55, lvl.zone === "sanctum" ? "#2e101a" : "#221729");
+        roomGrad.addColorStop(1, "#0d0912");
+        ctx.fillStyle = roomGrad;
+        ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+
+        for (const cx of [120, 320, 520, 700]) {
+          ctx.fillStyle = "#181020";
+          ctx.fillRect(cx - 11, 0, 22, GROUND_Y);
+          ctx.fillStyle = lvl.zone === "sanctum" ? "#991b1b" : "#78350f";
+          ctx.fillRect(cx - 14, 0, 28, 10);
+        }
+
+        for (const p of lvl.platforms) {
+          if (p.main) {
+            ctx.fillStyle = "#150e1c";
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.fillStyle = lvl.zone === "sanctum" ? "#dc2626" : "#d97706";
+            ctx.fillRect(p.x, p.y, p.w, 4);
+          } else {
+            ctx.fillStyle = "#241830";
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.strokeStyle = "#f59e0b";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
+          }
+        }
+
+        if (lvl.id === 11 && typeof lvl.brennDoorX === "number") {
+          const nearBrennDoor = Math.abs(player.x - lvl.brennDoorX) < 58 && Math.abs(player.y - lvl.brennDoorY) < 60;
+          ctx.save();
+          ctx.translate(lvl.brennDoorX, lvl.brennDoorY);
+          ctx.fillStyle = nearBrennDoor ? "rgba(251, 191, 36, 0.28)" : "rgba(245, 158, 11, 0.16)";
+          ctx.strokeStyle = nearBrennDoor ? "#fde047" : "#fbbf24";
+          ctx.lineWidth = nearBrennDoor ? 2.8 : 2.2;
+          ctx.fillRect(-19, -66, 38, 66);
+          ctx.strokeRect(-19, -66, 38, 66);
+          ctx.fillStyle = "#fde047";
+          ctx.font = "bold 10px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(nearBrennDoor ? "[ОТКРЫТЬ] БИБЛИОТЕКА" : "БИБЛИОТЕКА", 0, -72);
+          ctx.restore();
+        }
+
+        const unlockedExit = guards.length === 0;
+        ctx.save();
+        ctx.translate(lvl.exitX, lvl.exitY);
+        ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "#1c1324";
+        ctx.strokeStyle = unlockedExit ? "#4ade80" : "#9333ea";
+        ctx.lineWidth = 2.2;
+        ctx.fillRect(-19, -66, 38, 66);
+        ctx.strokeRect(-19, -66, 38, 66);
+        ctx.fillStyle = unlockedExit ? "#86efac" : "#e9d5ff";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        const rightTitle = lvl.id === 11 ? "ГОСТИНАЯ ▶" : (lvl.id === 19 ? "ФИНАЛ ▶" : "ДАЛЕЕ ▶");
+        ctx.fillText(unlockedExit ? rightTitle : "СТРАЖА", 0, -72);
+        ctx.restore();
+      } else if (lvl.zone === "stairs") {
         const wallGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
         wallGrad.addColorStop(0, "#12090e");
         wallGrad.addColorStop(0.55, "#231119");
@@ -3579,7 +4263,7 @@
         ctx.fillStyle = unlockedExit ? "#86efac" : "#e9d5ff";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(unlockedExit ? "ФИНАЛ ▶" : "СТРАЖА", 0, -72);
+        ctx.fillText(unlockedExit ? "ДАЛЕЕ ▶" : "СТРАЖА", 0, -72);
         ctx.restore();
       } else if (lvl.zone === "mansion") {
         const wallGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
@@ -4098,63 +4782,84 @@
       ctx.translate(13.5, 4.5);
       ctx.rotate(player.knifeTimer > 0 ? -0.35 : -0.18);
 
-      ctx.fillStyle = "#18181b";
-      ctx.strokeStyle = "#71717a";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(-7.5, -2.1, 8.2, 4.2, 1.2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = "#52525b";
-      ctx.lineWidth = 0.8;
-      for (let kx = -5.8; kx <= -1.5; kx += 1.4) {
+      if (axeUnlocked) {
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
-        ctx.moveTo(kx, -1.8);
-        ctx.lineTo(kx, 1.8);
+        ctx.moveTo(-9, 3);
+        ctx.lineTo(16, -2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(11, -7);
+        ctx.lineTo(20, -9);
+        ctx.quadraticCurveTo(23, -1, 19, 6);
+        ctx.lineTo(11, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#18181b";
+        ctx.strokeStyle = "#71717a";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(-7.5, -2.1, 8.2, 4.2, 1.2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = "#52525b";
+        ctx.lineWidth = 0.8;
+        for (let kx = -5.8; kx <= -1.5; kx += 1.4) {
+          ctx.beginPath();
+          ctx.moveTo(kx, -1.8);
+          ctx.lineTo(kx, 1.8);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillRect(0.6, -3.5, 2.1, 7);
+
+        const bladeGrad = ctx.createLinearGradient(0, -3, 0, 3);
+        bladeGrad.addColorStop(0, "#f8fafc");
+        bladeGrad.addColorStop(0.55, "#cbd5e1");
+        bladeGrad.addColorStop(1, "#64748b");
+        ctx.fillStyle = bladeGrad;
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(2.7, -2.5);
+        ctx.lineTo(14.5, -2.5);
+        ctx.lineTo(20.5, 0.8);
+        ctx.lineTo(13.0, 2.6);
+        ctx.lineTo(2.7, 2.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(4.5, -0.4);
+        ctx.lineTo(14.0, -0.4);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(2.7, 2.5);
+        ctx.lineTo(13.0, 2.5);
+        ctx.lineTo(20.3, 0.8);
         ctx.stroke();
       }
 
-      ctx.fillStyle = "#cbd5e1";
-      ctx.fillRect(0.6, -3.5, 2.1, 7);
-
-      const bladeGrad = ctx.createLinearGradient(0, -3, 0, 3);
-      bladeGrad.addColorStop(0, "#f8fafc");
-      bladeGrad.addColorStop(0.55, "#cbd5e1");
-      bladeGrad.addColorStop(1, "#64748b");
-      ctx.fillStyle = bladeGrad;
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 0.9;
-      ctx.beginPath();
-      ctx.moveTo(2.7, -2.5);
-      ctx.lineTo(14.5, -2.5);
-      ctx.lineTo(20.5, 0.8);
-      ctx.lineTo(13.0, 2.6);
-      ctx.lineTo(2.7, 2.6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(4.5, -0.4);
-      ctx.lineTo(14.0, -0.4);
-      ctx.stroke();
-
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 0.9;
-      ctx.beginPath();
-      ctx.moveTo(2.7, 2.5);
-      ctx.lineTo(13.0, 2.5);
-      ctx.lineTo(20.3, 0.8);
-      ctx.stroke();
-
       if (player.knifeTimer > 0) {
-        ctx.strokeStyle = "rgba(244, 63, 94, 0.72)";
-        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = axeUnlocked ? "rgba(251, 191, 36, 0.78)" : "rgba(244, 63, 94, 0.72)";
+        ctx.lineWidth = axeUnlocked ? 3.2 : 2.6;
         ctx.beginPath();
-        ctx.arc(6, 0, 22, -0.75, 0.55);
+        ctx.arc(6, 0, 24, -0.85, 0.65);
         ctx.stroke();
       }
 
@@ -4315,308 +5020,344 @@
       ctx.scale(player.facing, 1);
 
       const supportHandX = player.knifeTimer > 0 ? 3 : (equippedFirearm === "shotgun" ? 21.5 : (equippedFirearm === "ak46" || equippedFirearm === "rifle" || equippedFirearm === "ruger1022" ? 22.5 : 19.5));
-      const supportHandY = player.knifeTimer > 0 ? 11.5 : (equippedFirearm === "shotgun" ? 8.2 : 6.4);
+      const supportHandY = player.knifeTimer > 0 ? 1 : (equippedFirearm === "shotgun" ? 8.2 : (equippedFirearm === "ak46" || equippedFirearm === "rifle" || equippedFirearm === "ruger1022" ? 6.8 : 9.5));
 
-      ctx.strokeStyle = suitColor;
-      ctx.lineWidth = 4.6;
+      ctx.strokeStyle = "#172554";
+      ctx.lineWidth = 4.5;
       ctx.lineCap = "round";
-      ctx.lineJoin = "round";
       ctx.beginPath();
-      ctx.moveTo(-4, 0);
-      ctx.lineTo(supportHandX * 0.48, supportHandY * 0.72);
+      ctx.moveTo(-2, 1);
+      ctx.lineTo(10, 6);
       ctx.lineTo(supportHandX, supportHandY);
       ctx.stroke();
 
       ctx.fillStyle = skinColor;
       ctx.beginPath();
-      ctx.arc(supportHandX, supportHandY, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = suitColor;
-      ctx.lineWidth = 5;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(8, 4);
-      ctx.lineTo(13.5, 5);
-      ctx.stroke();
-
-      ctx.fillStyle = skinColor;
-      ctx.beginPath();
-      ctx.arc(14, 5, 2.7, 0, Math.PI * 2);
+      ctx.arc(supportHandX, supportHandY, 2.8, 0, Math.PI * 2);
       ctx.fill();
 
       if (player.knifeTimer > 0) {
         drawDetailedKnife();
-      } else if (equippedFirearm === "shotgun") {
-        drawDetailedShotgun();
       } else if (equippedFirearm === "ak46") {
         drawDetailedAK46();
       } else if (equippedFirearm === "rifle" || equippedFirearm === "ruger1022") {
         drawDetailedRifle();
+      } else if (equippedFirearm === "shotgun") {
+        drawDetailedShotgun();
       } else {
         drawDetailedPistol();
       }
 
+      ctx.strokeStyle = "#1e3a8a";
+      ctx.lineWidth = 5.0;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(7, 4.5);
+      ctx.lineTo(14.5, 4.5);
+      ctx.stroke();
+
+      ctx.fillStyle = skinColor;
+      ctx.beginPath();
+      ctx.arc(15.2, 4.5, 3.0, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.restore();
-
-      if (player.isSprinting || player.stamina < player.maxStamina) {
-        const sw = 28;
-        const sRatio = Math.max(0, player.stamina / player.maxStamina);
-        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-        ctx.fillRect(-sw / 2, -67 - bob, sw, 3.5);
-        ctx.fillStyle = player.exhausted ? "#f97316" : "#22d3ee";
-        ctx.fillRect(-sw / 2, -67 - bob, sw * sRatio, 3.5);
-      }
-
       ctx.restore();
     }
 
-    function drawRealisticGuards() {
-      if (inShopRoom) return;
-      for (const g of guards) {
-        const swing = Math.sin(g.walkPhase) * 0.65;
-        const bob = Math.abs(Math.cos(g.walkPhase)) * 2.5;
-        const dir = g.facing || (g.vx >= 0 ? 1 : -1);
+    function drawGuard(g) {
+      ctx.save();
+      ctx.translate(g.x, g.y);
 
-        ctx.save();
-        ctx.translate(g.x, g.y);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 15, 3.8, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 14, 3.5, 0, 0, Math.PI * 2);
-        ctx.fill();
+      const walk = Math.sin(g.walkPhase);
+      const bob = Math.abs(walk) * 2.8;
+      const isHurt = g.hurtTimer > 0;
+      const isWindup = g.state === "windup";
+      const isAlert = g.state === "alert" || g.state === "chase";
 
-        function drawGuardLeg(angle, isBack) {
-          const hipX = 0;
-          const hipY = -21 - bob;
-          const kneeX = hipX + Math.sin(angle) * 11.5;
-          const kneeY = hipY + Math.cos(angle) * 11.5;
-          const footX = kneeX + Math.sin(angle * 0.7) * 11;
-          const footY = Math.min(-2, kneeY + Math.cos(angle * 0.7) * 11);
+      const dir = g.facing || (g.vx >= 0 ? 1 : -1);
+      ctx.rotate(dir * (isWindup ? -0.14 : 0.05 * walk));
 
-          ctx.strokeStyle = isBack ? "#080c14" : (g.hurtTimer > 0 ? "#7f1d1d" : "#05070c");
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-          ctx.lineWidth = 7;
-          ctx.beginPath();
-          ctx.moveTo(hipX, hipY);
-          ctx.lineTo(kneeX, kneeY);
-          ctx.stroke();
+      const armorDark = isHurt ? "#ef4444" : "#090d16";
+      const armorMid = isHurt ? "#fca5a5" : "#18181b";
+      const redAccent = "#dc2626";
 
-          ctx.lineWidth = 5.5;
-          ctx.beginPath();
-          ctx.moveTo(kneeX, kneeY);
-          ctx.lineTo(footX, footY);
-          ctx.moveTo(footX - 2, footY);
-          ctx.lineTo(footX + dir * 7, footY);
-          ctx.stroke();
-        }
+      function drawGuardLeg(swing, isBack) {
+        const hipX = 0;
+        const hipY = -22 - bob;
+        const kneeX = hipX + swing * 7.5;
+        const kneeY = hipY + 11.5;
+        const footX = kneeX + swing * 6.5;
+        const footY = -2.5;
 
-        drawGuardLeg(-swing, true);
-        drawGuardLeg(swing, false);
-
-        ctx.fillStyle = g.hurtTimer > 0 ? "#991b1b" : "#06080e";
-        ctx.beginPath();
-        ctx.moveTo(-6.5, -20 - bob);
-        ctx.lineTo(-5.5, -31 - bob);
-        ctx.lineTo(-10.5, -42 - bob);
-        ctx.lineTo(10.5, -42 - bob);
-        ctx.lineTo(6.5, -31 - bob);
-        ctx.lineTo(6.5, -20 - bob);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = g.state === "chase" || g.state === "windup" ? "#fb7185" : "#e11d48";
-        ctx.fillRect(-7, -38 - bob, 14, 3);
-
-        ctx.fillStyle = "#06080e";
-        ctx.beginPath();
-        ctx.ellipse(dir * 1, -50 - bob, 7.2, 8.2, dir * 0.06, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#1e293b";
-        ctx.strokeStyle = "#e11d48";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(dir * 0.5, -51.5 - bob, 8.2, Math.PI * 1.02, Math.PI * 1.98);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#fb7185";
-        ctx.beginPath();
-        ctx.arc(dir * 4.5, -50 - bob, 1.7, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.save();
-        ctx.translate(dir * 5, -39 - bob);
-        ctx.scale(dir, 1);
-        if (g.state === "windup") {
-          ctx.rotate(-0.85);
-        }
-        ctx.strokeStyle = "#05070c";
-        ctx.lineWidth = 4.8;
+        ctx.strokeStyle = isBack ? "#070a12" : "#0f172a";
+        ctx.lineWidth = 7.4;
         ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(9, 4);
+        ctx.moveTo(hipX, hipY);
+        ctx.lineTo(kneeX, kneeY);
+        ctx.lineTo(footX, footY);
         ctx.stroke();
 
-        ctx.strokeStyle = g.state === "windup" ? "#fbbf24" : "#94a3b8";
-        ctx.lineWidth = 3.2;
+        ctx.fillStyle = "#05070c";
         ctx.beginPath();
-        ctx.moveTo(8, 4);
-        ctx.lineTo(18, -3);
-        ctx.stroke();
-        ctx.restore();
-
-        const barW = 28;
-        const ratio = Math.max(0, g.hp / g.maxHp);
-        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-        ctx.fillRect(-barW / 2, -67 - bob, barW, 4.5);
-        ctx.fillStyle = "#f43f5e";
-        ctx.fillRect(-barW / 2, -67 - bob, barW * ratio, 4.5);
-
-        if (g.state === "alert" || g.state === "chase" || g.state === "windup") {
-          ctx.fillStyle = g.state === "windup" ? "#fbbf24" : "#fb7185";
-          ctx.font = "bold 13px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("!", 0, -73 - bob);
-        }
-
-        ctx.restore();
-      }
-    }
-
-    function drawChests() {
-      if (inShopRoom) return;
-      for (const c of chests) {
-        ctx.save(); ctx.translate(c.x, c.y);
-        ctx.fillStyle = c.opened ? "#27272a" : "#78350f"; ctx.fillRect(-13, -18, 26, 18);
-        ctx.strokeStyle = c.opened ? "#71717a" : "#fbbf24"; ctx.lineWidth = 2; ctx.strokeRect(-13, -18, 26, 18);
-        ctx.fillStyle = c.opened ? "#a1a1aa" : "#fef08a"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(c.opened ? "✓" : "🔑", 0, -5);
-        ctx.restore();
-      }
-    }
-
-    function drawDroppedKeys() {
-      if (inShopRoom) return;
-      for (const dk of droppedKeys) {
-        const floatY = dk.y - 10 + Math.sin(dk.bobPhase) * 3;
-        ctx.save();
-        ctx.translate(dk.x, floatY);
-        ctx.fillStyle = "#fde047";
-        ctx.shadowColor = "#f59e0b";
-        ctx.shadowBlur = 10;
-        ctx.beginPath();
-        ctx.arc(-5, 0, 4.5, 0, Math.PI * 2);
+        ctx.roundRect(footX - 4, footY - 2, 11, 5, 2);
         ctx.fill();
-        ctx.fillRect(-1, -1.5, 11, 3);
-        ctx.fillRect(6, 1.5, 2.5, 3);
-        ctx.fillRect(9, 1.5, 2.5, 3);
-        ctx.shadowBlur = 0;
-        ctx.restore();
       }
+
+      drawGuardLeg(-walk * 0.85, true);
+      drawGuardLeg(walk * 0.85, false);
+
+      ctx.fillStyle = armorDark;
+      ctx.strokeStyle = isAlert ? "#ef4444" : "#475569";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-7.5, -21 - bob);
+      ctx.lineTo(-7, -32 - bob);
+      ctx.lineTo(-11.5, -43 - bob);
+      ctx.lineTo(11.5, -43 - bob);
+      ctx.lineTo(7, -32 - bob);
+      ctx.lineTo(7.5, -21 - bob);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = armorMid;
+      ctx.fillRect(-7.5, -40 - bob, 15, 11);
+      ctx.fillStyle = redAccent;
+      ctx.fillRect(-6.5, -36 - bob, 13, 2.5);
+
+      ctx.save();
+      ctx.translate(dir * 1.2, -52 - bob);
+
+      ctx.fillStyle = "#111827";
+      ctx.strokeStyle = isAlert ? "#ef4444" : "#64748b";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 7.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#05070c";
+      ctx.fillRect(dir * 1.5 - 4.5, -3.2, 9.5, 6.2);
+
+      const eyePulse = 0.78 + Math.sin(animTime * 1.2) * 0.22;
+      ctx.fillStyle = `rgba(239, 68, 68, ${eyePulse})`;
+      ctx.beginPath();
+      ctx.arc(dir * 4.4, -0.3, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fecaca";
+      ctx.beginPath();
+      ctx.arc(dir * 4.8, -0.5, 0.85, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(dir * 5, -39 - bob);
+      ctx.scale(dir, 1);
+
+      ctx.strokeStyle = "#18181b";
+      ctx.lineWidth = 4.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      if (isWindup) {
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-10, -7);
+        ctx.lineTo(-15, -13);
+      } else {
+        ctx.moveTo(0, 0);
+        ctx.lineTo(8, 3);
+        ctx.lineTo(15, 2);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(isWindup ? -18 : 13, isWindup ? -15 : 0, isWindup ? 7 : 12, 3.2);
+
+      ctx.restore();
+
+      if (isWindup) {
+        ctx.fillStyle = "#fb923c";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("!", 0, -68 - bob);
+      } else if (isAlert) {
+        ctx.fillStyle = "#ef4444";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("!", 0, -68 - bob);
+      }
+
+      const barW = 28;
+      ctx.fillStyle = "#090d16";
+      ctx.fillRect(-barW / 2, -64 - bob, barW, 4.5);
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(-barW / 2, -64 - bob, barW * Math.max(0, g.hp / g.maxHp), 4.5);
+
+      ctx.restore();
+    }
+
+    function drawChest(c) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.fillStyle = c.opened ? "#475569" : "#92400e";
+      ctx.strokeStyle = c.opened ? "#94a3b8" : "#fbbf24";
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(-15, -20, 30, 20);
+      ctx.strokeRect(-15, -20, 30, 20);
+      ctx.fillStyle = c.opened ? "#64748b" : "#b45309";
+      ctx.fillRect(-16, -25, 32, 7);
+      ctx.strokeRect(-16, -25, 32, 7);
+      ctx.fillStyle = c.opened ? "#94a3b8" : "#fde047";
+      ctx.fillRect(-3, -13, 6, 6);
+      ctx.restore();
+    }
+
+    function drawDroppedKey(dk) {
+      const bob = Math.sin(dk.bobPhase) * 3;
+      ctx.save();
+      ctx.translate(dk.x, dk.y - 12 + bob);
+      ctx.fillStyle = "#fde047";
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(-6, 0, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillRect(-1, -2, 12, 4);
+      ctx.fillRect(6, 2, 2.5, 4);
+      ctx.fillRect(10, 2, 2.5, 4);
+      ctx.restore();
     }
 
     function drawThrowablesAndExplosions() {
       for (const ex of throwables) {
         ctx.save();
         ctx.translate(ex.x, ex.y);
-
-        const urgent = ex.fuse < 24;
-        const blink = urgent && Math.floor(ex.fuse / 4) % 2 === 0;
-        ctx.strokeStyle = ex.fromPlayer
-          ? "rgba(56, 189, 248, 0.35)"
-          : (blink ? "rgba(239, 68, 68, 0.72)" : "rgba(251, 146, 60, 0.22)");
-        ctx.lineWidth = blink ? 1.8 : 1.1;
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath();
-        ctx.arc(0, 0, ex.radius, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
         ctx.rotate(ex.rot);
-        if (ex.kind === "grenade") {
-          ctx.fillStyle = ex.fromPlayer ? "#0284c7" : (blink ? "#ef4444" : "#3f6212");
-          ctx.strokeStyle = ex.fromPlayer ? "#7dd3fc" : "#a3e635";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 5.5, 7, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
 
-          ctx.fillStyle = "#cbd5e1";
-          ctx.fillRect(-2, -9.5, 4, 3);
-        } else {
-          ctx.fillStyle = "#1e293b";
-          ctx.strokeStyle = blink ? "#fb7185" : "#94a3b8";
+        if (ex.kind === "grenade") {
+          ctx.fillStyle = ex.fromPlayer ? "#3f6212" : "#374151";
+          ctx.strokeStyle = ex.fromPlayer ? "#bef264" : "#9ca3af";
           ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, 6.5, 8.5, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
-
-          ctx.strokeStyle = "#fbbf24";
-          ctx.lineWidth = 1.5;
+          ctx.fillStyle = "#d97706";
+          ctx.fillRect(-3, -11, 6, 3.5);
+        } else {
+          ctx.fillStyle = "#18181b";
+          ctx.strokeStyle = "#ef4444";
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.moveTo(3, -6);
-          ctx.quadraticCurveTo(8, -11, 10, -8);
+          ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
+          ctx.fill();
           ctx.stroke();
+          ctx.fillStyle = "#f97316";
+          ctx.fillRect(-2.5, -11.5, 5, 3.5);
+        }
 
-          if (Math.floor(animTime * 3) % 2 === 0) {
-            ctx.fillStyle = "#fde047";
-            ctx.beginPath();
-            ctx.arc(10.5, -8.5, 2.6, 0, Math.PI * 2);
-            ctx.fill();
-          }
+        const urgent = ex.fuse < 24;
+        if (urgent && Math.floor(animTime * 2) % 2 === 0) {
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.arc(0, -13, 3.2, 0, Math.PI * 2);
+          ctx.fill();
         }
         ctx.restore();
       }
 
-      for (const blast of explosions) {
-        const t = 1 - blast.life / blast.maxLife;
-        const r = blast.radius * (0.35 + t * 0.7);
-        const alpha = Math.max(0, blast.life / blast.maxLife);
-        const grad = ctx.createRadialGradient(blast.x, blast.y, 4, blast.x, blast.y, r);
-        grad.addColorStop(0, `rgba(255, 251, 235, ${alpha * 0.9})`);
-        grad.addColorStop(0.45, `rgba(251, 146, 60, ${alpha * 0.65})`);
+      for (const bl of explosions) {
+        const ratio = bl.life / bl.maxLife;
+        const r = bl.radius * (1.15 - ratio * 0.45);
+        const grad = ctx.createRadialGradient(bl.x, bl.y, 4, bl.x, bl.y, r);
+        grad.addColorStop(0, `rgba(254, 249, 195, ${ratio})`);
+        grad.addColorStop(0.45, `rgba(251, 146, 60, ${ratio * 0.85})`);
         grad.addColorStop(1, `rgba(239, 68, 68, 0)`);
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(blast.x, blast.y, r, 0, Math.PI * 2);
+        ctx.arc(bl.x, bl.y, r, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    function drawBulletsAndEffects() {
+    function draw() {
+      ctx.save();
+      if (screenShake > 0.2) {
+        const sx = (Math.random() - 0.5) * screenShake;
+        const sy = (Math.random() - 0.5) * screenShake;
+        ctx.translate(sx, sy);
+      }
+
+      drawBackground();
+
+      if (!inShopRoom && !inBrennLibraryRoom) {
+        drawBloodPoolsAndDrips();
+        drawSpikes();
+        drawFloorWeapons();
+        for (const c of chests) drawChest(c);
+        for (const dk of droppedKeys) drawDroppedKey(dk);
+        drawFallenBodies();
+        for (const g of guards) drawGuard(g);
+      }
+
+      drawFBIOfficerLeo();
+
+      for (const b of bullets) {
+        if (b.isRifle) {
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(b.x - 10, b.y - 2, 20, 4);
+          ctx.fillStyle = "#e0f2fe";
+          ctx.fillRect(b.x - 5, b.y - 1, 10, 2);
+        } else if (b.isAK) {
+          ctx.fillStyle = "#fbbf24";
+          ctx.fillRect(b.x - 8, b.y - 2, 16, 4);
+          ctx.fillStyle = "#fef08a";
+          ctx.fillRect(b.x - 4, b.y - 1, 8, 2);
+        } else if (b.isShotgunMK2) {
+          ctx.fillStyle = "#fb923c";
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (b.isPistolMK2) {
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(b.x - 6, b.y - 1.8, 12, 3.6);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(b.x - 2, b.y - 1, 5, 2);
+        } else if (b.isPellet) {
+          ctx.fillStyle = "#fb923c";
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "#fde047";
+          ctx.fillRect(b.x - 5, b.y - 1.5, 10, 3);
+        }
+      }
+
+      drawThrowablesAndExplosions();
+      drawGrenadeAimOverlay();
+
       for (const s of shells) {
         ctx.save();
         ctx.translate(s.x, s.y);
         ctx.rotate(s.rot);
-        ctx.fillStyle = s.isRed ? "#dc2626" : "#fbbf24";
-        ctx.fillRect(-2.5, -1.2, 5, 2.4);
+        ctx.fillStyle = s.isRed ? "#ef4444" : "#facc15";
+        ctx.fillRect(-3, -1.5, 6, 3);
         ctx.restore();
       }
-
-      for (const b of bullets) {
-        ctx.strokeStyle = b.isRifle
-          ? "rgba(56, 189, 248, 0.95)"
-          : (b.isTaurus ? "rgba(251, 146, 60, 0.95)" : (b.isAK ? "rgba(251, 191, 36, 0.85)" : (b.isPistolMK2 ? "rgba(226, 232, 240, 0.9)" : (b.isShotgunMK2 ? "rgba(251, 146, 60, 0.85)" : (b.isPellet ? "rgba(251, 146, 60, 0.55)" : "rgba(253, 224, 71, 0.55)")))));
-        ctx.lineWidth = b.isRifle || b.isTaurus ? 4.4 : (b.isAK ? 3.2 : (b.isPistolMK2 ? 3.0 : (b.isShotgunMK2 ? 2.4 : (b.isPellet ? 2 : 2.5))));
-        ctx.beginPath();
-        ctx.moveTo(b.x, b.y);
-        ctx.lineTo(b.x - b.vx * (b.isRifle ? 3.2 : (b.isAK || b.isPistolMK2 || b.isTaurus ? 2.0 : (b.isShotgunMK2 ? 1.6 : 1.4))), b.y - b.vy * (b.isRifle ? 3.2 : (b.isAK || b.isPistolMK2 || b.isTaurus ? 2.0 : (b.isShotgunMK2 ? 1.6 : 1.4))));
-        ctx.stroke();
-
-        ctx.fillStyle = b.isRifle ? "#e0f2fe" : (b.isTaurus ? "#fde047" : (b.isAK ? "#fde047" : (b.isPistolMK2 ? "#ffffff" : (b.isPellet ? "#fb923c" : "#fde047"))));
-        ctx.beginPath(); ctx.arc(b.x, b.y, b.isRifle || b.isTaurus ? 4.4 : (b.isAK ? 3.6 : (b.isPistolMK2 ? 3.5 : (b.isPellet ? 3.0 : 2.8))), 0, Math.PI * 2); ctx.fill();
-      }
-
-      drawThrowablesAndExplosions();
 
       for (const pt of particles) {
         ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
@@ -4626,134 +5367,139 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-    }
-
-    function draw() {
-      ctx.save();
-      if (screenShake > 0) {
-        const dx = (Math.random() - 0.5) * screenShake;
-        const dy = (Math.random() - 0.5) * screenShake;
-        ctx.translate(dx, dy);
-      }
-
-      drawBackground();
-      drawBloodPoolsAndDrips();
-      drawSpikes();
-      drawChests();
-      drawFloorWeapons();
-      drawFallenBodies();
-      drawDroppedKeys();
-      drawRealisticGuards();
-      drawFBIOfficerLeo();
-      drawBulletsAndEffects();
-      drawGrenadeAimOverlay();
-
-      ctx.restore();
 
       if (fadeAlpha > 0) {
-        ctx.fillStyle = `rgba(3, 4, 8, ${fadeAlpha})`;
+        ctx.fillStyle = `rgba(3, 5, 10, ${fadeAlpha})`;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
+
+      ctx.restore();
     }
 
-    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
 
     document.getElementById("btnPlay").addEventListener("click", startGame);
-    document.getElementById("btnCloseShop").addEventListener("click", closeShopModal);
-
-    document.getElementById("btnStory").addEventListener("click", openStoryModal);
     document.getElementById("btnOpenStoryMenu").addEventListener("click", openStoryModal);
+    document.getElementById("btnStory").addEventListener("click", openStoryModal);
     document.getElementById("btnCloseStory").addEventListener("click", closeStoryModal);
-    btnPrevPage.addEventListener("click", () => { storyPageIndex--; renderStoryPage(); });
-    btnNextPage.addEventListener("click", () => { storyPageIndex++; renderStoryPage(); });
+    document.getElementById("btnPrevPage").addEventListener("click", () => {
+      storyPageIndex = Math.max(0, storyPageIndex - 1);
+      renderStoryPage();
+    });
+    document.getElementById("btnNextPage").addEventListener("click", () => {
+      storyPageIndex = Math.min(STORY_PAGES.length - 1, storyPageIndex + 1);
+      renderStoryPage();
+    });
 
-    document.getElementById("btnOpenSettings").addEventListener("click", openSettings);
-    document.getElementById("btnCloseSettings").addEventListener("click", closeSettings);
-    document.getElementById("btnHudMenu").addEventListener("click", openMenu);
-    document.getElementById("btnReturnToMenu").addEventListener("click", openMenu);
+    document.getElementById("btnNextDialogue").addEventListener("click", advanceDialogue);
+    document.getElementById("btnCloseDialogue").addEventListener("click", closeDialogueModal);
+
+    document.getElementById("btnCloseShop").addEventListener("click", closeShopModal);
     document.getElementById("btnLevels").addEventListener("click", openLevelsModal);
     document.getElementById("btnCloseLevels").addEventListener("click", closeLevelsModal);
+    document.getElementById("btnOpenSettings").addEventListener("click", openSettings);
+    document.getElementById("btnHudMenu").addEventListener("click", openMenu);
+    document.getElementById("btnCloseSettings").addEventListener("click", closeSettings);
+    document.getElementById("btnReturnToMenu").addEventListener("click", openMenu);
 
     btnToggleDiff.addEventListener("click", () => {
       hardMode = !hardMode;
       btnToggleDiff.textContent = hardMode ? "Жёсткий" : "Обычный";
       loadLevel(currentLevelIndex, true);
+      setMsg(hardMode ? "Сложность: Жёсткий" : "Сложность: Обычный");
     });
 
     btnTogglePadSize.addEventListener("click", () => {
       bigPad = !bigPad;
       document.body.classList.toggle("big-pad", bigPad);
-      btnTogglePadSize.textContent = bigPad ? "Крупный" : "Обычный";
+      btnTogglePadSize.textContent = bigPad ? "Крупные" : "Обычный";
     });
 
-    document.querySelectorAll("button.btn-move[data-dir]").forEach(btn => {
+    document.querySelectorAll(".btn-move").forEach(btn => {
       const dir = btn.dataset.dir;
-      const on = (e) => { e.preventDefault(); input[dir] = true; btn.classList.add("active"); };
-      const off = (e) => { e.preventDefault(); input[dir] = false; btn.classList.remove("active"); };
-      btn.addEventListener("pointerdown", on); btn.addEventListener("pointerup", off);
-      btn.addEventListener("pointerleave", off); btn.addEventListener("pointercancel", off);
+      const onDown = (e) => {
+        e.preventDefault();
+        if (paused || inMenu) return;
+        input[dir] = true;
+        btn.classList.add("active");
+      };
+      const onUp = () => {
+        input[dir] = false;
+        btn.classList.remove("active");
+      };
+      btn.addEventListener("pointerdown", onDown);
+      btn.addEventListener("pointerup", onUp);
+      btn.addEventListener("pointercancel", onUp);
+      btn.addEventListener("pointerleave", onUp);
     });
 
     btnSprint.addEventListener("click", (e) => {
       e.preventDefault();
-      if (player.exhausted || player.stamina <= 1) {
-        setSprintToggleState(false);
-        setMsg("Недостаточно сил для бега — дай герою перевести дыхание");
+      if (paused || inMenu) return;
+      if (player.exhausted) {
+        setMsg("Герой устал — подожди восстановления сил");
         return;
       }
       setSprintToggleState(!sprintToggle);
-      setMsg(sprintToggle ? "Бег включён (нажми БЕГ ещё раз, чтобы выключить)" : "Бег выключен");
+      updateHud();
     });
 
+    document.getElementById("btnJump").addEventListener("click", jump);
+    btnKnife.addEventListener("click", useKnife);
+    btnThrow.addEventListener("click", handleGrenadeButton);
+    btnSpikes.addEventListener("click", placeSpikeTrap);
+    btnGun.addEventListener("click", fireEquippedWeapon);
+    btnChest.addEventListener("click", interactChest);
     document.getElementById("btnBag").addEventListener("click", openInventory);
     document.getElementById("btnCloseInv").addEventListener("click", closeInventory);
-    document.getElementById("btnJump").addEventListener("pointerdown", (e) => { e.preventDefault(); jump(); });
-    btnThrow.addEventListener("pointerdown", (e) => { e.preventDefault(); handleGrenadeButton(); });
-    btnSpikes.addEventListener("pointerdown", (e) => { e.preventDefault(); placeSpikeTrap(); });
-    btnKnife.addEventListener("pointerdown", (e) => { e.preventDefault(); useKnife(); });
-    btnGun.addEventListener("pointerdown", (e) => { e.preventDefault(); fireEquippedWeapon(); });
-    btnChest.addEventListener("pointerdown", (e) => { e.preventDefault(); interactChest(); });
 
     window.addEventListener("keydown", (e) => {
-      if (shopModal.style.display === "flex") {
-        if (e.key === "Escape") closeShopModal();
+      if (e.code === "Escape") {
+        if (dialogueModal.style.display === "flex") { closeDialogueModal(); return; }
+        if (shopModal.style.display === "flex") { closeShopModal(); return; }
+        if (storyModal.style.display === "flex") { closeStoryModal(); return; }
+        if (invModal.style.display === "flex") { closeInventory(); return; }
+        if (levelsModal.style.display === "flex") { closeLevelsModal(); return; }
+        if (settingsModal.style.display === "flex") { closeSettings(); return; }
+        if (!inMenu) openMenu();
         return;
       }
-      if (storyModal.style.display === "flex") {
-        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "ф") { storyPageIndex--; renderStoryPage(); }
-        if (e.key === "ArrowRight" || e.key === "d" || e.key === "в") { storyPageIndex++; renderStoryPage(); }
-        if (e.key === "Escape") closeStoryModal();
+      if (dialogueModal.style.display === "flex") {
+        if (e.code === "Enter" || e.code === "Space" || e.code === "KeyE") {
+          e.preventDefault();
+          advanceDialogue();
+        }
         return;
       }
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "ф") input.left = true;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "в") input.right = true;
-      if (e.key === "Shift") { input.sprint = true; btnSprint.classList.add("active"); }
-      if (e.key === "ArrowUp" || e.key === "w" || e.key === "ц" || e.key === " ") jump();
-      if (e.key === "g" || e.key === "п") handleGrenadeButton();
-      if (e.key === "t" || e.key === "е") placeSpikeTrap();
-      if (e.key === "j" || e.key === "о" || e.key === "z" || e.key === "я") useKnife();
-      if (e.key === "k" || e.key === "л" || e.key === "x" || e.key === "ч") fireEquippedWeapon();
-      if (e.key === "e" || e.key === "у" || e.key === "Enter") interactChest();
-      if (e.key === "i" || e.key === "ш" || e.key === "Tab") {
-        e.preventDefault();
-        if (invModal.style.display === "flex") closeInventory(); else openInventory();
+      if (inMenu || paused) return;
+      if (e.code === "ArrowLeft" || e.code === "KeyA") input.left = true;
+      if (e.code === "ArrowRight" || e.code === "KeyD") input.right = true;
+      if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
+        input.sprint = true;
+        setSprintToggleState(true);
       }
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") jump();
+      if (e.code === "KeyF") useKnife();
+      if (e.code === "KeyG") handleGrenadeButton();
+      if (e.code === "KeyT") placeSpikeTrap();
+      if (e.code === "KeyJ" || e.code === "KeyX") fireEquippedWeapon();
+      if (e.code === "KeyE" || e.code === "Enter") interactChest();
+      if (e.code === "KeyI" || e.code === "KeyB") openInventory();
     });
 
     window.addEventListener("keyup", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "ф") input.left = false;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "в") input.right = false;
-      if (e.key === "Shift") {
-        input.sprint = false;
-        btnSprint.classList.toggle("active", sprintToggle);
-      }
+      if (e.code === "ArrowLeft" || e.code === "KeyA") input.left = false;
+      if (e.code === "ArrowRight" || e.code === "KeyD") input.right = false;
+      if (e.code === "ShiftLeft" || e.code === "ShiftRight") input.sprint = false;
     });
 
-    renderStoryPage();
     loadLevel(0, false);
+    openMenu();
     loop();
   </script>
 </body>
 </html>
-
-
