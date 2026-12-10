@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.17.8</title>
+  <title>Assassin-runn — Реворк 0.18.0</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -311,7 +311,7 @@
       background: #111520;
       border: 1px solid #475569;
       border-radius: 14px;
-      max-width: 540px;
+      max-width: 560px;
       width: 100%;
       padding: 16px;
       box-shadow: 0 18px 40px rgba(0,0,0,0.65);
@@ -439,17 +439,19 @@
 
     .level-list {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 8px;
       margin-bottom: 10px;
+      max-height: 320px;
+      overflow-y: auto;
     }
     .level-pick-btn {
       background: #1b2336;
       border: 1px solid #3b4a6b;
       color: #f8fafc;
       border-radius: 10px;
-      padding: 10px;
-      font-size: 13px;
+      padding: 9px 10px;
+      font-size: 12px;
       font-weight: 700;
       text-align: left;
     }
@@ -614,7 +616,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.17.8</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.18.0 (11 уровней)</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -623,7 +625,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.17.8: 5 очков за килл — придётся потерпеть.</div>
+  <div class="status-msg" id="msg">Реворк 0.18.0: 11 уровней — лестница (5), вход в библиотеку (6), библиотека (7–9), выход (10) и коридор (11).</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -681,12 +683,12 @@
   <div class="modal-backdrop" id="levelsModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>🗺 УРОВНИ И ОСОБНЯК</h3>
+        <h3>🗺 УРОВНИ (1–11)</h3>
         <button class="close-btn" id="btnCloseLevels">Закрыть</button>
       </div>
       <div class="level-list" id="levelButtons"></div>
       <div class="inv-hint">
-        Уровни открываются по очереди в текущей сессии (при перезаходе/переустановке прогресс уровней начинается с нуля): пройди <b>1-й</b>, чтобы открыть <b>2-й</b>, пройди <b>2-й</b> — откроется <b>3-й</b>, и так далее.
+        Уровни открываются по очереди в текущей сессии (при перезаходе/переустановке прогресс уровней начинается с нуля): пройди текущий уровень, чтобы открыть следующий.
       </div>
     </div>
   </div>
@@ -936,6 +938,181 @@
           { x: 165, y: 330, givesKnife: true },
           { x: 620, y: 175, givesKnife: false },
           { x: 695, y: 345, givesKnife: false }
+        ]
+      },
+      {
+        id: 4,
+        zone: "stairs",
+        name: "Ур. 5 • Подъём по лестнице",
+        short: "5. Лестница",
+        exitX: 745,
+        exitY: 160,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 95, y: 375, w: 145, h: 18, main: false },
+          { x: 265, y: 320, w: 150, h: 18, main: false },
+          { x: 440, y: 265, w: 150, h: 18, main: false },
+          { x: 605, y: 210, w: 175, h: 18, main: false },
+          { x: 650, y: 160, w: 135, h: 16, main: false }
+        ],
+        guards: [
+          { x: 170, y: 375, minX: 111, maxX: 224, vx: 1.5, hp: 4 },
+          { x: 340, y: 320, minX: 281, maxX: 399, vx: -1.65, hp: 4 },
+          { x: 515, y: 265, minX: 456, maxX: 574, vx: 1.75, hp: 5 },
+          { x: 520, y: GROUND_Y, minX: 290, maxX: 710, vx: -1.85, hp: 5 }
+        ],
+        chests: [
+          { x: 340, y: 320, givesKnife: true },
+          { x: 635, y: 210, givesKnife: false },
+          { x: 685, y: GROUND_Y, givesKnife: false }
+        ]
+      },
+      {
+        id: 5,
+        zone: "library_entry",
+        name: "Ур. 6 • Вход в библиотеку",
+        short: "6. Вход в библиотеку",
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 150, y: 335, w: 155, h: 18, main: false },
+          { x: 365, y: 255, w: 170, h: 18, main: false },
+          { x: 565, y: 335, w: 155, h: 18, main: false }
+        ],
+        guards: [
+          { x: 225, y: 335, minX: 166, maxX: 289, vx: 1.7, hp: 4 },
+          { x: 450, y: 255, minX: 381, maxX: 519, vx: -1.8, hp: 5 },
+          { x: 640, y: 335, minX: 581, maxX: 704, vx: 1.8, hp: 5 },
+          { x: 540, y: GROUND_Y, minX: 320, maxX: 700, vx: -1.9, hp: 5 }
+        ],
+        chests: [
+          { x: 450, y: 255, givesKnife: false },
+          { x: 685, y: GROUND_Y, givesKnife: false }
+        ]
+      },
+      {
+        id: 6,
+        zone: "library",
+        name: "Ур. 7 • Библиотека (Зал I)",
+        short: "7. Библиотека I",
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 125, y: 340, w: 160, h: 18, main: false },
+          { x: 335, y: 250, w: 170, h: 18, main: false },
+          { x: 545, y: 330, w: 160, h: 18, main: false },
+          { x: 360, y: 165, w: 130, h: 16, main: false }
+        ],
+        guards: [
+          { x: 205, y: 340, minX: 141, maxX: 269, vx: 1.75, hp: 4 },
+          { x: 420, y: 250, minX: 351, maxX: 489, vx: -1.85, hp: 5 },
+          { x: 625, y: 330, minX: 561, maxX: 689, vx: 1.85, hp: 5 },
+          { x: 490, y: GROUND_Y, minX: 260, maxX: 705, vx: -1.95, hp: 5 }
+        ],
+        chests: [
+          { x: 425, y: 165, givesKnife: false },
+          { x: 690, y: GROUND_Y, givesKnife: false }
+        ]
+      },
+      {
+        id: 7,
+        zone: "library",
+        name: "Ур. 8 • Библиотека (Зал II)",
+        short: "8. Библиотека II",
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 115, y: 325, w: 155, h: 18, main: false },
+          { x: 315, y: 235, w: 175, h: 18, main: false },
+          { x: 530, y: 315, w: 165, h: 18, main: false },
+          { x: 545, y: 180, w: 145, h: 16, main: false }
+        ],
+        guards: [
+          { x: 190, y: 325, minX: 131, maxX: 254, vx: 1.8, hp: 5 },
+          { x: 400, y: 235, minX: 331, maxX: 474, vx: -1.9, hp: 5 },
+          { x: 615, y: 180, minX: 561, maxX: 674, vx: 1.9, hp: 5 },
+          { x: 550, y: GROUND_Y, minX: 300, maxX: 710, vx: -2.0, hp: 5 }
+        ],
+        chests: [
+          { x: 190, y: 325, givesKnife: false },
+          { x: 610, y: 315, givesKnife: false }
+        ]
+      },
+      {
+        id: 8,
+        zone: "library",
+        name: "Ур. 9 • Библиотека (Зал III)",
+        short: "9. Библиотека III",
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 140, y: 345, w: 160, h: 18, main: false },
+          { x: 345, y: 260, w: 175, h: 18, main: false },
+          { x: 555, y: 340, w: 160, h: 18, main: false },
+          { x: 230, y: 175, w: 145, h: 16, main: false }
+        ],
+        guards: [
+          { x: 220, y: 345, minX: 156, maxX: 284, vx: 1.85, hp: 5 },
+          { x: 300, y: 175, minX: 246, maxX: 359, vx: -1.85, hp: 5 },
+          { x: 430, y: 260, minX: 361, maxX: 504, vx: 1.95, hp: 5 },
+          { x: 635, y: 340, minX: 571, maxX: 699, vx: -1.95, hp: 5 },
+          { x: 520, y: GROUND_Y, minX: 310, maxX: 710, vx: -2.05, hp: 6 }
+        ],
+        chests: [
+          { x: 430, y: 260, givesKnife: false },
+          { x: 695, y: GROUND_Y, givesKnife: false }
+        ]
+      },
+      {
+        id: 9,
+        zone: "library_exit",
+        name: "Ур. 10 • Выход из библиотеки",
+        short: "10. Выход из библиотеки",
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 155, y: 335, w: 160, h: 18, main: false },
+          { x: 370, y: 250, w: 170, h: 18, main: false },
+          { x: 575, y: 335, w: 155, h: 18, main: false }
+        ],
+        guards: [
+          { x: 235, y: 335, minX: 171, maxX: 299, vx: 1.9, hp: 5 },
+          { x: 455, y: 250, minX: 386, maxX: 524, vx: -2.0, hp: 5 },
+          { x: 650, y: 335, minX: 591, maxX: 714, vx: 2.0, hp: 5 },
+          { x: 545, y: GROUND_Y, minX: 320, maxX: 705, vx: -2.1, hp: 6 }
+        ],
+        chests: [
+          { x: 455, y: 250, givesKnife: false },
+          { x: 690, y: GROUND_Y, givesKnife: false }
+        ]
+      },
+      {
+        id: 10,
+        zone: "corridor",
+        name: "Ур. 11 • Коридор",
+        short: "11. Коридор",
+        exitX: 755,
+        exitY: GROUND_Y,
+        platforms: [
+          { x: 0, y: GROUND_Y, w: 800, h: 65, main: true },
+          { x: 140, y: 340, w: 155, h: 18, main: false },
+          { x: 350, y: 265, w: 165, h: 18, main: false },
+          { x: 560, y: 340, w: 155, h: 18, main: false }
+        ],
+        guards: [
+          { x: 215, y: 340, minX: 156, maxX: 279, vx: 1.95, hp: 5 },
+          { x: 430, y: 265, minX: 366, maxX: 499, vx: -2.0, hp: 6 },
+          { x: 635, y: 340, minX: 576, maxX: 699, vx: 2.05, hp: 6 },
+          { x: 530, y: GROUND_Y, minX: 290, maxX: 710, vx: -2.15, hp: 6 }
+        ],
+        chests: [
+          { x: 430, y: 265, givesKnife: false },
+          { x: 695, y: GROUND_Y, givesKnife: false }
         ]
       }
     ];
@@ -1652,7 +1829,7 @@
       if (guards.length === 0) {
         setMsg(lvl.zone === "forest"
           ? `Охрана снята! Иди дальше вправо к краю экрана ▶ (+${SCORE_REWARDS.guardKill} оч.)`
-          : `Зал зачищен! Проходи в дубовые двери справа ▶ (+${SCORE_REWARDS.guardKill} оч.)`);
+          : `Зал зачищен! Проходи к выходу справа ▶ (+${SCORE_REWARDS.guardKill} оч.)`);
       } else {
         setMsg(`Охранник повержен! Выпал ключ 🔑 (+${SCORE_REWARDS.guardKill} оч., +3 патрона)`);
       }
@@ -1961,15 +2138,15 @@
 
       const lvl = getCurrentLevel();
 
-      if (lvl.zone === "mansion" && guards.length === 0 && Math.abs(player.x - lvl.exitX) < 62 && Math.abs(player.y - lvl.exitY) < 70) {
+      if (lvl.zone !== "forest" && guards.length === 0 && Math.abs(player.x - lvl.exitX) < 62 && Math.abs(player.y - lvl.exitY) < 70) {
         completeCurrentLevel();
         return;
       }
 
       const near = chests.find(c => !c.opened && Math.hypot(c.x - player.x, c.y - player.y) < 48);
       if (!near) {
-        if (lvl.zone === "mansion" && guards.length > 0 && Math.abs(player.x - lvl.exitX) < 62) {
-          setMsg("Сначала убери охрану в зале, чтобы открыть двери!");
+        if (lvl.zone !== "forest" && guards.length > 0 && Math.abs(player.x - lvl.exitX) < 62) {
+          setMsg("Сначала убери охрану, чтобы открыть проход дальше!");
           return;
         }
         setMsg("Подойди ближе к запертому сундуку или двери");
@@ -2005,7 +2182,7 @@
         setMsg(`Уровень пройден! Открыт «${nextLvl.short}» (+${SCORE_REWARDS.levelComplete} оч.)`);
       } else {
         loadLevel(0, true);
-        setMsg(`Поздравляем! Все 4 уровня пройдены! (+${SCORE_REWARDS.levelComplete} оч.)`);
+        setMsg(`Поздравляем! Все 11 уровней пройдены! (+${SCORE_REWARDS.levelComplete} оч.)`);
       }
     }
 
@@ -2129,7 +2306,7 @@
             completeCurrentLevel();
             return;
           }
-          if (lvl.zone === "mansion" && Math.abs(player.x - lvl.exitX) < 50 && Math.abs(player.y - lvl.exitY) < 70) {
+          if (lvl.zone !== "forest" && Math.abs(player.x - lvl.exitX) < 50 && Math.abs(player.y - lvl.exitY) < 70) {
             completeCurrentLevel();
             return;
           }
@@ -2477,7 +2654,206 @@
 
       const lvl = getCurrentLevel();
 
-      if (lvl.zone === "mansion") {
+      if (lvl.zone === "stairs") {
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        wallGrad.addColorStop(0, "#12090e");
+        wallGrad.addColorStop(0.55, "#231119");
+        wallGrad.addColorStop(1, "#0f070b");
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+
+        for (const cx of [70, 250, 430, 610]) {
+          ctx.fillStyle = "#1a0d13";
+          ctx.fillRect(cx - 10, 0, 20, GROUND_Y);
+          ctx.fillStyle = "#6b3e52";
+          ctx.fillRect(cx - 13, 0, 26, 10);
+        }
+
+        for (const lx of [170, 340, 515, 690]) {
+          const glow = ctx.createRadialGradient(lx, 120, 4, lx, 120, 95);
+          glow.addColorStop(0, "rgba(251, 191, 36, 0.28)");
+          glow.addColorStop(1, "rgba(251, 191, 36, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(lx, 120, 95, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(lx, 120, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = "rgba(217, 119, 6, 0.35)";
+        ctx.lineWidth = 2;
+        for (let i = 1; i < lvl.platforms.length - 1; i++) {
+          const prev = lvl.platforms[i];
+          const next = lvl.platforms[i + 1];
+          ctx.beginPath();
+          ctx.moveTo(prev.x + prev.w - 15, prev.y);
+          ctx.lineTo(next.x + 15, next.y);
+          ctx.stroke();
+        }
+
+        for (const p of lvl.platforms) {
+          if (p.main) {
+            ctx.fillStyle = "#180d13";
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.fillStyle = "#991b1b";
+            ctx.fillRect(p.x, p.y, p.w, 5);
+          } else {
+            ctx.fillStyle = "#2b1620";
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.strokeStyle = "#f59e0b";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
+          }
+        }
+
+        const unlockedExit = guards.length === 0;
+        ctx.save();
+        ctx.translate(lvl.exitX, lvl.exitY);
+        ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "#1c1015";
+        ctx.strokeStyle = unlockedExit ? "#4ade80" : "#78350f";
+        ctx.lineWidth = 2.2;
+        ctx.fillRect(-19, -62, 38, 62);
+        ctx.strokeRect(-19, -62, 38, 62);
+        ctx.fillStyle = unlockedExit ? "#86efac" : "#cbd5e1";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(unlockedExit ? "ВВЕРХ ▶" : "СТРАЖА", 0, -68);
+        ctx.restore();
+      } else if (lvl.zone === "library" || lvl.zone === "library_entry" || lvl.zone === "library_exit") {
+        const libGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        libGrad.addColorStop(0, "#140c08");
+        libGrad.addColorStop(0.55, "#26160e");
+        libGrad.addColorStop(1, "#120a06");
+        ctx.fillStyle = libGrad;
+        ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+
+        for (const sx of [75, 225, 375, 525, 675]) {
+          ctx.fillStyle = "#2a160c";
+          ctx.strokeStyle = "#78350f";
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(sx - 34, 52, 68, 155);
+          ctx.strokeRect(sx - 34, 52, 68, 155);
+
+          for (let sy = 76; sy <= 186; sy += 28) {
+            ctx.fillStyle = "#451a03";
+            ctx.fillRect(sx - 31, sy, 62, 4);
+            const bookColors = ["#b91c1c", "#1d4ed8", "#047857", "#d97706", "#7e22ce"];
+            for (let bx = sx - 28; bx < sx + 24; bx += 8) {
+              ctx.fillStyle = bookColors[(Math.abs(bx + sy + lvl.id)) % bookColors.length];
+              ctx.fillRect(bx, sy - 16, 6, 16);
+            }
+          }
+        }
+
+        for (const lx of [200, 450, 680]) {
+          const lampGlow = ctx.createRadialGradient(lx, 115, 4, lx, 115, 115);
+          lampGlow.addColorStop(0, "rgba(253, 230, 138, 0.28)");
+          lampGlow.addColorStop(1, "rgba(253, 230, 138, 0)");
+          ctx.fillStyle = lampGlow;
+          ctx.beginPath();
+          ctx.arc(lx, 115, 115, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#fde68a";
+          ctx.beginPath();
+          ctx.arc(lx, 115, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const p of lvl.platforms) {
+          if (p.main) {
+            ctx.fillStyle = "#1c1009";
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.fillStyle = "#92400e";
+            ctx.fillRect(p.x, p.y, p.w, 5);
+            ctx.fillStyle = "#fbbf24";
+            ctx.fillRect(p.x, p.y + 5, p.w, 1.5);
+          } else {
+            ctx.fillStyle = "#2e180c";
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.strokeStyle = "#f59e0b";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
+          }
+        }
+
+        const unlockedExit = guards.length === 0;
+        ctx.save();
+        ctx.translate(lvl.exitX, lvl.exitY);
+        ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "#24130a";
+        ctx.strokeStyle = unlockedExit ? "#4ade80" : "#b45309";
+        ctx.lineWidth = 2.2;
+        ctx.fillRect(-19, -66, 38, 66);
+        ctx.strokeRect(-19, -66, 38, 66);
+        ctx.fillStyle = unlockedExit ? "#86efac" : "#fde68a";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(unlockedExit ? "ДАЛЕЕ ▶" : "СТРАЖА", 0, -72);
+        ctx.restore();
+      } else if (lvl.zone === "corridor") {
+        const corGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        corGrad.addColorStop(0, "#100b14");
+        corGrad.addColorStop(0.55, "#1f1526");
+        corGrad.addColorStop(1, "#0d0911");
+        ctx.fillStyle = corGrad;
+        ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+
+        for (const cx of [110, 295, 480, 665]) {
+          ctx.fillStyle = "#181020";
+          ctx.fillRect(cx - 12, 0, 24, GROUND_Y);
+          ctx.fillStyle = "#6d597a";
+          ctx.fillRect(cx - 15, 0, 30, 10);
+          ctx.fillRect(cx - 15, GROUND_Y - 10, 30, 10);
+        }
+
+        for (const lx of [202, 387, 572]) {
+          const glow = ctx.createRadialGradient(lx, 130, 4, lx, 130, 100);
+          glow.addColorStop(0, "rgba(251, 191, 36, 0.28)");
+          glow.addColorStop(1, "rgba(251, 191, 36, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(lx, 130, 100, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.arc(lx, 130, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const p of lvl.platforms) {
+          if (p.main) {
+            ctx.fillStyle = "#150e1c";
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.fillStyle = "#7e22ce";
+            ctx.fillRect(p.x, p.y, p.w, 5);
+            ctx.fillStyle = "#fbbf24";
+            ctx.fillRect(p.x, p.y + 5, p.w, 1.5);
+          } else {
+            ctx.fillStyle = "#241830";
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.strokeStyle = "#c084fc";
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(p.x + 0.5, p.y + 0.5, p.w - 1, p.h - 1);
+          }
+        }
+
+        const unlockedExit = guards.length === 0;
+        ctx.save();
+        ctx.translate(lvl.exitX, lvl.exitY);
+        ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "#1c1324";
+        ctx.strokeStyle = unlockedExit ? "#4ade80" : "#9333ea";
+        ctx.lineWidth = 2.2;
+        ctx.fillRect(-19, -66, 38, 66);
+        ctx.strokeRect(-19, -66, 38, 66);
+        ctx.fillStyle = unlockedExit ? "#86efac" : "#e9d5ff";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(unlockedExit ? "ФИНАЛ ▶" : "СТРАЖА", 0, -72);
+        ctx.restore();
+      } else if (lvl.zone === "mansion") {
         const wallGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
         wallGrad.addColorStop(0, "#140b10");
         wallGrad.addColorStop(0.55, "#26131c");
@@ -2695,9 +3071,9 @@
 
       for (const m of ambientMotes) {
         const a = 0.2 + Math.abs(Math.sin(animTime * 0.6 + m.phase)) * 0.35;
-        ctx.fillStyle = lvl.zone === "mansion"
-          ? `rgba(253, 224, 71, ${a})`
-          : `rgba(147, 197, 253, ${a})`;
+        ctx.fillStyle = lvl.zone === "forest"
+          ? `rgba(147, 197, 253, ${a})`
+          : `rgba(253, 224, 71, ${a})`;
         ctx.beginPath();
         ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
         ctx.fill();
@@ -3633,5 +4009,4 @@
   </script>
 </body>
 </html>
-
 
