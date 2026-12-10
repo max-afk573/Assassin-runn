@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.17.4</title>
+  <title>Assassin-runn — Реворк 0.17.5</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -614,7 +614,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.17.4</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.17.5</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -623,7 +623,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.17.4: у двери лавки появляется кнопка ОТКРЫТЬ, а уровни стартуют с нуля при новом запуске!</div>
+  <div class="status-msg" id="msg">Реворк 0.17.5: снижен прирост очков за врагов, сундуки и уровни — на АК-46 и винтовку нужно подкопить.</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -749,6 +749,12 @@
     ];
 
     const LEGACY_STORAGE_KEY_UNLOCKED = "assassin_runn_unlocked_level_v1";
+
+    const SCORE_REWARDS = {
+      guardKill: 45,
+      chestOpen: 55,
+      levelComplete: 120
+    };
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -1638,17 +1644,17 @@
       const g = guards[index];
       spawnBurst(g.x, g.y - 28, "#fb7185", 16, 1.2);
       guards.splice(index, 1);
-      score += 70;
+      score += SCORE_REWARDS.guardKill;
       player.ammo += 3;
       dropKeyAt(g.x, g.y);
 
       const lvl = getCurrentLevel();
       if (guards.length === 0) {
         setMsg(lvl.zone === "forest"
-          ? "Охрана снята! Иди дальше вправо к краю экрана ▶"
-          : "Зал зачищен! Проходи в дубовые двери справа ▶");
+          ? `Охрана снята! Иди дальше вправо к краю экрана ▶ (+${SCORE_REWARDS.guardKill} оч.)`
+          : `Зал зачищен! Проходи в дубовые двери справа ▶ (+${SCORE_REWARDS.guardKill} оч.)`);
       } else {
-        setMsg("Охранник повержен! Выпал ключ 🔑 (+70 очков, +3 патрона)");
+        setMsg(`Охранник повержен! Выпал ключ 🔑 (+${SCORE_REWARDS.guardKill} оч., +3 патрона)`);
       }
       updateHud();
     }
@@ -1910,7 +1916,7 @@
           updateHud();
           if (player.hp <= 0) {
             setMsg("Офицер Коулд пал от взрыва! Перезапуск уровня...");
-            score = Math.max(0, score - 50);
+            score = Math.max(0, score - 35);
             loadLevel(currentLevelIndex, false);
             return;
           }
@@ -1975,20 +1981,20 @@
       }
       keys -= 1;
       near.opened = true;
-      score += 90;
+      score += SCORE_REWARDS.chestOpen;
       player.ammo += 5;
       player.hp = Math.min(100, player.hp + 15);
       spawnBurst(near.x, near.y - 12, "#fde047", 14, 1.0);
       if (near.givesKnife && !knifeUnlocked) {
         unlockKnifeItem();
       } else {
-        setMsg("Сундук открыт ключом! +90 очков, +5 патронов, +15 HP");
+        setMsg(`Сундук открыт ключом! +${SCORE_REWARDS.chestOpen} оч., +5 патронов, +15 HP`);
       }
       updateHud();
     }
 
     function completeCurrentLevel() {
-      score += 200;
+      score += SCORE_REWARDS.levelComplete;
       if (currentLevelIndex < LEVELS.length - 1) {
         const nextIdx = currentLevelIndex + 1;
         if (nextIdx > unlockedLevelIndex) {
@@ -1996,10 +2002,10 @@
         }
         const nextLvl = LEVELS[nextIdx];
         loadLevel(nextIdx, true);
-        setMsg(`Уровень пройден! Открыт «${nextLvl.short}» (+200 очков)`);
+        setMsg(`Уровень пройден! Открыт «${nextLvl.short}» (+${SCORE_REWARDS.levelComplete} оч.)`);
       } else {
         loadLevel(0, true);
-        setMsg("Поздравляем! Все 4 уровня пройдены! +200 очков");
+        setMsg(`Поздравляем! Все 4 уровня пройдены! (+${SCORE_REWARDS.levelComplete} оч.)`);
       }
     }
 
@@ -2277,7 +2283,7 @@
               updateHud();
               if (player.hp <= 0) {
                 setMsg("Офицер Коулд пал от взрыва! Перезапуск уровня...");
-                score = Math.max(0, score - 50);
+                score = Math.max(0, score - 35);
                 loadLevel(currentLevelIndex, false);
                 return;
               }
@@ -3627,3 +3633,4 @@
   </script>
 </body>
 </html>
+
