@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.23.4</title>
+  <title>Assassin-runn — Реворк 0.23.5</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -316,16 +316,18 @@
       background: #111520;
       border: 1px solid #475569;
       border-radius: 14px;
-      max-width: 560px;
+      max-width: 580px;
       width: 100%;
-      padding: 16px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 14px;
       box-shadow: 0 18px 40px rgba(0,0,0,0.65);
     }
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       border-bottom: 1px solid #263047;
       padding-bottom: 8px;
     }
@@ -505,19 +507,19 @@
     }
     .top-row {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       align-items: stretch;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
     .equip-slot {
-      flex: 1.4;
-      min-width: 190px;
+      flex: 1.5;
+      min-width: 200px;
       background: #0b0e16;
       border: 2px dashed #64748b;
       border-radius: 10px;
-      padding: 10px;
-      min-height: 78px;
+      padding: 8px 10px;
+      min-height: 64px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -532,30 +534,31 @@
       background: #0b0e16;
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 10px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
     .equip-label {
-      font-size: 11px;
+      font-size: 10px;
       text-transform: uppercase;
       color: #94a3b8;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
-    .equip-value { font-size: 15px; font-weight: 700; color: #fde047; }
-    .equip-sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    .equip-value { font-size: 14px; font-weight: 700; color: #fde047; }
+    .equip-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
     .inv-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-rows: repeat(4, 54px);
+      gap: 6px;
       background: #090c14;
-      padding: 10px;
+      padding: 8px;
       border-radius: 10px;
       border: 1px solid #263047;
     }
     .grid-cell {
-      height: 68px;
+      height: 54px;
       background: #131928;
       border: 1px solid #27334d;
       border-radius: 8px;
@@ -572,16 +575,21 @@
       background: linear-gradient(145deg, #27324a, #192133);
       border: 1.5px solid #94a3b8;
       border-radius: 8px;
-      padding: 6px 8px;
+      padding: 5px 6px;
       color: #f8fafc;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       text-align: center;
       cursor: grab;
       touch-action: none;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
     }
-    .item-card.wide { width: calc(200% + 8px); z-index: 4; }
-    .item-card.single { width: 100%; }
+    .item-card.wide { width: calc(200% + 6px); z-index: 4; }
+    .item-card.single { width: calc(100% - 4px); }
     .item-card.dragging {
       position: fixed;
       z-index: 99;
@@ -589,7 +597,7 @@
       opacity: 0.92;
       transform: scale(1.05);
     }
-    .inv-hint { font-size: 12px; color: #94a3b8; margin-top: 10px; line-height: 1.4; }
+    .inv-hint { font-size: 11px; color: #94a3b8; margin-top: 8px; line-height: 1.35; }
   </style>
 </head>
 <body>
@@ -621,7 +629,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.23.4 (GitHub HTML)</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.23.5 (GitHub HTML)</p>
       <div class="menu-buttons">
         <button type="button" class="btn-play" id="btnPlay">Играть</button>
         <button type="button" class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -630,7 +638,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.23.4: баланс Glock 21, Beretta M9, Taurus Raging Bull и Ruger 10/22 ослаблен!</div>
+  <div class="status-msg" id="msg">Реворк 0.23.5: инвентарь 4×4 и исправлено сохранение предметов!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -725,7 +733,7 @@
   <div class="modal-backdrop" id="invModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>🎒 ИНВЕНТАРЬ</h3>
+        <h3>🎒 ИНВЕНТАРЬ (4×4)</h3>
         <button type="button" class="close-btn" id="btnCloseInv">Закрыть</button>
       </div>
       <div class="top-row">
@@ -742,7 +750,7 @@
       </div>
       <div class="inv-grid" id="invGrid"></div>
       <div class="inv-hint">
-        Перетащи оружие (<b>Glock 21</b>, <b>Beretta M9</b>, <b>Taurus Raging Bull</b>, <b>Ruger 10/22</b>, <b>Дробовик MK-II</b>, <b>АК-46 MK-III</b> или <b>Винтовку MK-III</b>) в слот <b>«Активное оружие»</b> (или нажми на него), чтобы сменить пушку.
+        Сетка <b>4×4</b> (4 в ширину и 4 в высоту). Перетащи оружие или нажми на него, чтобы сменить активный ствол. Состояние инвентаря сохраняется автоматически.
       </div>
     </div>
   </div>
@@ -756,6 +764,7 @@
     ];
 
     const LEGACY_STORAGE_KEY_UNLOCKED = "assassin_runn_unlocked_level_v1";
+    const INV_STORAGE_KEY = "assassin_runn_inventory_state_v1";
 
     const SCORE_REWARDS = {
       guardKill: 5,
@@ -810,7 +819,7 @@
     const GROUND_Y = 435;
     const GRAVITY = 0.62;
     const GRID_COLS = 4;
-    const GRID_ROWS = 2;
+    const GRID_ROWS = 4;
 
     const SHOP_OFFERS = [
       {
@@ -1228,6 +1237,83 @@
       });
     }
 
+    function saveInventoryState() {
+      try {
+        const sanitizedItems = inventoryItems
+          .filter(it => it && it.type && WEAPON_SPECS[it.type])
+          .map((it, idx) => {
+            const cells = Math.max(1, Math.min(2, Number(it.cells) || WEAPON_SPECS[it.type].widthCells || 1));
+            const row = Math.max(0, Math.min(GRID_ROWS - 1, Number(it.row) || 0));
+            const col = Math.max(0, Math.min(GRID_COLS - cells, Number(it.col) || 0));
+            return {
+              uid: String(it.uid || `${it.type}_${idx}`),
+              type: it.type,
+              label: it.type === "knife" ? "🗡️ Нож" : getWeaponInvLabel(it.type),
+              cells,
+              row,
+              col
+            };
+          });
+
+        const payload = {
+          equippedFirearm: WEAPON_SPECS[equippedFirearm] ? equippedFirearm : "pistol",
+          knifeUnlocked: Boolean(knifeUnlocked),
+          keys: Math.max(0, Number(keys) || 0),
+          playerGrenades: Math.max(0, Number(playerGrenades) || 0),
+          playerSpikes: Math.max(0, Number(playerSpikes) || 0),
+          ammo: Math.max(0, Number(player.ammo) || 0),
+          score: Math.max(0, Number(score) || 0),
+          items: sanitizedItems
+        };
+        localStorage.setItem(INV_STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function loadSavedInventoryState() {
+      try {
+        const raw = localStorage.getItem(INV_STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.items)) return false;
+
+        equippedFirearm = WEAPON_SPECS[data.equippedFirearm] ? data.equippedFirearm : "pistol";
+        knifeUnlocked = Boolean(data.knifeUnlocked);
+        if (knifeUnlocked) btnKnife.classList.add("unlocked");
+        else btnKnife.classList.remove("unlocked");
+
+        keys = Math.max(0, Number(data.keys) || 0);
+        playerGrenades = Math.max(0, Number(data.playerGrenades) || 0);
+        playerSpikes = Math.max(0, Number(data.playerSpikes) || 0);
+        player.ammo = Math.max(8, Number(data.ammo) || 14);
+        score = Math.max(0, Number(data.score) || 0);
+
+        inventoryItems = [];
+        for (const rawItem of data.items) {
+          if (!rawItem || !WEAPON_SPECS[rawItem.type]) continue;
+          const cells = Math.max(1, Math.min(2, Number(rawItem.cells) || WEAPON_SPECS[rawItem.type].widthCells || 1));
+          const reqRow = Math.max(0, Math.min(GRID_ROWS - 1, Number(rawItem.row) || 0));
+          const reqCol = Math.max(0, Math.min(GRID_COLS - cells, Number(rawItem.col) || 0));
+          const spot = isCellRangeFree(reqRow, reqCol, cells, null)
+            ? { row: reqRow, col: reqCol }
+            : findFreeCell(cells, null);
+          if (spot) {
+            inventoryItems.push({
+              uid: String(rawItem.uid || `${rawItem.type}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
+              type: rawItem.type,
+              label: rawItem.type === "knife" ? "🗡️ Нож" : getWeaponInvLabel(rawItem.type),
+              cells,
+              row: spot.row,
+              col: spot.col
+            });
+          }
+        }
+        syncWeaponHud();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     function hasAnyModalOpen() {
       return (
         shopModal.style.display === "flex" ||
@@ -1329,7 +1415,10 @@
       const existing = inventoryItems.find(it => it.type === weaponKey);
       equippedFirearm = weaponKey;
       syncWeaponHud();
-      if (existing) return true;
+      if (existing) {
+        saveInventoryState();
+        return true;
+      }
       const spec = WEAPON_SPECS[weaponKey];
       const spot = findFreeCell(spec.widthCells);
       if (spot) {
@@ -1342,6 +1431,7 @@
           row: spot.row
         });
       }
+      saveInventoryState();
       return Boolean(spot);
     }
 
@@ -1350,6 +1440,7 @@
       fw.picked = true;
       addWeaponToInventory(fw.type);
       player.ammo += 6;
+      saveInventoryState();
       spawnBurst(fw.x, fw.y - 12, "#fde047", 12, 0.9);
       setMsg(`Подобран револьвер ${WEAPON_SPECS[fw.type].name}! (+6 патронов, экипирован)`);
       updateHud();
@@ -1387,6 +1478,7 @@
         setMsg("Куплена винтовка MK-III! 7 урона, пробитие 4 целей и +16 патронов.");
       }
 
+      saveInventoryState();
       spawnBurst(player.x, player.y - 30, "#fde047", 12, 1.0);
       updateHud();
       renderShopModal();
@@ -1399,6 +1491,7 @@
         return;
       }
       playerSpikes -= 1;
+      saveInventoryState();
       const trapX = Math.max(40, Math.min(canvas.width - 40, player.x + player.facing * 24));
       spikeTraps.push({
         levelIndex: currentLevelIndex,
@@ -1579,7 +1672,7 @@
       );
     }
 
-    function resetInventory() {
+    function resetInventory(persist = true) {
       equippedFirearm = "pistol";
       knifeUnlocked = false;
       keys = 0;
@@ -1597,6 +1690,7 @@
         { uid: "shotgun_1", type: "shotgun", label: "🔫 Дробовик MK-II", cells: 2, col: 0, row: 0 }
       ];
       syncWeaponHud();
+      if (persist) saveInventoryState();
     }
 
     function syncWeaponHud() {
@@ -1650,13 +1744,17 @@
       fadeAlpha = 0.85;
 
       if (!keepProgress) {
+        const restored = loadSavedInventoryState();
         player.hp = 100;
-        player.ammo = 14;
-        resetInventory();
+        if (!restored) {
+          player.ammo = 14;
+          resetInventory(true);
+        }
       } else {
         player.hp = Math.min(100, player.hp + 10);
         player.ammo = Math.max(player.ammo, 8);
         syncWeaponHud();
+        saveInventoryState();
       }
 
       bullets = [];
@@ -1809,19 +1907,27 @@
 
     function setMsg(text) { msgEl.textContent = text; }
 
+    function isCellRangeFree(row, col, cellsNeeded, ignoreUid = null) {
+      if (row < 0 || row >= GRID_ROWS || col < 0 || col + cellsNeeded > GRID_COLS) return false;
+      const targetEnd = col + cellsNeeded - 1;
+      for (const item of inventoryItems) {
+        if (item.uid === ignoreUid) continue;
+        if (item.row === row) {
+          const itemEnd = item.col + item.cells - 1;
+          if (!(targetEnd < item.col || col > itemEnd)) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
     function findFreeCell(cellsNeeded, ignoreUid = null) {
       for (let r = 0; r < GRID_ROWS; r++) {
         for (let c = 0; c <= GRID_COLS - cellsNeeded; c++) {
-          let blocked = false;
-          for (const item of inventoryItems) {
-            if (item.uid === ignoreUid) continue;
-            if (item.row === r) {
-              const itemEnd = item.col + item.cells - 1;
-              const targetEnd = c + cellsNeeded - 1;
-              if (!(targetEnd < item.col || c > itemEnd)) { blocked = true; break; }
-            }
+          if (isCellRangeFree(r, c, cellsNeeded, ignoreUid)) {
+            return { row: r, col: c };
           }
-          if (!blocked) return { row: r, col: c };
         }
       }
       return null;
@@ -1835,6 +1941,7 @@
       if (spot) {
         inventoryItems.push({ uid: "knife_1", type: "knife", label: "🗡️ Нож", cells: 1, col: spot.col, row: spot.row });
       }
+      saveInventoryState();
       setMsg("В сундуке найден боевой нож! Появилась кнопка НОЖ.");
     }
 
@@ -1843,6 +1950,7 @@
       if (item.type === "knife") {
         knifeUnlocked = true;
         btnKnife.classList.add("unlocked");
+        saveInventoryState();
         setMsg("Нож готов к бою! Нажми кнопку НОЖ.");
         renderInventory();
         return;
@@ -1854,19 +1962,22 @@
 
         if (previousWeapon && previousWeapon !== item.type) {
           const prevSpec = WEAPON_SPECS[previousWeapon];
-          const spot = findFreeCell(prevSpec.widthCells);
-          if (spot) {
+          const preferredSpot = isCellRangeFree(item.row, item.col, prevSpec.widthCells, null)
+            ? { row: item.row, col: item.col }
+            : findFreeCell(prevSpec.widthCells, null);
+          if (preferredSpot) {
             inventoryItems.push({
-              uid: `${previousWeapon}_${Date.now()}`,
+              uid: `${previousWeapon}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
               type: previousWeapon,
               label: getWeaponInvLabel(previousWeapon),
               cells: prevSpec.widthCells,
-              col: spot.col,
-              row: spot.row
+              col: preferredSpot.col,
+              row: preferredSpot.row
             });
           }
         }
         syncWeaponHud();
+        saveInventoryState();
         setMsg(`Экипирован: ${WEAPON_SPECS[equippedFirearm].name}!`);
         renderInventory();
       }
@@ -1917,7 +2028,7 @@
       if (!activeDrag) return;
       if (Math.hypot(e.clientX - activeDrag.startX, e.clientY - activeDrag.startY) > 6) activeDrag.moved = true;
       const w = parseFloat(activeDrag.ghost.style.width) || 90;
-      const h = parseFloat(activeDrag.ghost.style.height) || 56;
+      const h = parseFloat(activeDrag.ghost.style.height) || 46;
       activeDrag.ghost.style.left = `${e.clientX - w / 2}px`;
       activeDrag.ghost.style.top = `${e.clientY - h / 2}px`;
       document.querySelectorAll(".grid-cell, .equip-slot").forEach(el => el.classList.remove("drag-over"));
@@ -1940,18 +2051,14 @@
 
       const cell = target.closest(".grid-cell");
       if (cell) {
-        const targetRow = Number(cell.dataset.row);
-        const targetCol = Math.min(GRID_COLS - item.cells, Number(cell.dataset.col));
-        let conflict = false;
-        for (const other of inventoryItems) {
-          if (other.uid === item.uid) continue;
-          if (other.row === targetRow) {
-            const oEnd = other.col + other.cells - 1;
-            const tEnd = targetCol + item.cells - 1;
-            if (!(tEnd < other.col || targetCol > oEnd)) { conflict = true; break; }
-          }
+        const targetRow = Math.max(0, Math.min(GRID_ROWS - 1, Number(cell.dataset.row)));
+        const targetCol = Math.max(0, Math.min(GRID_COLS - item.cells, Number(cell.dataset.col)));
+        if (isCellRangeFree(targetRow, targetCol, item.cells, item.uid)) {
+          item.row = targetRow;
+          item.col = targetCol;
+          saveInventoryState();
+          renderInventory();
         }
-        if (!conflict) { item.row = targetRow; item.col = targetCol; renderInventory(); }
       }
     });
 
@@ -1964,6 +2071,7 @@
 
     function closeInventory() {
       invModal.style.display = "none";
+      saveInventoryState();
       if (!inMenu && !hasAnyModalOpen()) paused = false;
     }
 
@@ -2021,6 +2129,7 @@
       triggerREExecution(g, dirX);
       score += SCORE_REWARDS.guardKill;
       player.ammo += 3;
+      saveInventoryState();
 
       const lvl = getCurrentLevel();
       if (guards.length === 0) {
@@ -2103,6 +2212,7 @@
       aimingGrenade = false;
       btnThrow.classList.remove("aiming");
       playerGrenades -= 1;
+      saveInventoryState();
       playerGrenadeCooldown = 22;
 
       const launch = computeGrenadeLaunchToTarget(grenadeAimX, grenadeAimY);
@@ -2161,6 +2271,7 @@
           isPellet: false,
           isPistolMK2: true
         });
+        saveInventoryState();
         setMsg("Выстрел из Glock 21! (1.25 урона)");
         updateHud();
         return;
@@ -2187,6 +2298,7 @@
           isPellet: false,
           isPistolMK2: true
         });
+        saveInventoryState();
         setMsg("Выстрел из Beretta M9! (1.1 урона)");
         updateHud();
         return;
@@ -2212,6 +2324,7 @@
           isPellet: true,
           isTaurus: true
         });
+        saveInventoryState();
         setMsg("Выстрел из Taurus Raging Bull! (2.6 урона)");
         updateHud();
         return;
@@ -2238,6 +2351,7 @@
           isPellet: true,
           isRifle: true
         });
+        saveInventoryState();
         setMsg("Выстрел из Ruger 10/22! (1.85 урона)");
         updateHud();
         return;
@@ -2267,6 +2381,7 @@
             isShotgunMK2: true
           });
         }
+        saveInventoryState();
         setMsg("Выстрел Дробовика MK-II! (6x1.35 урона, плотный веер)");
         updateHud();
         return;
@@ -2294,6 +2409,7 @@
           isPellet: false,
           isAK: true
         });
+        saveInventoryState();
         setMsg("Шквал АК-46 MK-III! (2.5 урона, пробитие 2 целей, темп 2 кадра)");
         updateHud();
         return;
@@ -2320,6 +2436,7 @@
           isPellet: true,
           isRifle: true
         });
+        saveInventoryState();
         setMsg("Сокрушительный выстрел винтовки MK-III! (7 урона, пробитие 4 целей)");
         updateHud();
         return;
@@ -2345,6 +2462,7 @@
         isPellet: false,
         isPistolMK2: true
       });
+      saveInventoryState();
       setMsg("Выстрел Пистолета MK-II! (1.75 урона, темп 10 кадров)");
       updateHud();
     }
@@ -2405,6 +2523,7 @@
           if (player.hp <= 0) {
             setMsg("Офицер Коулд пал от взрыва! Перезапуск уровня...");
             score = Math.max(0, score - 35);
+            saveInventoryState();
             loadLevel(currentLevelIndex, false);
             return;
           }
@@ -2478,6 +2597,7 @@
       score += SCORE_REWARDS.chestOpen;
       player.ammo += 5;
       player.hp = Math.min(100, player.hp + 15);
+      saveInventoryState();
       spawnBurst(near.x, near.y - 12, "#fde047", 14, 1.0);
 
       const droppedWeapon = rollChestWeaponDrop();
@@ -2494,6 +2614,7 @@
 
     function completeCurrentLevel() {
       score += SCORE_REWARDS.levelComplete;
+      saveInventoryState();
       if (currentLevelIndex < LEVELS.length - 1) {
         const nextIdx = currentLevelIndex + 1;
         if (nextIdx > unlockedLevelIndex) {
@@ -2773,6 +2894,7 @@
         if (Math.hypot(dk.x - player.x, dk.y - 14 - (player.y - 26)) < 38) {
           droppedKeys.splice(i, 1);
           keys += 1;
+          saveInventoryState();
           spawnBurst(player.x, player.y - 30, "#fde047", 10, 0.8);
           setMsg("Подобран ключ 🔑! Подойди к сундуку и нажми СУНДУК");
           updateHud();
@@ -2919,6 +3041,7 @@
               if (player.hp <= 0) {
                 setMsg("Офицер Коулд пал от взрыва! Перезапуск уровня...");
                 score = Math.max(0, score - 35);
+                saveInventoryState();
                 loadLevel(currentLevelIndex, false);
                 return;
               }
@@ -4554,7 +4677,7 @@
     btnToggleDiff.addEventListener("click", () => {
       hardMode = !hardMode;
       btnToggleDiff.textContent = hardMode ? "Жёсткий" : "Обычный";
-      loadLevel(currentLevelIndex, false);
+      loadLevel(currentLevelIndex, true);
     });
 
     btnTogglePadSize.addEventListener("click", () => {
@@ -4632,4 +4755,5 @@
   </script>
 </body>
 </html>
+
 
