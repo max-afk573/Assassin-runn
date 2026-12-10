@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.7</title>
+  <title>Assassin-runn — Реворк 0.8</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -65,6 +65,7 @@
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
     .bag-btn, .menu-mini-btn {
       background: #1e293b;
@@ -126,7 +127,7 @@
     .menu-buttons {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       width: 100%;
       max-width: 260px;
     }
@@ -143,7 +144,7 @@
     }
     .btn-play:active { transform: scale(0.98); }
     .btn-settings-main {
-      padding: 12px 20px;
+      padding: 11px 20px;
       border-radius: 12px;
       border: 1.5px solid #475569;
       background: rgba(15, 23, 42, 0.92);
@@ -297,6 +298,70 @@
       font-size: 13px;
       font-weight: 700;
     }
+
+    /* Книжное окно сюжета */
+    .story-box {
+      background: linear-gradient(160deg, #161018, #0c101b);
+      border: 1px solid #4c3b52;
+      border-radius: 12px;
+      padding: 20px 18px;
+      min-height: 155px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .story-page-tag {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #fb7185;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .story-text {
+      font-size: 16px;
+      line-height: 1.55;
+      color: #f8fafc;
+      margin: 0;
+    }
+    .story-footer {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .story-nav-btn {
+      background: #1e293b;
+      border: 1px solid #64748b;
+      color: #f8fafc;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .story-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .story-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .story-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #334155;
+      border: none;
+      padding: 0;
+    }
+    .story-dot.active {
+      background: #fb7185;
+      transform: scale(1.2);
+    }
+
     .level-list {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -454,6 +519,7 @@
     <div class="equipped-badge"><span id="equippedName">Пистолет</span></div>
     <div>Очки: <span id="score">0</span></div>
     <div class="hud-actions">
+      <button class="menu-mini-btn" id="btnStory">📖 Сюжет</button>
       <button class="menu-mini-btn" id="btnLevels">🗺 Уровни</button>
       <button class="bag-btn" id="btnBag">🎒 Сумка</button>
       <button class="menu-mini-btn" id="btnHudMenu">☰ Меню</button>
@@ -465,15 +531,16 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Чёрный лес → Особняк • Реворк 0.7</p>
+      <p class="menu-sub">Кроуз-Хилл • «Красная луна» • Реворк 0.8</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
+        <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
         <button class="btn-settings-main" id="btnOpenSettings">Настройки</button>
       </div>
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.7: зажимай БЕГ (или Shift) для рывка, следи за реакцией охранников!</div>
+  <div class="status-msg" id="msg">Реворк 0.8: нажми «Сюжет», чтобы прочитать досье о Лео Коулде и «Красной луне».</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -486,6 +553,27 @@
       <button class="btn-jump" id="btnJump">ПРЫЖОК</button>
       <button class="btn-knife" id="btnKnife">НОЖ</button>
       <button class="btn-gun" id="btnGun">ПИСТОЛЕТ</button>
+    </div>
+  </div>
+
+  <!-- Многостраничное окно сюжета -->
+  <div class="modal-backdrop" id="storyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📖 СЮЖЕТ</h3>
+        <button class="close-btn" id="btnCloseStory">Закрыть</button>
+      </div>
+      <div class="story-box">
+        <div>
+          <div class="story-page-tag" id="storyPageTag">Страница 1 из 4</div>
+          <p class="story-text" id="storyText"></p>
+        </div>
+        <div class="story-footer">
+          <button class="story-nav-btn" id="btnPrevPage">◀ Назад</button>
+          <div class="story-dots" id="storyDots"></div>
+          <button class="story-nav-btn" id="btnNextPage">Далее ▶</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -552,6 +640,13 @@
   </div>
 
   <script>
+    const STORY_PAGES = [
+      "Лео Коулд — офицер полиции / ФБР, которому доставили задание поехать в Кроуз-Хилл.",
+      "По жалобе местных жителей, там неплохо устроились террористы из организации «Красная луна».",
+      "Эта организация давно терроризировала местных жителей. Все их боялись.",
+      "Но теперь... пора положить этому конец."
+    ];
+
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
 
@@ -569,6 +664,13 @@
     const btnSprint = document.getElementById("btnSprint");
 
     const startMenu = document.getElementById("startMenu");
+    const storyModal = document.getElementById("storyModal");
+    const storyPageTagEl = document.getElementById("storyPageTag");
+    const storyTextEl = document.getElementById("storyText");
+    const storyDotsEl = document.getElementById("storyDots");
+    const btnPrevPage = document.getElementById("btnPrevPage");
+    const btnNextPage = document.getElementById("btnNextPage");
+
     const levelsModal = document.getElementById("levelsModal");
     const levelButtonsEl = document.getElementById("levelButtons");
     const settingsModal = document.getElementById("settingsModal");
@@ -698,6 +800,7 @@
     };
 
     let currentLevelIndex = 0;
+    let storyPageIndex = 0;
     let inMenu = true;
     let paused = true;
     let hardMode = false;
@@ -739,6 +842,47 @@
         vy: -0.2 + Math.random() * 0.4,
         phase: Math.random() * Math.PI * 2
       });
+    }
+
+    function hasAnyModalOpen() {
+      return (
+        storyModal.style.display === "flex" ||
+        levelsModal.style.display === "flex" ||
+        settingsModal.style.display === "flex" ||
+        invModal.style.display === "flex"
+      );
+    }
+
+    function renderStoryPage() {
+      const total = STORY_PAGES.length;
+      storyPageIndex = Math.max(0, Math.min(total - 1, storyPageIndex));
+      storyPageTagEl.textContent = `Страница ${storyPageIndex + 1} из ${total}`;
+      storyTextEl.textContent = STORY_PAGES[storyPageIndex];
+      btnPrevPage.disabled = storyPageIndex === 0;
+      btnNextPage.disabled = storyPageIndex === total - 1;
+
+      storyDotsEl.innerHTML = "";
+      STORY_PAGES.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.className = `story-dot ${idx === storyPageIndex ? "active" : ""}`;
+        dot.setAttribute("aria-label", `Страница ${idx + 1}`);
+        dot.onclick = () => {
+          storyPageIndex = idx;
+          renderStoryPage();
+        };
+        storyDotsEl.appendChild(dot);
+      });
+    }
+
+    function openStoryModal() {
+      paused = true;
+      renderStoryPage();
+      storyModal.style.display = "flex";
+    }
+
+    function closeStoryModal() {
+      storyModal.style.display = "none";
+      if (!inMenu && !hasAnyModalOpen()) paused = false;
     }
 
     function getCurrentLevel() {
@@ -825,8 +969,7 @@
         hurtTimer: 0,
         alertTimer: 0,
         windupTimer: 0,
-        investigateX: null,
-        state: "patrol", // patrol | alert | chase | windup
+        state: "patrol",
         walkPhase: idx * 1.4
       }));
 
@@ -866,6 +1009,7 @@
       startMenu.style.display = "none";
       settingsModal.style.display = "none";
       levelsModal.style.display = "none";
+      storyModal.style.display = "none";
       const lvl = getCurrentLevel();
       setMsg(lvl.zone === "forest"
         ? `${lvl.name}: убери охрану и иди вправо за край экрана!`
@@ -878,8 +1022,9 @@
       invModal.style.display = "none";
       settingsModal.style.display = "none";
       levelsModal.style.display = "none";
+      storyModal.style.display = "none";
       startMenu.style.display = "flex";
-      setMsg("Меню чёрного леса: нажми «Играть» или «Настройки».");
+      setMsg("Меню чёрного леса: нажми «Играть», «Сюжет» или «Настройки».");
     }
 
     function openLevelsModal() {
@@ -890,9 +1035,7 @@
 
     function closeLevelsModal() {
       levelsModal.style.display = "none";
-      if (!inMenu && settingsModal.style.display !== "flex" && invModal.style.display !== "flex") {
-        paused = false;
-      }
+      if (!inMenu && !hasAnyModalOpen()) paused = false;
     }
 
     function openSettings() {
@@ -902,9 +1045,7 @@
 
     function closeSettings() {
       settingsModal.style.display = "none";
-      if (!inMenu && invModal.style.display !== "flex" && levelsModal.style.display !== "flex") {
-        paused = false;
-      }
+      if (!inMenu && !hasAnyModalOpen()) paused = false;
     }
 
     function updateHud() {
@@ -1067,7 +1208,7 @@
     });
 
     function openInventory() {
-      if (inMenu || settingsModal.style.display === "flex" || levelsModal.style.display === "flex") return;
+      if (inMenu || hasAnyModalOpen()) return;
       paused = true;
       renderInventory();
       invModal.style.display = "flex";
@@ -1075,9 +1216,7 @@
 
     function closeInventory() {
       invModal.style.display = "none";
-      if (!inMenu && settingsModal.style.display !== "flex" && levelsModal.style.display !== "flex") {
-        paused = false;
-      }
+      if (!inMenu && !hasAnyModalOpen()) paused = false;
     }
 
     function jump() {
@@ -1122,7 +1261,6 @@
     function alertNearbyGuardsOnNoise(noiseX, noiseY, radius = 260) {
       for (const g of guards) {
         if (Math.hypot(noiseX - g.x, noiseY - g.y) < radius) {
-          g.investigateX = noiseX;
           if (g.state === "patrol") {
             g.state = "alert";
             g.alertTimer = 18;
@@ -1888,7 +2026,6 @@
 
       ctx.restore();
 
-      // Компактная полоска выносливости над героем при беге или усталости
       if (player.isSprinting || player.stamina < player.maxStamina) {
         const sw = 28;
         const sRatio = Math.max(0, player.stamina / player.maxStamina);
@@ -1999,7 +2136,6 @@
         ctx.stroke();
         ctx.restore();
 
-        // Полоска HP и знак реакции (!) при тревоге/замахе
         const barW = 28;
         const ratio = Math.max(0, g.hp / g.maxHp);
         ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
@@ -2106,6 +2242,12 @@
     function loop() { update(); draw(); requestAnimationFrame(loop); }
 
     document.getElementById("btnPlay").addEventListener("click", startGame);
+    document.getElementById("btnStory").addEventListener("click", openStoryModal);
+    document.getElementById("btnOpenStoryMenu").addEventListener("click", openStoryModal);
+    document.getElementById("btnCloseStory").addEventListener("click", closeStoryModal);
+    btnPrevPage.addEventListener("click", () => { storyPageIndex--; renderStoryPage(); });
+    btnNextPage.addEventListener("click", () => { storyPageIndex++; renderStoryPage(); });
+
     document.getElementById("btnOpenSettings").addEventListener("click", openSettings);
     document.getElementById("btnCloseSettings").addEventListener("click", closeSettings);
     document.getElementById("btnHudMenu").addEventListener("click", openMenu);
@@ -2148,6 +2290,12 @@
     document.getElementById("btnChest").addEventListener("pointerdown", (e) => { e.preventDefault(); interactChest(); });
 
     window.addEventListener("keydown", (e) => {
+      if (storyModal.style.display === "flex") {
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "ф") { storyPageIndex--; renderStoryPage(); }
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "в") { storyPageIndex++; renderStoryPage(); }
+        if (e.key === "Escape") closeStoryModal();
+        return;
+      }
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "ф") input.left = true;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "в") input.right = true;
       if (e.key === "Shift") { input.sprint = true; btnSprint.classList.add("active"); }
@@ -2167,6 +2315,7 @@
       if (e.key === "Shift") { input.sprint = false; btnSprint.classList.remove("active"); }
     });
 
+    renderStoryPage();
     loadLevel(0, false);
     loop();
   </script>
