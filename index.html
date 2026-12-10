@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.14</title>
+  <title>Assassin-runn — Реворк 0.15</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -536,7 +536,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.14</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.15</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -545,7 +545,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.14: уровни открываются последовательно — пройди текущий, чтобы открыть следующий!</div>
+  <div class="status-msg" id="msg">Реворк 0.15: бандиты время от времени кидают гранаты и бомбы — следи за радиусом взрыва!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -589,7 +589,7 @@
       </div>
       <div class="level-list" id="levelButtons"></div>
       <div class="inv-hint">
-        Уровни открываются по очереди: пройди <b>1-й</b>, чтобы открыть <b>2-й</b>, пройди <b>2-й</b> — откроется <b>3-й</b>, и так далее. В <b>Чёрном лесу</b> выход у правого края после зачистки, в <b>Особняке</b> — через двери справа.
+        Уровни открываются по очереди: пройди <b>1-й</b>, чтобы открыть <b>2-й</b>, пройди <b>2-й</b> — откроется <b>3-й</b>, и так далее. Осторожно: бандиты бросают гранаты и бомбы!
       </div>
     </div>
   </div>
@@ -603,7 +603,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-label">Сложность охранников</div>
-          <div class="setting-sub">Скорость патруля и урон стражи</div>
+          <div class="setting-sub">Скорость патруля, урон и частота гранат</div>
         </div>
         <button class="toggle-btn" id="btnToggleDiff">Обычный</button>
       </div>
@@ -832,6 +832,8 @@
     let score = 0;
     let keys = 0;
     let bullets = [];
+    let throwables = [];
+    let explosions = [];
     let guards = [];
     let chests = [];
     let droppedKeys = [];
@@ -974,6 +976,8 @@
       }
 
       bullets = [];
+      throwables = [];
+      explosions = [];
       droppedKeys = [];
       particles = [];
       shells = [];
@@ -994,6 +998,7 @@
         hurtTimer: 0,
         alertTimer: 0,
         windupTimer: 0,
+        throwCooldown: (hardMode ? 95 : 135) + idx * 35,
         state: "patrol",
         walkPhase: idx * 1.4
       }));
@@ -1042,8 +1047,8 @@
       storyModal.style.display = "none";
       const lvl = getCurrentLevel();
       setMsg(lvl.zone === "forest"
-        ? `${lvl.name}: убери охрану и иди вправо к краю экрана!`
-        : `${lvl.name}: зачисти зал и проходи в дубовые двери справа.`);
+        ? `${lvl.name}: берегись гранат и бомб, зачищай охрану и иди вправо!`
+        : `${lvl.name}: осторожно — бандиты кидают бомбы в зале! Зачисти путь к дверям.`);
     }
 
     function openMenu() {
@@ -1386,6 +1391,77 @@
       updateHud();
     }
 
+    // Реворк 0.15: бросок гранаты или бомбы бандитом
+    function throwBanditExplosive(g) {
+      const kind = Math.random() < 0.55 ? "grenade" : "bomb";
+      const dx = player.x - g.x;
+      const dy = (player.y - 24) - (g.y - 38);
+      const dir = dx >= 0 ? 1 : -1;
+      const distClamped = Math.max(90, Math.min(340, Math.abs(dx)));
+      const flightFrames = Math.max(26, Math.round(distClamped / 7.2));
+      const vx = dx / flightFrames;
+      const vy = (dy - 0.5 * 0.45 * flightFrames * flightFrames) / flightFrames;
+
+      throwables.push({
+        kind,
+        x: g.x + dir * 14,
+        y: g.y - 38,
+        vx,
+        vy,
+        rot: 0,
+        vrot: dir * (kind === "grenade" ? 0.24 : 0.14),
+        fuse: kind === "grenade" ? 68 : 88,
+        maxFuse: kind === "grenade" ? 68 : 88,
+        radius: kind === "grenade" ? 64 : 78,
+        damage: kind === "grenade" ? (hardMode ? 24 : 18) : (hardMode ? 32 : 24)
+      });
+
+      setMsg(kind === "grenade" ? "Бандит кинул гранату! Уходи из зоны взрыва!" : "Бандит бросил бомбу с таймером!");
+    }
+
+    function detonateExplosive(ex) {
+      screenShake = Math.max(screenShake, ex.kind === "bomb" ? 9 : 7);
+      spawnBurst(ex.x, ex.y - 6, "#fb923c", 18, 1.35);
+      spawnBurst(ex.x, ex.y - 6, "#fde047", 12, 1.1);
+      spawnBurst(ex.x, ex.y - 6, "#ef4444", 10, 0.9);
+
+      explosions.push({
+        x: ex.x,
+        y: ex.y - 6,
+        radius: ex.radius,
+        life: 16,
+        maxLife: 16
+      });
+
+      const distToPlayer = Math.hypot(player.x - ex.x, (player.y - 24) - ex.y);
+      if (distToPlayer <= ex.radius) {
+        const falloff = Math.max(0.45, 1 - distToPlayer / (ex.radius * 1.15));
+        const dmg = Math.max(8, Math.round(ex.damage * falloff));
+        player.hp -= dmg;
+        player.hitFlash = 11;
+        player.vx = (player.x >= ex.x ? 1 : -1) * 5.8;
+        setMsg(`Взрыв ${ex.kind === "bomb" ? "бомбы" : "гранаты"}! -${dmg} HP`);
+        updateHud();
+        if (player.hp <= 0) {
+          setMsg("Офицер Коулд пал от взрыва! Перезапуск уровня...");
+          score = Math.max(0, score - 50);
+          loadLevel(currentLevelIndex, false);
+          return;
+        }
+      }
+
+      for (let i = guards.length - 1; i >= 0; i--) {
+        const g = guards[i];
+        if (Math.hypot(g.x - ex.x, (g.y - 24) - ex.y) <= ex.radius * 0.85) {
+          g.hp -= 2;
+          g.hurtTimer = 7;
+          if (g.hp <= 0) {
+            defeatGuard(i);
+          }
+        }
+      }
+    }
+
     function interactChest() {
       if (paused) return;
       const lvl = getCurrentLevel();
@@ -1421,7 +1497,6 @@
       updateHud();
     }
 
-    // Реворк 0.14: последовательное открытие следующего уровня
     function completeCurrentLevel() {
       score += 200;
       if (currentLevelIndex < LEVELS.length - 1) {
@@ -1579,18 +1654,57 @@
         if (removeBullet) bullets.splice(i, 1);
       }
 
+      // Обновление гранат и бомб
+      for (let i = throwables.length - 1; i >= 0; i--) {
+        const ex = throwables[i];
+        const prevExY = ex.y;
+        ex.x = Math.max(18, Math.min(canvas.width - 18, ex.x + ex.vx));
+        ex.vy += 0.45;
+        ex.y = Math.min(GROUND_Y - 4, ex.y + ex.vy);
+        ex.rot += ex.vrot;
+
+        if (ex.vy >= 0) {
+          for (const p of lvl.platforms) {
+            if (ex.x >= p.x - 6 && ex.x <= p.x + p.w + 6 && prevExY <= p.y + 5 && ex.y >= p.y - 4) {
+              ex.y = p.y - 4;
+              ex.vy = -ex.vy * 0.42;
+              ex.vx *= 0.72;
+              break;
+            }
+          }
+        }
+        if (ex.y >= GROUND_Y - 4 && ex.vy > 0) {
+          ex.vy = -ex.vy * 0.38;
+          ex.vx *= 0.72;
+        }
+
+        ex.fuse -= 1;
+        const directHit = Math.hypot(player.x - ex.x, (player.y - 26) - ex.y) < 18;
+        if (ex.fuse <= 0 || directHit) {
+          throwables.splice(i, 1);
+          detonateExplosive(ex);
+          if (paused) return;
+        }
+      }
+
+      for (let i = explosions.length - 1; i >= 0; i--) {
+        explosions[i].life -= 1;
+        if (explosions[i].life <= 0) explosions.splice(i, 1);
+      }
+
       const chaseSpeed = hardMode ? 2.55 : 1.95;
       const guardDmg = hardMode ? 22 : 15;
-      const spotRadius = player.isSprinting ? 215 : 165;
+      const spotRadius = player.isSprinting ? 225 : 175;
 
       for (const g of guards) {
         if (g.hitCooldown > 0) g.hitCooldown--;
         if (g.hurtTimer > 0) g.hurtTimer--;
+        if (g.throwCooldown > 0) g.throwCooldown--;
 
         const dx = player.x - g.x;
         const dy = Math.abs(player.y - g.y);
         const dist = Math.hypot(dx, dy);
-        const seesPlayer = dist < spotRadius && dy < 58;
+        const seesPlayer = dist < spotRadius && dy < 68;
 
         if (g.state === "windup") {
           g.windupTimer--;
@@ -1626,6 +1740,11 @@
             g.vx = (dx >= 0 ? 1 : -1) * g.patrolSpeed;
             if (g.alertTimer <= 0) g.state = "chase";
           } else if (g.state === "chase") {
+            if (dist >= 75 && dist <= 340 && g.throwCooldown <= 0 && throwables.length < 4) {
+              throwBanditExplosive(g);
+              g.throwCooldown = hardMode ? 125 : 175;
+            }
+
             if (dist < 30 && dy < 38 && g.hitCooldown === 0) {
               g.state = "windup";
               g.windupTimer = hardMode ? 12 : 16;
@@ -2453,6 +2572,74 @@
       }
     }
 
+    function drawThrowablesAndExplosions() {
+      for (const ex of throwables) {
+        ctx.save();
+        ctx.translate(ex.x, ex.y);
+
+        const urgent = ex.fuse < 24;
+        const blink = urgent && Math.floor(ex.fuse / 4) % 2 === 0;
+        ctx.strokeStyle = blink ? "rgba(239, 68, 68, 0.72)" : "rgba(251, 146, 60, 0.22)";
+        ctx.lineWidth = blink ? 1.8 : 1.1;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, ex.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.rotate(ex.rot);
+        if (ex.kind === "grenade") {
+          ctx.fillStyle = blink ? "#ef4444" : "#3f6212";
+          ctx.strokeStyle = "#a3e635";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 5.5, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillRect(-2, -9.5, 4, 3);
+        } else {
+          ctx.fillStyle = "#1e293b";
+          ctx.strokeStyle = blink ? "#fb7185" : "#94a3b8";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.strokeStyle = "#fbbf24";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(3, -6);
+          ctx.quadraticCurveTo(8, -11, 10, -8);
+          ctx.stroke();
+
+          if (Math.floor(animTime * 3) % 2 === 0) {
+            ctx.fillStyle = "#fde047";
+            ctx.beginPath();
+            ctx.arc(10.5, -8.5, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      for (const blast of explosions) {
+        const t = 1 - blast.life / blast.maxLife;
+        const r = blast.radius * (0.35 + t * 0.7);
+        const alpha = Math.max(0, blast.life / blast.maxLife);
+        const grad = ctx.createRadialGradient(blast.x, blast.y, 4, blast.x, blast.y, r);
+        grad.addColorStop(0, `rgba(255, 251, 235, ${alpha * 0.9})`);
+        grad.addColorStop(0.45, `rgba(251, 146, 60, ${alpha * 0.65})`);
+        grad.addColorStop(1, `rgba(239, 68, 68, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(blast.x, blast.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     function drawBulletsAndEffects() {
       for (const s of shells) {
         ctx.save();
@@ -2474,6 +2661,8 @@
         ctx.fillStyle = b.isPellet ? "#fb923c" : "#fde047";
         ctx.beginPath(); ctx.arc(b.x, b.y, b.isPellet ? 3.2 : 2.8, 0, Math.PI * 2); ctx.fill();
       }
+
+      drawThrowablesAndExplosions();
 
       for (const pt of particles) {
         ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
