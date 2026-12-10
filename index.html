@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.25.0</title>
+  <title>Assassin-runn — Реворк 0.25.0 (Плесневые зомби)</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -35,7 +35,7 @@
       font-weight: 600;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
-    .loc-badge { color: #93c5fd; }
+    .loc-badge { color: #86efac; }
     .stamina-wrap {
       display: inline-flex;
       align-items: center;
@@ -159,7 +159,7 @@
     .status-msg {
       min-height: 20px;
       font-size: 13px;
-      color: #fda4af;
+      color: #86efac;
       margin-top: 6px;
       text-align: center;
     }
@@ -682,7 +682,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.25.0 (Уровни 1–20)</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.25.0 (Зомби с плесенью)</p>
       <div class="menu-buttons">
         <button type="button" class="btn-play" id="btnPlay">Играть</button>
         <button type="button" class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -691,7 +691,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.25.0: шкафы, картины, окна, лестницы, алтарь, комнаты и босс с миниганом!</div>
+  <div class="status-msg" id="msg">Реворк 0.25.0: бывшие охранники переделаны в зомби с плесенью и спорами!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -787,8 +787,8 @@
       </div>
       <div class="setting-row">
         <div>
-          <div class="setting-label">Сложность охранников</div>
-          <div class="setting-sub">Скорость патруля, урон и частота гранат</div>
+          <div class="setting-label">Сложность плесневых зомби</div>
+          <div class="setting-sub">Скорость, урон, споровый натиск и гранаты</div>
         </div>
         <button type="button" class="toggle-btn" id="btnToggleDiff">Обычный</button>
       </div>
@@ -818,7 +818,7 @@
         <div class="key-counter-box">
           <div class="equip-label">Связка ключей</div>
           <div class="equip-value">🔑 <span id="invKeysCount">0</span></div>
-          <div class="equip-sub">Выпадают из охранников</div>
+          <div class="equip-sub">Выпадают из зомби с плесенью</div>
         </div>
       </div>
       <div class="inv-grid" id="invGrid"></div>
@@ -832,7 +832,7 @@
     const STORY_PAGES = [
       "Лео Коулд — офицер полиции / ФБР, которому доставили задание поехать в Кроуз-Хилл.",
       "По жалобе местных жителей, там неплохо устроились террористы из организации «Красная луна».",
-      "Эта организация давно терроризировала местных жителей. Все их боялись.",
+      "Но охрана города превратилась в жутких зомби с плесенью, пропитанных спорами и тьмой.",
       "Но теперь... пора положить этому конец."
     ];
 
@@ -1465,7 +1465,7 @@
             vx: -2.3,
             hp: 45,
             isBoss: true,
-            name: "ДЕМОН-БАНДИТ"
+            name: "ПЛЕСНЕВОЙ ДЕМОН-БАНДИТ"
           }
         ],
         chests: []
@@ -1875,7 +1875,7 @@
       fadeAlpha = 0.75;
       levelLabelEl.textContent = "Ур. 12 • Библиотека (Бредд)";
       syncInteractButtonLabel();
-      setMsg("Врагов нет. Бредд целится пистолетом в дверь — подойди к нему и нажми ПОГОВОРИТЬ.");
+      setMsg("Заражённых нет. Бредд целится пистолетом в дверь — подойди к нему и нажми ПОГОВОРИТЬ.");
     }
 
     function exitBrennLibraryToCrossroads() {
@@ -2161,6 +2161,25 @@
       }
     }
 
+    function spawnMoldSpores(x, y, count = 7, speedScale = 0.85) {
+      const moldPalette = ["#4d7c0f", "#65a30d", "#84cc16", "#3f6212"];
+      for (let i = 0; i < count; i++) {
+        const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 2.4;
+        const spd = (0.7 + Math.random() * 2.1) * speedScale;
+        particles.push({
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 18,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 0.5,
+          life: 20 + Math.floor(Math.random() * 14),
+          maxLife: 34,
+          color: moldPalette[i % moldPalette.length],
+          size: 2.0 + Math.random() * 2.2,
+          isSpore: true
+        });
+      }
+    }
+
     function addBloodPoolOnSurface(x, surfaceY, radius = 14, growthRate = 0.08) {
       const surf = getPlatformSurfaceAt(x, surfaceY);
       const clampedX = Math.max(surf.minX + 4, Math.min(surf.maxX - 4, x));
@@ -2349,18 +2368,19 @@
         const clampedX = Math.max(bounds.strictMinX, Math.min(bounds.strictMaxX, g.x));
         const isBoss = Boolean(g.isBoss);
         const baseHp = isBoss ? (hardMode ? 58 : 45) : (g.hp + hpBonus);
+        const moldShade = idx % 3; // 0: тёмно-зелёный мох, 1: серый споровый налёт, 2: буро-оливковая плесень
         return {
           x: clampedX,
           y: g.y,
           minX: bounds.strictMinX,
           maxX: bounds.strictMaxX,
-          vx: g.vx * speedMul,
+          vx: g.vx * speedMul * 0.86,
           facing: g.vx >= 0 ? 1 : -1,
-          patrolSpeed: Math.abs(g.vx) * speedMul,
+          patrolSpeed: Math.abs(g.vx) * speedMul * 0.86,
           hp: baseHp,
           maxHp: baseHp,
           isBoss,
-          bossName: g.name || "ДЕМОН-БАНДИТ",
+          bossName: g.name || "ПЛЕСНЕВОЙ ДЕМОН-БАНДИТ",
           bossFireTimer: 0,
           hitCooldown: 0,
           hurtTimer: 0,
@@ -2368,7 +2388,9 @@
           windupTimer: 0,
           throwCooldown: (hardMode ? 115 : 155) + idx * 40,
           state: isBoss ? "chase" : "patrol",
-          walkPhase: idx * 1.4
+          walkPhase: idx * 1.4,
+          moldShade,
+          sporeTimer: 22 + idx * 9
         };
       });
 
@@ -2420,11 +2442,11 @@
       shopModal.style.display = "none";
       const lvl = getCurrentLevel();
       if (lvl.id === 2) {
-        setMsg("Ур. 3: подойди к двери «ЛАВКА» слева и нажми ОТКРЫТЬ!");
+        setMsg("Ур. 3: берегись зомби с плесенью! Или подойди к двери «ЛАВКА» слева и нажми ОТКРЫТЬ!");
       } else if (lvl.id === 11) {
         setMsg("Ур. 12: зайди в дверь «БИБЛИОТЕКА» к Бредду или иди вперёд в гостиную ▶");
       } else {
-        setMsg(`${lvl.name}: проходи уровни по очереди, чтобы открывать следующие.`);
+        setMsg(`${lvl.name}: впереди зомби с плесенью — проходи уровни по очереди.`);
       }
     }
 
@@ -2687,7 +2709,8 @@
       const fallDir = dirX || g.facing || 1;
 
       spawnREBloodSplatter(g.x, g.y - 28, surf.y, fallDir, g.isBoss ? 2.0 : 1.4, true);
-      spawnBurst(g.x, g.y - 26, "#ef4444", g.isBoss ? 22 : 12, 1.25);
+      spawnMoldSpores(g.x, g.y - 28, g.isBoss ? 18 : 11, 1.15);
+      spawnBurst(g.x, g.y - 26, "#84cc16", g.isBoss ? 14 : 8, 1.1);
 
       const bodyX = Math.max(surf.minX + 18, Math.min(surf.maxX - 18, g.x + fallDir * 8));
       fallenBodies.push({
@@ -2701,7 +2724,8 @@
         fallProgress: 0,
         settled: false,
         keyDropped: false,
-        bleedTimer: 8
+        bleedTimer: 8,
+        moldShade: g.moldShade || 0
       });
     }
 
@@ -2715,7 +2739,7 @@
 
       if (wasBoss) {
         grantMinigunToInventory();
-        setMsg("ПОБЕДА! Демон-бандит повержен и ты получил МИНИГАН в инвентарь! Игра пройдена!");
+        setMsg("ПОБЕДА! Плесневой демон повержен и ты получил МИНИГАН в инвентарь! Игра пройдена!");
         updateHud();
         return;
       }
@@ -2724,10 +2748,10 @@
       const lvl = getCurrentLevel();
       if (guards.length === 0) {
         setMsg(lvl.zone === "forest"
-          ? `Враг повержен и остался в луже крови! Иди вправо ▶ (+${SCORE_REWARDS.guardKill} оч.)`
-          : `Враг повержен и остался в луже крови! Проходи к выходу ▶ (+${SCORE_REWARDS.guardKill} оч.)`);
+          ? `Зомби с плесенью повержен! Иди вправо ▶ (+${SCORE_REWARDS.guardKill} оч.)`
+          : `Зомби с плесенью повержен! Проходи к выходу ▶ (+${SCORE_REWARDS.guardKill} оч.)`);
       } else {
-        setMsg(`Враг пал в лужу крови! Выпал ключ 🔑 (+${SCORE_REWARDS.guardKill} оч., +3 патрона)`);
+        setMsg(`Зомби с плесенью пал в спорах и крови! Выпал ключ 🔑 (+${SCORE_REWARDS.guardKill} оч., +3 патрона)`);
       }
       updateHud();
     }
@@ -2738,6 +2762,7 @@
           if (g.state === "patrol") {
             g.state = "alert";
             g.alertTimer = 18;
+            spawnMoldSpores(g.x, g.y - 34, 4, 0.6);
           }
         }
       }
@@ -2762,10 +2787,11 @@
           g.x = Math.max(g.minX, Math.min(g.maxX, g.x + player.facing * 20));
           hitAny = true;
           spawnREBloodSplatter(g.x, g.y - 28, g.y, player.facing, usingAxe ? 1.35 : 1.1, false);
+          spawnMoldSpores(g.x, g.y - 28, 6, 0.85);
           if (g.hp <= 0) {
             defeatGuard(i, player.facing);
           } else {
-            setMsg(usingAxe ? `Тяжёлый удар топором! (-${dmg} HP)` : `Удар ножом — брызнула кровь! (-${dmg} HP)`);
+            setMsg(usingAxe ? `Тяжёлый удар топором по плесневому зомби! (-${dmg} HP)` : `Удар ножом — споры и кровь! (-${dmg} HP)`);
             updateHud();
           }
         }
@@ -2871,7 +2897,7 @@
       }
 
       if (equippedFirearm === "glock21") {
-        if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника в ближнем бою"); return; }
+        if (player.ammo <= 0) { setMsg("Патроны закончились! Добей зомби в ближнем бою"); return; }
         player.ammo -= 1;
         player.gunCooldown = 11;
         muzzleFlash = 4;
@@ -2898,7 +2924,7 @@
       }
 
       if (equippedFirearm === "berettaM9") {
-        if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника в ближнем бою"); return; }
+        if (player.ammo <= 0) { setMsg("Патроны закончились! Добей зомби в ближнем бою"); return; }
         player.ammo -= 1;
         player.gunCooldown = 9;
         muzzleFlash = 4;
@@ -2925,7 +2951,7 @@
       }
 
       if (equippedFirearm === "taurus") {
-        if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника в ближнем бою"); return; }
+        if (player.ammo <= 0) { setMsg("Патроны закончились! Добей зомби в ближнем бою"); return; }
         player.ammo -= 1;
         player.gunCooldown = 17;
         muzzleFlash = 6;
@@ -2951,7 +2977,7 @@
       }
 
       if (equippedFirearm === "ruger1022") {
-        if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника в ближнем бою"); return; }
+        if (player.ammo <= 0) { setMsg("Патроны закончились! Добей зомби в ближнем бою"); return; }
         player.ammo -= 1;
         player.gunCooldown = 11;
         muzzleFlash = 4;
@@ -3062,7 +3088,7 @@
         return;
       }
 
-      if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника в ближнем бою"); return; }
+      if (player.ammo <= 0) { setMsg("Патроны закончились! Добей зомби в ближнем бою"); return; }
       player.ammo -= 1;
       player.gunCooldown = 10;
       muzzleFlash = 5;
@@ -3113,7 +3139,7 @@
         damage: kind === "grenade" ? (hardMode ? 24 : 18) : (hardMode ? 32 : 24)
       });
 
-      setMsg(kind === "grenade" ? "Бандит кинул гранату! Уходи из зоны взрыва!" : "Бандит бросил бомбу с таймером!");
+      setMsg(kind === "grenade" ? "Заражённый швырнул гранату! Уходи из зоны взрыва!" : "Плесневой зомби бросил бомбу с таймером!");
     }
 
     function detonateExplosive(ex) {
@@ -3121,6 +3147,7 @@
       spawnBurst(ex.x, ex.y - 6, "#fb923c", 18, 1.35);
       spawnBurst(ex.x, ex.y - 6, "#fde047", 12, 1.1);
       spawnBurst(ex.x, ex.y - 6, "#ef4444", 10, 0.9);
+      spawnMoldSpores(ex.x, ex.y - 10, 10, 1.1);
 
       explosions.push({
         x: ex.x,
@@ -3222,14 +3249,14 @@
       const near = chests.find(c => !c.opened && Math.hypot(c.x - player.x, c.y - player.y) < 48);
       if (!near) {
         if (lvl.zone !== "forest" && guards.length > 0 && Math.abs(player.x - lvl.exitX) < 62) {
-          setMsg("Сначала убери охрану, чтобы открыть проход дальше!");
+          setMsg("Сначала убери зомби с плесенью, чтобы открыть проход дальше!");
           return;
         }
         setMsg("Подойди ближе к сундуку, оружию на полу или двери");
         return;
       }
       if (keys <= 0) {
-        setMsg("Нужен ключ 🔑! Выбей ключ из охранника");
+        setMsg("Нужен ключ 🔑! Выбей ключ из зомби с плесенью");
         return;
       }
       keys -= 1;
@@ -3500,7 +3527,12 @@
         const prevY = pt.y;
         pt.x += pt.vx;
         pt.y += pt.vy;
-        pt.vy += pt.isBlood ? 0.24 : 0.14;
+        if (pt.isSpore) {
+          pt.vy -= 0.025;
+          pt.vx *= 0.96;
+        } else {
+          pt.vy += pt.isBlood ? 0.24 : 0.14;
+        }
         pt.life--;
         if (pt.isBlood && typeof pt.surfaceY === "number" && prevY <= pt.surfaceY && pt.y >= pt.surfaceY) {
           if (pt.x >= pt.surfMinX && pt.x <= pt.surfMaxX) {
@@ -3586,10 +3618,11 @@
                 b.isMinigun || b.isRifle || b.isTaurus ? 1.2 : 1.0,
                 false
               );
+              spawnMoldSpores(g.x, g.y - 30, 5, 0.8);
               if (g.hp <= 0) {
                 defeatGuard(j, shotDir);
               } else if (!g.isBoss) {
-                setMsg(`Попадание! (-${b.dmg} HP)`);
+                setMsg(`Попадание по плесневому зомби! (-${b.dmg} HP)`);
                 updateHud();
               }
               b.pierce = (b.pierce || 1) - 1;
@@ -3647,9 +3680,9 @@
         if (sp.activeTint > 0) sp.activeTint--;
       }
 
-      const chaseSpeed = hardMode ? 2.1 : 1.65;
-      const guardDmg = hardMode ? 22 : 15;
-      const spotRadius = player.isSprinting ? 210 : 165;
+      const chaseSpeed = hardMode ? 1.85 : 1.42;
+      const guardDmg = hardMode ? 24 : 16;
+      const spotRadius = player.isSprinting ? 220 : 175;
 
       for (let gi = guards.length - 1; gi >= 0; gi--) {
         const g = guards[gi];
@@ -3658,6 +3691,12 @@
         if (g.hurtTimer > 0) g.hurtTimer--;
         if (g.throwCooldown > 0) g.throwCooldown--;
         if (g.bossFireTimer > 0) g.bossFireTimer--;
+        if (g.sporeTimer > 0) {
+          g.sporeTimer--;
+        } else {
+          g.sporeTimer = g.isBoss ? 14 : 26;
+          spawnMoldSpores(g.x, g.y - (g.isBoss ? 48 : 34), g.isBoss ? 3 : 2, 0.55);
+        }
 
         clampGuardToPlatform(g);
 
@@ -3672,11 +3711,12 @@
             g.vx = -g.vx;
             g.facing = g.vx >= 0 ? 1 : -1;
             spawnREBloodSplatter(g.x, g.y - 12, g.y, trapDir, 1.1, false);
+            spawnMoldSpores(g.x, g.y - 14, 5, 0.8);
             if (g.hp <= 0) {
               defeatGuard(gi, trapDir);
               break;
             } else {
-              setMsg("Бандит напоролся на твои шипы! (-2 HP)");
+              setMsg("Зомби с плесенью напоролся на твои шипы! (-2 HP)");
             }
           }
         }
@@ -3689,7 +3729,7 @@
           const nextX = g.x + dir * (hardMode ? 1.85 : 1.45);
           if (Math.abs(dx) > 120) {
             g.x = Math.max(g.minX, Math.min(g.maxX, nextX));
-            g.walkPhase += 0.18;
+            g.walkPhase += 0.16;
           }
           if (g.bossFireTimer <= 0) {
             g.bossFireTimer = hardMode ? 9 : 12;
@@ -3717,17 +3757,18 @@
           g.windupTimer--;
           if (g.windupTimer <= 0) {
             g.state = "chase";
-            if (dist < 34 && dy < 40 && g.hitCooldown === 0) {
+            if (dist < 36 && dy < 40 && g.hitCooldown === 0) {
               player.hp -= guardDmg;
               player.hitFlash = 10;
               screenShake = 5;
               g.hitCooldown = 42;
               player.vx = (dx < 0 ? -1 : 1) * 5.4;
               spawnREBloodSplatter(player.x, player.y - 28, player.y, dx < 0 ? -1 : 1, 0.9, false);
-              setMsg(`Охранник провёл удар! -${guardDmg} HP`);
+              spawnMoldSpores(player.x, player.y - 28, 6, 0.8);
+              setMsg(`Зомби с плесенью нанёс заражённый удар! -${guardDmg} HP`);
               updateHud();
               if (player.hp <= 0) {
-                setMsg("Офицер Коулд пал от взрыва! Перезапуск уровня...");
+                setMsg("Офицер Коулд пал от заражения и ран! Перезапуск уровня...");
                 score = Math.max(0, score - 35);
                 saveInventoryState();
                 loadLevel(currentLevelIndex, false);
@@ -3742,8 +3783,9 @@
         if (seesPlayer) {
           if (g.state === "patrol") {
             g.state = "alert";
-            g.alertTimer = 14;
+            g.alertTimer = 15;
             g.facing = dx >= 0 ? 1 : -1;
+            spawnMoldSpores(g.x, g.y - 36, 5, 0.75);
           } else if (g.state === "alert") {
             g.alertTimer--;
             g.facing = dx >= 0 ? 1 : -1;
@@ -3757,15 +3799,16 @@
               g.throwCooldown = hardMode ? 140 : 190;
             }
 
-            if (dist < 30 && dy < 38 && g.hitCooldown === 0) {
+            if (dist < 32 && dy < 38 && g.hitCooldown === 0) {
               g.state = "windup";
-              g.windupTimer = hardMode ? 12 : 16;
+              g.windupTimer = hardMode ? 14 : 18;
             } else {
-              const nextX = g.x + desiredDir * chaseSpeed;
+              const shamblingWave = 0.85 + Math.abs(Math.sin(g.walkPhase * 0.7)) * 0.35;
+              const nextX = g.x + desiredDir * chaseSpeed * shamblingWave;
               if (nextX >= g.minX && nextX <= g.maxX) {
                 g.x = nextX;
-                g.vx = desiredDir * chaseSpeed;
-                g.walkPhase += 0.2;
+                g.vx = desiredDir * chaseSpeed * shamblingWave;
+                g.walkPhase += 0.17;
               } else {
                 g.x = Math.max(g.minX, Math.min(g.maxX, nextX));
                 g.vx = 0;
@@ -3780,10 +3823,11 @@
             g.vx = dirToCenter * g.patrolSpeed;
             g.facing = dirToCenter;
           }
-          g.vx = (g.vx >= 0 ? 1 : -1) * g.patrolSpeed;
+          const shamblePace = g.patrolSpeed * (0.78 + Math.abs(Math.sin(g.walkPhase * 0.5)) * 0.42);
+          g.vx = (g.vx >= 0 ? 1 : -1) * shamblePace;
           g.x += g.vx;
           g.facing = g.vx >= 0 ? 1 : -1;
-          g.walkPhase += 0.14;
+          g.walkPhase += 0.12;
           clampGuardToPlatform(g);
         }
       }
@@ -4206,11 +4250,11 @@
         ctx.translate(body.x, body.y - dropY);
         ctx.rotate(angle);
 
-        ctx.fillStyle = "#090d16";
+        ctx.fillStyle = "#1a2e14";
         ctx.fillRect(-body.dir * 10 - 3, -6, 9, 4.5);
         ctx.fillRect(-body.dir * 14 - 3, -2, 9, 4.5);
 
-        ctx.strokeStyle = "#070a12";
+        ctx.strokeStyle = "#1b2618";
         ctx.lineWidth = 6.2;
         ctx.lineCap = "round";
         ctx.beginPath();
@@ -4220,15 +4264,15 @@
         ctx.lineTo(-body.dir * 14, -1);
         ctx.stroke();
 
-        ctx.fillStyle = "#0b0f19";
+        ctx.fillStyle = "#1b2919";
         ctx.beginPath();
         ctx.roundRect(-8, -32, 16, 20, 3);
         ctx.fill();
 
-        ctx.fillStyle = "#991b1b";
+        ctx.fillStyle = "#65a30d";
         ctx.fillRect(-7, -28, 14, 3.5);
 
-        ctx.fillStyle = "#1e293b";
+        ctx.fillStyle = "#3f6212";
         ctx.strokeStyle = "#991b1b";
         ctx.lineWidth = 1.1;
         ctx.beginPath();
@@ -4236,7 +4280,7 @@
         ctx.fill();
         ctx.stroke();
 
-        ctx.strokeStyle = "#111827";
+        ctx.strokeStyle = "#365314";
         ctx.lineWidth = 4.2;
         ctx.beginPath();
         ctx.moveTo(body.dir * 4, -27);
@@ -4421,7 +4465,7 @@
         ctx.fillStyle = unlockedExit ? "#86efac" : "#cbd5e1";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(unlockedExit ? "ДАЛЕЕ ▶" : "СТРАЖА", 0, -64);
+        ctx.fillText(unlockedExit ? "ДАЛЕЕ ▶" : "ЗОМБИ", 0, -64);
         ctx.restore();
       } else if (lvl.zone === "altar") {
         ctx.fillStyle = "#18070c";
@@ -4447,7 +4491,7 @@
         ctx.fillStyle = "#fca5a5";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(unlockedExit ? "ДАЛЕЕ ▶" : "СТРАЖА", 0, -72);
+        ctx.fillText(unlockedExit ? "ДАЛЕЕ ▶" : "ЗОМБИ", 0, -72);
         ctx.restore();
       } else if (lvl.zone === "rooms") {
         ctx.fillStyle = "#12101c";
@@ -4481,7 +4525,7 @@
         ctx.fillStyle = "#e9d5ff";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(unlockedExit ? "К БОССУ ▶" : "СТРАЖА", 0, -72);
+        ctx.fillText(unlockedExit ? "К БОССУ ▶" : "ЗОМБИ", 0, -72);
         ctx.restore();
       } else if (lvl.zone === "boss_sanctum") {
         const bossGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
@@ -4576,7 +4620,7 @@
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
         const rightTitle = lvl.id === 11 ? "ГОСТИНАЯ ▶" : "ДАЛЕЕ ▶";
-        ctx.fillText(unlockedExit ? rightTitle : "СТРАЖА", 0, -72);
+        ctx.fillText(unlockedExit ? rightTitle : "ЗОМБИ", 0, -72);
         ctx.restore();
       } else if (lvl.zone === "stairs") {
         const wallGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
@@ -4618,7 +4662,7 @@
         ctx.fillStyle = unlockedExit ? "#86efac" : "#cbd5e1";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(unlockedExit ? "ВВЕРХ ▶" : "СТРАЖА", 0, -68);
+        ctx.fillText(unlockedExit ? "ВВЕРХ ▶" : "ЗОМБИ", 0, -68);
         ctx.restore();
       } else if (lvl.zone === "library" || lvl.zone === "library_entry" || lvl.zone === "library_exit") {
         const libGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
@@ -4655,7 +4699,7 @@
         ctx.fillStyle = unlockedExit ? "#86efac" : "#fde68a";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(unlockedExit ? "ДАЛЕЕ ▶" : "СТРАЖА", 0, -72);
+        ctx.fillText(unlockedExit ? "ДАЛЕЕ ▶" : "ЗОМБИ", 0, -72);
         ctx.restore();
       } else if (lvl.zone === "corridor") {
         const corGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
@@ -4695,7 +4739,7 @@
         ctx.fillStyle = unlockedExit ? "#86efac" : "#e9d5ff";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(unlockedExit ? "ДАЛЕЕ ▶" : "СТРАЖА", 0, -72);
+        ctx.fillText(unlockedExit ? "ДАЛЕЕ ▶" : "ЗОМБИ", 0, -72);
         ctx.restore();
       } else if (lvl.zone === "mansion") {
         const wallGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
@@ -4747,7 +4791,7 @@
         ctx.fillStyle = unlockedExit ? "#86efac" : "#cbd5e1";
         ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(unlockedExit ? "ДАЛЕЕ ▶" : "СТРАЖА", 0, -72);
+        ctx.fillText(unlockedExit ? "ДАЛЕЕ ▶" : "ЗОМБИ", 0, -72);
         ctx.restore();
       } else {
         const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
@@ -4776,7 +4820,7 @@
       for (const m of ambientMotes) {
         const a = 0.2 + Math.abs(Math.sin(animTime * 0.6 + m.phase)) * 0.35;
         ctx.fillStyle = lvl.zone === "forest"
-          ? `rgba(147, 197, 253, ${a})`
+          ? `rgba(163, 230, 53, ${a})`
           : `rgba(253, 224, 71, ${a})`;
         ctx.beginPath();
         ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
@@ -5045,89 +5089,122 @@
 
         ctx.fillStyle = "#090d16";
         ctx.beginPath();
-        ctx.roundRect(ankleX - 3, ankleY - 2.5, 11.5, 5.5, 2);
+        ctx.roundRect(ankleX - 3, ankleY - 2.5, 11.5, 5.2, 2);
         ctx.fill();
       }
 
-      const legAmp = player.isSprinting ? 0.92 : 0.72;
-      const backHip = moving ? -Math.sin(animTime * strideRate) * legAmp : (inAir ? -0.45 : -0.14);
-      const backKnee = moving ? Math.max(0.1, Math.cos(animTime * strideRate) * 0.75) : (inAir ? 0.5 : 0.15);
-      const frontHip = moving ? Math.sin(animTime * strideRate) * legAmp : (inAir ? 0.55 : 0.16);
-      const frontKnee = moving ? Math.max(0.1, -Math.cos(animTime * strideRate) * 0.75) : (inAir ? 0.35 : 0.12);
+      let lHip = 0, lKnee = 0, rHip = 0, rKnee = 0;
+      if (moving) {
+        const t = animTime * strideRate;
+        const swingAmp = player.isSprinting ? 0.92 : 0.75;
+        lHip = Math.sin(t) * swingAmp;
+        rHip = Math.sin(t + Math.PI) * swingAmp;
+        lKnee = Math.max(0.08, -Math.cos(t) * (player.isSprinting ? 0.95 : 0.72));
+        rKnee = Math.max(0.08, -Math.cos(t + Math.PI) * (player.isSprinting ? 0.95 : 0.72));
+      } else if (inAir) {
+        lHip = player.vy < 0 ? 0.55 : -0.35;
+        rHip = player.vy < 0 ? -0.45 : 0.45;
+        lKnee = 0.65;
+        rKnee = 0.55;
+      }
 
-      drawSuitLeg(backHip, backKnee, true);
-      drawSuitLeg(frontHip, frontKnee, false);
+      drawSuitLeg(lHip, lKnee, true);
 
+      const torsoY = -33 - bob;
       ctx.fillStyle = suitColor;
       ctx.strokeStyle = "#60a5fa";
       ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(-6.5, -21 - bob);
-      ctx.lineTo(-5.8, -31 - bob);
-      ctx.lineTo(-10.5, -42 - bob);
-      ctx.lineTo(10.5, -42 - bob);
-      ctx.lineTo(6.2, -31 - bob);
-      ctx.lineTo(6.5, -21 - bob);
+      ctx.moveTo(-6.8, torsoY + 11);
+      ctx.lineTo(-9.5, torsoY - 11);
+      ctx.lineTo(9.5, torsoY - 11);
+      ctx.lineTo(6.8, torsoY + 11);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = shirtColor;
-      ctx.fillRect(player.facing * 2 - 2.5, -42 - bob, 5, 11);
-      ctx.fillStyle = "#dc2626";
-      ctx.fillRect(player.facing * 2 - 1.2, -41 - bob, 2.4, 9);
-
-      ctx.fillStyle = "#090d16";
-      ctx.fillRect(-6.8, -23.5 - bob, 13.6, 3.2);
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(player.facing * 3 - 2, -23.8 - bob, 4, 3.8);
-
-      ctx.fillStyle = "#facc15";
-      ctx.strokeStyle = "#172554";
-      ctx.lineWidth = 0.8;
       ctx.beginPath();
-      ctx.arc(player.facing * 4.5, -36 - bob, 3.3, 0, Math.PI * 2);
+      ctx.moveTo(-3.6, torsoY - 10.5);
+      ctx.lineTo(3.6, torsoY - 10.5);
+      ctx.lineTo(0, torsoY + 4.5);
+      ctx.closePath();
       ctx.fill();
+
+      ctx.fillStyle = "#1d4ed8";
+      ctx.beginPath();
+      ctx.moveTo(-1.5, torsoY - 8.5);
+      ctx.lineTo(1.5, torsoY - 8.5);
+      ctx.lineTo(2.2, torsoY + 4.5);
+      ctx.lineTo(0, torsoY + 7.5);
+      ctx.lineTo(-2.2, torsoY + 4.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(-3.5, torsoY - 3.5, 2.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 0.7;
       ctx.stroke();
 
+      ctx.fillStyle = "#090d16";
+      ctx.fillRect(-7.5, torsoY + 8.5, 15, 3);
+
+      drawSuitLeg(rHip, rKnee, false);
+
+      const headY = -51 - bob;
+      ctx.save();
+      ctx.translate(0, headY);
+
       ctx.fillStyle = skinColor;
+      ctx.strokeStyle = "#fed7aa";
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.ellipse(player.facing * 0.6, -50.5 - bob, 6.8, 7.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 6.8, 7.8, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
 
       ctx.fillStyle = "#3f2718";
       ctx.beginPath();
-      ctx.arc(player.facing * 0.2, -53 - bob, 7.2, Math.PI * 0.92, Math.PI * 2.08);
+      ctx.arc(0, -2.5, 7, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-6.5, -2);
+      ctx.lineTo(-4.5, -7.5);
+      ctx.lineTo(1.5, -8.2);
+      ctx.lineTo(6.5, -3.5);
+      ctx.lineTo(4.2, -5.5);
+      ctx.lineTo(-2.2, -5.2);
+      ctx.closePath();
       ctx.fill();
 
+      const eyeX = player.facing * 3.2;
       ctx.fillStyle = "#0f172a";
       ctx.beginPath();
-      ctx.arc(player.facing * 4.2, -50.2 - bob, 1.45, 0, Math.PI * 2);
+      ctx.arc(eyeX, 0.2, 1.45, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.save();
-      ctx.translate(0, -37.5 - bob);
-      ctx.scale(player.facing, 1);
+      ctx.restore();
 
-      const recoil = player.gunCooldown > 0 ? Math.sin((player.gunCooldown / 12) * Math.PI) * 0.22 : 0;
-      const aimAngle = player.knifeTimer > 0 ? -0.45 : -0.05 - recoil;
+      const shoulderX = 0;
+      const shoulderY = torsoY - 6;
 
       ctx.save();
-      ctx.rotate(aimAngle);
+      ctx.translate(shoulderX, shoulderY);
+      ctx.rotate(player.facing === 1 ? 0 : Math.PI);
+      if (player.facing === -1) ctx.scale(1, -1);
+
       ctx.strokeStyle = suitDark;
-      ctx.lineWidth = 5.4;
+      ctx.lineWidth = 5;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(2, 1);
-      ctx.lineTo(13, 4.5);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(11, 4.5);
       ctx.stroke();
 
-      ctx.fillStyle = skinColor;
-      ctx.beginPath();
-      ctx.arc(13.5, 4.5, 3.3, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (player.knifeTimer > 0 && (knifeUnlocked || axeUnlocked)) {
+      if (player.knifeTimer > 0) {
         drawDetailedKnife();
       } else if (equippedFirearm === "minigun") {
         drawDetailedMinigun();
@@ -5140,246 +5217,299 @@
       } else {
         drawDetailedPistol();
       }
-      ctx.restore();
 
       ctx.restore();
       ctx.restore();
     }
 
-    function drawGuards() {
-      if (isSpecialRoomActive()) return;
+    function drawMoldZombie(g) {
+      ctx.save();
+      ctx.translate(g.x, g.y);
 
-      for (const g of guards) {
+      const scale = g.isBoss ? 1.48 : 1.0;
+      ctx.scale(scale, scale);
+
+      const lurch = g.state === "chase" ? Math.sin(g.walkPhase * 1.4) * 0.16 : Math.sin(g.walkPhase) * 0.09;
+      const bob = Math.abs(Math.sin(g.walkPhase)) * (g.state === "chase" ? 3.2 : 2.1);
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 15, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.rotate(g.facing * (0.14 + lurch));
+
+      const moldPrimary = g.hurtTimer > 0
+        ? "#ef4444"
+        : (g.isBoss ? "#1f2918" : (g.moldShade === 0 ? "#24361b" : (g.moldShade === 1 ? "#2b3329" : "#2e2a18")));
+      const moldGrowth = g.hurtTimer > 0
+        ? "#fca5a5"
+        : (g.moldShade === 1 ? "#84cc16" : "#65a30d");
+      const moldDark = "#141d10";
+
+      const legSwing = Math.sin(g.walkPhase) * 8.5;
+      ctx.strokeStyle = moldDark;
+      ctx.lineWidth = 6.4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-3.5, -21 - bob);
+      ctx.lineTo(-3.5 - legSwing * 0.65, -2);
+      ctx.moveTo(3.5, -21 - bob);
+      ctx.lineTo(3.5 + legSwing * 0.65, -2);
+      ctx.stroke();
+
+      const torsoY = -33 - bob;
+      ctx.fillStyle = moldPrimary;
+      ctx.strokeStyle = moldGrowth;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-7.5, torsoY + 11);
+      ctx.lineTo(-10.5, torsoY - 11);
+      ctx.lineTo(10.5, torsoY - 11);
+      ctx.lineTo(7.5, torsoY + 11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = moldGrowth;
+      ctx.beginPath();
+      ctx.arc(-5, torsoY - 5, 4.2, 0, Math.PI * 2);
+      ctx.arc(4.5, torsoY - 1, 3.6, 0, Math.PI * 2);
+      ctx.arc(-2, torsoY + 4, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      const headY = -51 - bob;
+      const headTilt = Math.sin(g.walkPhase * 0.8) * 0.14;
+      ctx.save();
+      ctx.translate(g.facing * 2.2, headY);
+      ctx.rotate(headTilt);
+
+      ctx.fillStyle = g.hurtTimer > 0 ? "#f87171" : "#3f6212";
+      ctx.strokeStyle = "#a3e635";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 7.6, 8.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#84cc16";
+      ctx.beginPath();
+      ctx.arc(-4.5, -4.5, 3.5, 0, Math.PI * 2);
+      ctx.arc(3.5, -6, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = g.state === "windup" ? "#fef08a" : "#ef4444";
+      ctx.beginPath();
+      ctx.arc(g.facing * 3.8, -0.5, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      const armReach = g.state === "windup" ? 18 : 12 + Math.sin(g.walkPhase) * 3;
+      ctx.strokeStyle = moldGrowth;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, torsoY - 6);
+      ctx.lineTo(g.facing * armReach, torsoY + 1);
+      ctx.stroke();
+
+      if (g.isBoss) {
         ctx.save();
-        ctx.translate(g.x, g.y);
-
-        const scale = g.isBoss ? 1.38 : 1.0;
-        ctx.scale(scale, scale);
-
-        const bob = Math.abs(Math.sin(g.walkPhase)) * 3.0;
-        const hurt = g.hurtTimer > 0;
-        const winding = g.state === "windup";
-        const bodyFill = hurt ? "#ef4444" : (g.isBoss ? "#1f070d" : "#07090e");
-        const edgeStroke = g.isBoss ? "#fb7185" : "#475569";
-
-        ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 14, 3.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        const swing = Math.sin(g.walkPhase) * 0.58;
-        ctx.strokeStyle = bodyFill;
-        ctx.lineWidth = 6.2;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(-3, -21 - bob);
-        ctx.lineTo(-4 - Math.sin(swing) * 9, -3);
-        ctx.moveTo(3, -21 - bob);
-        ctx.lineTo(4 + Math.sin(swing) * 9, -3);
-        ctx.stroke();
-
-        ctx.fillStyle = bodyFill;
-        ctx.strokeStyle = edgeStroke;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(-7, -21 - bob);
-        ctx.lineTo(-10, -42 - bob);
-        ctx.lineTo(10, -42 - bob);
-        ctx.lineTo(7, -21 - bob);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = g.isBoss ? "#e11d48" : "#991b1b";
-        ctx.fillRect(-8.5, -27 - bob, 17, 4);
-
-        ctx.fillStyle = bodyFill;
-        ctx.strokeStyle = edgeStroke;
-        ctx.beginPath();
-        ctx.arc(g.facing * 0.5, -50 - bob, 7.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        if (g.isBoss) {
-          ctx.fillStyle = "#f43f5e";
-          ctx.beginPath();
-          ctx.moveTo(-5, -56 - bob);
-          ctx.lineTo(-11, -67 - bob);
-          ctx.lineTo(-1, -58 - bob);
-          ctx.moveTo(5, -56 - bob);
-          ctx.lineTo(11, -67 - bob);
-          ctx.lineTo(1, -58 - bob);
-          ctx.fill();
-        }
-
-        ctx.fillStyle = "#ef4444";
-        ctx.shadowColor = "#ef4444";
-        ctx.shadowBlur = 7;
-        ctx.beginPath();
-        ctx.arc(g.facing * 4.0, -50 - bob, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-
-        ctx.strokeStyle = bodyFill;
-        ctx.lineWidth = 4.6;
-        ctx.beginPath();
-        ctx.moveTo(g.facing * 2, -37 - bob);
-        ctx.lineTo(g.facing * (winding ? 19 : 13), (winding ? -45 : -28) - bob);
-        ctx.stroke();
-
-        if (g.isBoss) {
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(g.facing * 12, -32 - bob, g.facing * 18, 6);
-        }
-
-        const barW = g.isBoss ? 52 : 30;
-        const barH = g.isBoss ? 5 : 4;
+        ctx.translate(g.facing * 14, torsoY - 1);
         ctx.fillStyle = "#1e293b";
-        ctx.fillRect(-barW / 2, -66 - bob, barW, barH);
-        ctx.fillStyle = g.isBoss ? "#fb7185" : "#ef4444";
-        ctx.fillRect(-barW / 2, -66 - bob, barW * Math.max(0, g.hp / g.maxHp), barH);
-
-        if (g.isBoss) {
-          ctx.fillStyle = "#fda4af";
-          ctx.font = "bold 9px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(`${g.bossName} ${Math.max(0, Math.ceil(g.hp))}/${g.maxHp}`, 0, -72 - bob);
-        }
-
+        ctx.strokeStyle = "#84cc16";
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(g.facing > 0 ? 0 : -24, -4, 24, 9);
+        ctx.strokeRect(g.facing > 0 ? 0 : -24, -4, 24, 9);
         ctx.restore();
       }
-    }
 
-    function drawChests() {
-      if (isSpecialRoomActive()) return;
-      for (const c of chests) {
-        ctx.save();
-        ctx.translate(c.x, c.y);
-        const near = !c.opened && Math.hypot(c.x - player.x, c.y - player.y) < 48;
-        ctx.fillStyle = c.opened ? "#3f2e21" : "#78350f";
-        ctx.strokeStyle = near ? "#fde047" : "#fbbf24";
-        ctx.lineWidth = near ? 2.4 : 1.6;
-        ctx.fillRect(-14, -18, 28, 18);
-        ctx.strokeRect(-14, -18, 28, 18);
-        ctx.fillStyle = "#fbbf24";
-        ctx.fillRect(-3, -11, 6, 5);
-        if (near) {
-          ctx.fillStyle = "#fde047";
-          ctx.font = "bold 10px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(keys > 0 ? "[СУНДУК]" : "НУЖЕН 🔑", 0, -24);
-        }
-        ctx.restore();
+      if (g.state === "alert" || g.state === "windup") {
+        ctx.fillStyle = g.state === "windup" ? "#f97316" : "#a3e635";
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(g.state === "windup" ? "⚠" : "!", 0, -68);
       }
+
+      const barW = g.isBoss ? 54 : 26;
+      const barH = g.isBoss ? 6 : 4;
+      const barY = g.isBoss ? -76 : -66;
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(-barW / 2, barY, barW, barH);
+      ctx.fillStyle = g.isBoss ? "#84cc16" : "#65a30d";
+      ctx.fillRect(-barW / 2, barY, barW * Math.max(0, g.hp / g.maxHp), barH);
+
+      if (g.isBoss) {
+        ctx.fillStyle = "#bef264";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(g.bossName, 0, barY - 4);
+      }
+
+      ctx.restore();
     }
 
-    function drawDroppedKeys() {
-      if (isSpecialRoomActive()) return;
+    function draw() {
+      ctx.save();
+      if (screenShake > 0) {
+        ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+      }
+
+      drawBackground();
+      drawBloodPoolsAndDrips();
+      drawSpikes();
+      drawFloorWeapons();
+
+      if (!isSpecialRoomActive()) {
+        for (const c of chests) {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.fillStyle = c.opened ? "#4b5563" : "#78350f";
+          ctx.strokeStyle = c.opened ? "#9ca3af" : "#fbbf24";
+          ctx.lineWidth = 1.6;
+          ctx.fillRect(-14, -18, 28, 18);
+          ctx.strokeRect(-14, -18, 28, 18);
+          ctx.fillStyle = c.opened ? "#6b7280" : "#fde047";
+          ctx.fillRect(-3, -11, 6, 5);
+          ctx.restore();
+        }
+      }
+
+      drawFallenBodies();
+
       for (const dk of droppedKeys) {
         const bob = Math.sin(dk.bobPhase) * 3;
         ctx.save();
-        ctx.translate(dk.x, dk.y - 12 + bob);
-        ctx.fillStyle = "rgba(253, 224, 71, 0.25)";
+        ctx.translate(dk.x, dk.y - 14 + bob);
+        ctx.fillStyle = "#fde047";
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.arc(-5, 0, 5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(-4, 0, 4.5, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0.5, 0); ctx.lineTo(8.5, 0);
-        ctx.moveTo(5.5, 0); ctx.lineTo(5.5, 3.5);
-        ctx.moveTo(8.5, 0); ctx.lineTo(8.5, 3.5);
-        ctx.stroke();
+        ctx.fillRect(0, -1.8, 10, 3.6);
+        ctx.fillRect(6, 1.8, 2.2, 3.5);
+        ctx.fillRect(9, 1.8, 2.2, 3.5);
         ctx.restore();
       }
-    }
 
-    function drawThrowablesAndExplosions() {
+      if (!isSpecialRoomActive()) {
+        for (const g of guards) drawMoldZombie(g);
+      }
+
+      drawFBIOfficerLeo();
+      drawGrenadeAimOverlay();
+
       for (const ex of throwables) {
         ctx.save();
         ctx.translate(ex.x, ex.y);
         ctx.rotate(ex.rot);
 
         if (ex.kind === "grenade") {
-          ctx.fillStyle = "#3f6212";
-          ctx.strokeStyle = "#bef264";
-          ctx.lineWidth = 1.4;
+          ctx.fillStyle = ex.fromPlayer ? "#ea580c" : "#3f6212";
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 1.3;
           ctx.beginPath();
-          ctx.ellipse(0, 0, 6.5, 8.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, 5.5, 7, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
-
           ctx.fillStyle = "#cbd5e1";
-          ctx.fillRect(-2.5, -11, 5, 3.2);
+          ctx.fillRect(-2, -9.5, 4, 3);
         } else {
           ctx.fillStyle = "#1e293b";
-          ctx.strokeStyle = "#fb923c";
-          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = "#ef4444";
+          ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
+          ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
-
-          const blink = Math.floor(ex.fuse / 5) % 2 === 0;
-          ctx.fillStyle = blink ? "#ef4444" : "#fde047";
+          ctx.strokeStyle = "#fbbf24";
           ctx.beginPath();
-          ctx.arc(0, -10, 3.2, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(0, -7.5);
+          ctx.lineTo(3, -12);
+          ctx.stroke();
+          if (Math.floor(ex.fuse / 5) % 2 === 0) {
+            ctx.fillStyle = "#fde047";
+            ctx.beginPath();
+            ctx.arc(3, -12, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
         ctx.restore();
       }
 
-      for (const exp of explosions) {
-        const ratio = exp.life / exp.maxLife;
-        const r = exp.radius * (1.15 - ratio * 0.35);
+      for (const bl of explosions) {
+        const progress = 1 - bl.life / bl.maxLife;
+        const r = bl.radius * (0.35 + progress * 0.75);
         ctx.save();
-        const grad = ctx.createRadialGradient(exp.x, exp.y, 4, exp.x, exp.y, r);
-        grad.addColorStop(0, `rgba(254, 240, 138, ${ratio * 0.9})`);
-        grad.addColorStop(0.5, `rgba(251, 146, 60, ${ratio * 0.72})`);
-        grad.addColorStop(1, "rgba(239, 68, 68, 0)");
-        ctx.fillStyle = grad;
+        ctx.globalAlpha = Math.max(0, 1 - progress);
+        ctx.fillStyle = "#fb923c";
         ctx.beginPath();
-        ctx.arc(exp.x, exp.y, r, 0, Math.PI * 2);
+        ctx.arc(bl.x, bl.y, r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    function drawBulletsParticlesAndShells() {
-      for (const s of shells) {
-        ctx.save();
-        ctx.translate(s.x, s.y);
-        ctx.rotate(s.rot);
-        ctx.fillStyle = s.isRed ? "#ef4444" : "#facc15";
-        ctx.fillRect(-3, -1.5, 6, 3);
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(bl.x, bl.y, r * 0.52, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
 
       for (const b of bullets) {
+        ctx.save();
         if (b.fromEnemy) {
-          ctx.fillStyle = "#fb7185";
-          ctx.fillRect(b.x - 5, b.y - 2, 10, 4);
+          ctx.fillStyle = "#a3e635";
+          ctx.shadowColor = "#84cc16";
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.ellipse(b.x, b.y, 7, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
         } else if (b.isMinigun) {
           ctx.fillStyle = "#fda4af";
-          ctx.fillRect(b.x - 8, b.y - 2.2, 16, 4.4);
+          ctx.shadowColor = "#f43f5e";
+          ctx.shadowBlur = 9;
+          ctx.beginPath();
+          ctx.ellipse(b.x, b.y, 8.5, 3.2, 0, 0, Math.PI * 2);
+          ctx.fill();
         } else if (b.isRifle) {
-          ctx.fillStyle = "#38bdf8";
-          ctx.fillRect(b.x - 10, b.y - 2.2, 20, 4.4);
+          ctx.fillStyle = "#7dd3fc";
+          ctx.shadowColor = "#38bdf8";
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.ellipse(b.x, b.y, 11, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (b.isAK) {
+          ctx.fillStyle = "#fef08a";
+          ctx.shadowColor = "#facc15";
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.ellipse(b.x, b.y, 7.5, 2.8, 0, 0, Math.PI * 2);
+          ctx.fill();
         } else if (b.isTaurus) {
           ctx.fillStyle = "#fde047";
-          ctx.fillRect(b.x - 6, b.y - 2.4, 12, 4.8);
-        } else if (b.isAK) {
-          ctx.fillStyle = "#fde047";
-          ctx.fillRect(b.x - 7, b.y - 2, 14, 4);
-        } else {
-          ctx.fillStyle = b.isPellet ? "#fb923c" : "#fde047";
+          ctx.shadowColor = "#f59e0b";
+          ctx.shadowBlur = 9;
           ctx.beginPath();
-          ctx.arc(b.x, b.y, b.isPellet ? 3.2 : 3.6, 0, Math.PI * 2);
+          ctx.ellipse(b.x, b.y, 7.5, 3.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = b.isPellet ? "#fdba74" : "#fde047";
+          ctx.shadowColor = b.isPellet ? "#fb923c" : "#facc15";
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.isPellet ? 3.2 : 3.8, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
+      }
+
+      for (const s of shells) {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.rot);
+        ctx.fillStyle = s.isRed ? "#ef4444" : "#eab308";
+        ctx.fillRect(-3, -1.5, 6, 3);
+        ctx.restore();
       }
 
       for (const pt of particles) {
@@ -5390,30 +5520,12 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-    }
-
-    function draw() {
-      ctx.save();
-      if (screenShake > 0) {
-        ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
-      }
-      drawBackground();
-      drawBloodPoolsAndDrips();
-      drawFallenBodies();
-      drawSpikes();
-      drawFloorWeapons();
-      drawChests();
-      drawDroppedKeys();
-      drawGuards();
-      drawFBIOfficerLeo();
-      drawGrenadeAimOverlay();
-      drawBulletsParticlesAndShells();
-      drawThrowablesAndExplosions();
 
       if (fadeAlpha > 0) {
         ctx.fillStyle = `rgba(3, 4, 8, ${fadeAlpha})`;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
+
       ctx.restore();
     }
 
@@ -5425,66 +5537,61 @@
 
     document.querySelectorAll(".btn-move").forEach(btn => {
       const dir = btn.dataset.dir;
-      const press = (e) => { e.preventDefault(); input[dir] = true; btn.classList.add("active"); };
-      const release = () => { input[dir] = false; btn.classList.remove("active"); };
-      btn.addEventListener("pointerdown", press);
-      btn.addEventListener("pointerup", release);
-      btn.addEventListener("pointerleave", release);
-      btn.addEventListener("pointercancel", release);
+      const down = (e) => { e.preventDefault(); input[dir] = true; btn.classList.add("active"); };
+      const up = (e) => { e.preventDefault(); input[dir] = false; btn.classList.remove("active"); };
+      btn.addEventListener("pointerdown", down);
+      btn.addEventListener("pointerup", up);
+      btn.addEventListener("pointercancel", up);
+      btn.addEventListener("pointerleave", up);
     });
 
-    btnSprint.addEventListener("pointerdown", (e) => {
+    btnSprint.addEventListener("click", (e) => {
       e.preventDefault();
-      input.sprint = true;
-      if (player.exhausted || player.stamina <= 1) {
-        setSprintToggleState(false);
-        setMsg("Выносливость восстанавливается");
+      if (paused || inMenu) return;
+      if (player.exhausted) {
+        setMsg("Герой выдохся — подожди немного, чтобы силы восстановились");
         return;
       }
       setSprintToggleState(!sprintToggle);
-      setMsg(sprintToggle ? "Бег включён" : "Бег выключен");
+      updateHud();
     });
-    const releaseSprintHold = () => { input.sprint = false; };
-    btnSprint.addEventListener("pointerup", releaseSprintHold);
-    btnSprint.addEventListener("pointerleave", releaseSprintHold);
-    btnSprint.addEventListener("pointercancel", releaseSprintHold);
 
-    btnJump.addEventListener("pointerdown", (e) => { e.preventDefault(); jump(); });
-    btnSpikes.addEventListener("pointerdown", (e) => { e.preventDefault(); placeSpikeTrap(); });
-    btnThrow.addEventListener("pointerdown", (e) => { e.preventDefault(); handleGrenadeButton(); });
-    btnKnife.addEventListener("pointerdown", (e) => { e.preventDefault(); useKnife(); });
-    btnGun.addEventListener("pointerdown", (e) => { e.preventDefault(); fireEquippedWeapon(); });
-    btnChest.addEventListener("pointerdown", (e) => { e.preventDefault(); interactChest(); });
+    btnJump.addEventListener("click", jump);
+    btnKnife.addEventListener("click", useKnife);
+    btnSpikes.addEventListener("click", placeSpikeTrap);
+    btnThrow.addEventListener("click", handleGrenadeButton);
+    btnGun.addEventListener("click", fireEquippedWeapon);
+    btnChest.addEventListener("click", interactChest);
 
     document.getElementById("btnPlay").addEventListener("click", startGame);
     document.getElementById("btnOpenStoryMenu").addEventListener("click", openStoryModal);
-    document.getElementById("btnOpenSettings").addEventListener("click", openSettings);
     document.getElementById("btnStory").addEventListener("click", openStoryModal);
     document.getElementById("btnCloseStory").addEventListener("click", closeStoryModal);
     document.getElementById("btnPrevPage").addEventListener("click", () => {
-      storyPageIndex = Math.max(0, storyPageIndex - 1);
+      storyPageIndex -= 1;
       renderStoryPage();
     });
     document.getElementById("btnNextPage").addEventListener("click", () => {
-      storyPageIndex = Math.min(STORY_PAGES.length - 1, storyPageIndex + 1);
+      storyPageIndex += 1;
       renderStoryPage();
     });
 
-    document.getElementById("btnNextDialogue").addEventListener("click", advanceDialogue);
-    document.getElementById("btnCloseDialogue").addEventListener("click", closeDialogueModal);
-
     document.getElementById("btnCloseShop").addEventListener("click", closeShopModal);
+    document.getElementById("btnCloseDialogue").addEventListener("click", closeDialogueModal);
+    btnNextDialogue.addEventListener("click", advanceDialogue);
+
+    document.getElementById("btnOpenSettings").addEventListener("click", openSettings);
+    document.getElementById("btnCloseSettings").addEventListener("click", closeSettings);
+    document.getElementById("btnReturnToMenu").addEventListener("click", openMenu);
+    document.getElementById("btnHudMenu").addEventListener("click", openMenu);
     document.getElementById("btnLevels").addEventListener("click", openLevelsModal);
     document.getElementById("btnCloseLevels").addEventListener("click", closeLevelsModal);
-    document.getElementById("btnHudMenu").addEventListener("click", openMenu);
-    document.getElementById("btnReturnToMenu").addEventListener("click", openMenu);
-    document.getElementById("btnCloseSettings").addEventListener("click", closeSettings);
 
     btnToggleDiff.addEventListener("click", () => {
       hardMode = !hardMode;
-      btnToggleDiff.textContent = hardMode ? "Жёсткий" : "Обычный";
+      btnToggleDiff.textContent = hardMode ? "Сложный" : "Обычный";
       loadLevel(currentLevelIndex, true);
-      setMsg(hardMode ? "Сложность: Жёсткий" : "Сложность: Обычный");
+      setMsg(hardMode ? "Сложность: СЛОЖНЫЙ" : "Сложность: ОБЫЧНЫЙ");
     });
 
     btnTogglePadSize.addEventListener("click", () => {
@@ -5495,22 +5602,31 @@
 
     document.getElementById("btnBag").addEventListener("click", openInventory);
     document.getElementById("btnCloseInv").addEventListener("click", closeInventory);
-    invModal.addEventListener("click", (e) => { if (e.target === invModal) closeInventory(); });
-    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) closeSettings(); });
-    levelsModal.addEventListener("click", (e) => { if (e.target === levelsModal) closeLevelsModal(); });
-    storyModal.addEventListener("click", (e) => { if (e.target === storyModal) closeStoryModal(); });
-    shopModal.addEventListener("click", (e) => { if (e.target === shopModal) closeShopModal(); });
-    dialogueModal.addEventListener("click", (e) => { if (e.target === dialogueModal) closeDialogueModal(); });
+    [invModal, settingsModal, levelsModal, storyModal, shopModal, dialogueModal].forEach(m => {
+      m.addEventListener("click", (e) => {
+        if (e.target === m) {
+          m.style.display = "none";
+          if (!inMenu && !hasAnyModalOpen()) paused = false;
+        }
+      });
+    });
 
     window.addEventListener("keydown", (e) => {
       if (e.code === "ArrowLeft" || e.code === "KeyA") input.left = true;
       if (e.code === "ArrowRight" || e.code === "KeyD") input.right = true;
       if (e.code === "ShiftLeft" || e.code === "ShiftRight") input.sprint = true;
       if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); jump(); }
+      if (e.code === "KeyF") useKnife();
       if (e.code === "KeyT") placeSpikeTrap();
       if (e.code === "KeyG") handleGrenadeButton();
-      if (e.code === "KeyF") fireEquippedWeapon();
-      if (e.code === "KeyK") useKnife();
+      if (e.code === "KeyJ" || e.code === "Enter") {
+        if (dialogueModal.style.display === "flex") {
+          e.preventDefault();
+          advanceDialogue();
+        } else {
+          fireEquippedWeapon();
+        }
+      }
       if (e.code === "KeyE") interactChest();
       if (e.code === "KeyI" || e.code === "Tab") {
         e.preventDefault();
@@ -5520,10 +5636,11 @@
       if (e.code === "Escape") {
         if (dialogueModal.style.display === "flex") closeDialogueModal();
         else if (shopModal.style.display === "flex") closeShopModal();
+        else if (storyModal.style.display === "flex") closeStoryModal();
         else if (invModal.style.display === "flex") closeInventory();
         else if (settingsModal.style.display === "flex") closeSettings();
         else if (levelsModal.style.display === "flex") closeLevelsModal();
-        else if (storyModal.style.display === "flex") closeStoryModal();
+        else if (!inMenu) openMenu();
       }
     });
 
@@ -5534,6 +5651,7 @@
     });
 
     loadLevel(0, false);
+    openMenu();
     loop();
   </script>
 </body>
