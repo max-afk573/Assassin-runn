@@ -1,9 +1,9 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.16</title>
+  <title>Assassin-runn — Реворк 0.17</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -62,6 +62,7 @@
     .equipped-badge { color: #fbbf24; }
     .keys-badge { color: #fcd34d; }
     .grenade-badge { color: #fb923c; }
+    .spikes-badge { color: #cbd5e1; }
     .hud-actions {
       display: flex;
       gap: 6px;
@@ -245,6 +246,21 @@
       font-size: 11px;
       font-weight: 800;
     }
+    .btn-throw.aiming {
+      background: #ea580c;
+      border-color: #fde047;
+      box-shadow: 0 0 14px rgba(251, 146, 60, 0.65);
+    }
+    .btn-spikes {
+      height: 54px;
+      padding: 0 11px;
+      border-radius: 14px;
+      background: #1e293b;
+      border: 1.5px solid #94a3b8;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+    }
     .btn-gun {
       width: 72px;
       height: 72px;
@@ -272,7 +288,8 @@
     body.big-pad .btn-knife { width: 76px; height: 76px; }
     body.big-pad .btn-gun { width: 82px; height: 82px; }
     body.big-pad .btn-chest,
-    body.big-pad .btn-throw { height: 54px; padding: 0 14px; }
+    body.big-pad .btn-throw,
+    body.big-pad .btn-spikes { height: 54px; padding: 0 14px; }
 
     .modal-backdrop {
       position: fixed;
@@ -288,7 +305,7 @@
       background: #111520;
       border: 1px solid #475569;
       border-radius: 14px;
-      max-width: 520px;
+      max-width: 540px;
       width: 100%;
       padding: 16px;
       box-shadow: 0 18px 40px rgba(0,0,0,0.65);
@@ -312,62 +329,44 @@
       font-weight: 700;
     }
 
-    .shop-card {
-      background: #0a0d14;
-      border: 1.5px solid #f59e0b;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .shop-top-meta {
+    .shop-meta-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-bottom: 8px;
-    }
-    .shop-item-title {
-      font-size: 19px;
-      font-weight: 800;
-      color: #fde047;
-      margin-bottom: 6px;
-    }
-    .shop-item-desc {
-      font-size: 13px;
-      color: #e2e8f0;
-      line-height: 1.45;
-      margin-bottom: 12px;
-    }
-    .shop-buy-btn {
-      width: 100%;
-      padding: 12px 16px;
+      background: #0a0d14;
+      border: 1px solid #263047;
       border-radius: 10px;
-      border: 1.5px solid #fbbf24;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .shop-offer-card {
+      background: #0a0d14;
+      border: 1.5px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .shop-offer-card:hover { border-color: #fbbf24; }
+    .shop-offer-title { font-size: 16px; font-weight: 800; color: #fde047; }
+    .shop-offer-desc { font-size: 12px; color: #cbd5e1; line-height: 1.4; }
+    .shop-offer-btn {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid #fbbf24;
       background: linear-gradient(180deg, #d97706, #92400e);
       color: #fff;
-      font-size: 15px;
+      font-size: 12px;
       font-weight: 800;
-    }
-    .shop-buy-btn:active { transform: scale(0.99); }
-    .shop-cycle-bar {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .shop-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: #161d2e;
-      border: 1px solid #334155;
-      color: #94a3b8;
-    }
-    .shop-pill.current {
-      border-color: #fbbf24;
-      color: #fde047;
-      background: #2b2110;
     }
 
     .story-box {
@@ -592,6 +591,7 @@
     </div>
     <div>Патроны: <span id="ammo">14</span></div>
     <div class="grenade-badge">💣 <span id="grenadesCount">0</span></div>
+    <div class="spikes-badge">🪤 <span id="spikesCount">0</span></div>
     <div class="keys-badge">🔑 <span id="keysCount">0</span></div>
     <div class="equipped-badge"><span id="equippedName">Пистолет</span></div>
     <div>Очки: <span id="score">0</span></div>
@@ -608,7 +608,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.16</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.17</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -617,7 +617,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.16: на 3-м уровне в первой комнате особняка есть дверь в тёмную торговую лавку!</div>
+  <div class="status-msg" id="msg">Реворк 0.17: свободный выбор в лавке, ручная установка шипов и прицельный бросок гранат!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -628,7 +628,8 @@
     </div>
     <div class="combat-btns">
       <button class="btn-jump" id="btnJump">ПРЫЖОК</button>
-      <button class="btn-throw" id="btnThrow">ГРАНАТА</button>
+      <button class="btn-spikes" id="btnSpikes">ШИПЫ (0)</button>
+      <button class="btn-throw" id="btnThrow">ГРАНАТА (0)</button>
       <button class="btn-knife" id="btnKnife">НОЖ</button>
       <button class="btn-gun" id="btnGun">ПИСТОЛЕТ</button>
     </div>
@@ -637,21 +638,16 @@
   <div class="modal-backdrop" id="shopModal">
     <div class="modal">
       <div class="modal-header">
-        <h3>🛒 ТОРГОВАЯ ЛАВКА</h3>
+        <h3>🛒 ТОРГОВАЯ ЛАВКА — ВЫБОР ТОВАРА</h3>
         <button class="close-btn" id="btnCloseShop">Закрыть</button>
       </div>
-      <div class="shop-card">
-        <div class="shop-top-meta">
-          <span id="shopCycleLabel">Позиция 1 из 4 • Цикл #1</span>
-          <span>Твои очки: <b id="shopScoreVal">0</b></span>
-        </div>
-        <div class="shop-item-title" id="shopItemTitle">АК-46</div>
-        <div class="shop-item-desc" id="shopItemDesc">Автоматический огонь • +18 патронов • добавляется в инвентарь</div>
-        <button class="shop-buy-btn" id="btnBuyShopItem">Купить за 100 очков</button>
+      <div class="shop-meta-bar">
+        <span>Выбери любой товар по своим очкам</span>
+        <span>Очки: <b id="shopScoreVal">0</b></span>
       </div>
-      <div class="shop-cycle-bar" id="shopCycleBar"></div>
+      <div class="shop-grid" id="shopGrid"></div>
       <div class="inv-hint">
-        Товары идут по кругу: <b>АК-46 → Шипы → 2 гранаты → Винтовка</b>, а затем снова с начала. Шипы ставятся прямо под ноги в зале, а гранаты можно кидать кнопкой <b>ГРАНАТА</b> или клавишей <b>G</b>.
+        <b>Шипы</b> добавляются в запас и ставятся вручную (кнопка <b>ШИПЫ</b> / <b>T</b>). <b>Гранаты</b> кидаются прицельно (кнопка <b>ГРАНАТА</b> / <b>G</b> — повторное нажатие бросает в метку).
       </div>
     </div>
   </div>
@@ -684,7 +680,7 @@
       </div>
       <div class="level-list" id="levelButtons"></div>
       <div class="inv-hint">
-        Уровни открываются по очереди: пройди <b>1-й</b>, чтобы открыть <b>2-й</b>, пройди <b>2-й</b> — откроется <b>3-й</b>, и так далее. На 3-м уровне в первой комнате особняка есть дверь в торговую лавку!
+        Уровни открываются по очереди: пройди <b>1-й</b>, чтобы открыть <b>2-й</b>, пройди <b>2-й</b> — откроется <b>3-й</b>, и так далее. На 3-м уровне слева в холле есть дверь в торговую лавку.
       </div>
     </div>
   </div>
@@ -756,6 +752,7 @@
     const staminaFillEl = document.getElementById("staminaFill");
     const ammoEl = document.getElementById("ammo");
     const grenadesCountEl = document.getElementById("grenadesCount");
+    const spikesCountEl = document.getElementById("spikesCount");
     const keysCountEl = document.getElementById("keysCount");
     const invKeysCountEl = document.getElementById("invKeysCount");
     const equippedNameEl = document.getElementById("equippedName");
@@ -765,15 +762,12 @@
     const btnGun = document.getElementById("btnGun");
     const btnSprint = document.getElementById("btnSprint");
     const btnThrow = document.getElementById("btnThrow");
+    const btnSpikes = document.getElementById("btnSpikes");
 
     const startMenu = document.getElementById("startMenu");
     const shopModal = document.getElementById("shopModal");
-    const shopCycleLabelEl = document.getElementById("shopCycleLabel");
     const shopScoreValEl = document.getElementById("shopScoreVal");
-    const shopItemTitleEl = document.getElementById("shopItemTitle");
-    const shopItemDescEl = document.getElementById("shopItemDesc");
-    const btnBuyShopItem = document.getElementById("btnBuyShopItem");
-    const shopCycleBarEl = document.getElementById("shopCycleBar");
+    const shopGridEl = document.getElementById("shopGrid");
 
     const storyModal = document.getElementById("storyModal");
     const storyPageTagEl = document.getElementById("storyPageTag");
@@ -798,34 +792,30 @@
     const GRID_COLS = 4;
     const GRID_ROWS = 2;
 
-    const SHOP_CYCLE_ITEMS = [
+    const SHOP_OFFERS = [
       {
         id: "ak46",
         title: "АК-46",
-        cost: 90,
-        desc: "Автомат с быстрой стрельбой, +18 патронов и добавление АК-46 в инвентарь.",
-        shortPill: "1. АК-46"
+        cost: 120,
+        desc: "Боевой автомат: плотная очередь, отдача, гильзы, +20 патронов."
       },
       {
         id: "spikes",
-        title: "Шипы",
-        cost: 70,
-        desc: "Стальные шипы на полу зала — ранят и отбрасывают бандитов, проходящих сквозь них.",
-        shortPill: "2. Шипы"
+        title: "Шипы (+1 шт.)",
+        cost: 60,
+        desc: "Добавляет 1 ловушку с шипами в запас — ставишь сам в нужном месте."
       },
       {
         id: "grenades2",
         title: "2 гранаты",
-        cost: 80,
-        desc: "Сразу 2 осколочные гранаты для бросков Лео по группе врагов (кнопка ГРАНАТА / G).",
-        shortPill: "3. 2 гранаты"
+        cost: 75,
+        desc: "2 гранаты с прицеливанием траектории и точки падения."
       },
       {
         id: "rifle",
         title: "Винтовка",
-        cost: 110,
-        desc: "Мощная снайперская винтовка (2 урона за выстрел, +12 патронов) в инвентарь.",
-        shortPill: "4. Винтовка"
+        cost: 95,
+        desc: "Дальнобойная винтовка: оптика, пробивной выстрел (2 урона), +14 патронов."
       }
     ];
 
@@ -940,8 +930,8 @@
     const WEAPON_SPECS = {
       pistol: { id: "pistol", name: "Пистолет", shortBtn: "ПИСТОЛЕТ", desc: "Точный выстрел • 1 урон • 1 патрон", widthCells: 1 },
       shotgun: { id: "shotgun", name: "Дробовик", shortBtn: "ДРОБОВИК", desc: "Веер из 5 дробин • мощный урон • 2 патрона", widthCells: 2 },
-      ak46: { id: "ak46", name: "АК-46", shortBtn: "АК-46", desc: "Автомат • быстрый выстрел • 1 урон • 1 патрон", widthCells: 2 },
-      rifle: { id: "rifle", name: "Винтовка", shortBtn: "ВИНТОВКА", desc: "Мощная винтовка • 2 урона • 1 патрон", widthCells: 2 },
+      ak46: { id: "ak46", name: "АК-46", shortBtn: "АК-46", desc: "Штурмовой автомат • плотный темп • 1 урон • 1 патрон", widthCells: 2 },
+      rifle: { id: "rifle", name: "Винтовка", shortBtn: "ВИНТОВКА", desc: "Снайперская винтовка • оптика • 2 урона • 1 патрон", widthCells: 2 },
       knife: { id: "knife", name: "Боевой нож", shortBtn: "НОЖ", desc: "Ближний удар без траты патронов", widthCells: 1 }
     };
 
@@ -965,8 +955,6 @@
     let unlockedLevelIndex = loadUnlockedLevel();
     let currentLevelIndex = 0;
     let inShopRoom = false;
-    let shopCycleIndex = 0;
-    let shopCycleCount = 1;
     let storyPageIndex = 0;
     let inMenu = true;
     let paused = true;
@@ -975,6 +963,10 @@
     let score = 0;
     let keys = 0;
     let playerGrenades = 0;
+    let playerSpikes = 0;
+    let aimingGrenade = false;
+    let grenadeAimX = 240;
+    let grenadeAimY = GROUND_Y;
     let playerGrenadeCooldown = 0;
     let bullets = [];
     let throwables = [];
@@ -1027,23 +1019,36 @@
     }
 
     function renderShopModal() {
-      const item = SHOP_CYCLE_ITEMS[shopCycleIndex % SHOP_CYCLE_ITEMS.length];
-      shopCycleLabelEl.textContent = `Позиция ${(shopCycleIndex % SHOP_CYCLE_ITEMS.length) + 1} из ${SHOP_CYCLE_ITEMS.length} • Цикл #${shopCycleCount}`;
       shopScoreValEl.textContent = score;
-      shopItemTitleEl.textContent = item.title;
-      shopItemDescEl.textContent = item.desc;
-      btnBuyShopItem.textContent = `Купить «${item.title}» за ${item.cost} очков`;
+      shopGridEl.innerHTML = "";
 
-      shopCycleBarEl.innerHTML = "";
-      SHOP_CYCLE_ITEMS.forEach((it, idx) => {
-        const pill = document.createElement("span");
-        pill.className = `shop-pill ${idx === (shopCycleIndex % SHOP_CYCLE_ITEMS.length) ? "current" : ""}`;
-        pill.textContent = it.shortPill;
-        shopCycleBarEl.appendChild(pill);
+      SHOP_OFFERS.forEach(offer => {
+        const card = document.createElement("div");
+        card.className = "shop-offer-card";
+
+        const title = document.createElement("div");
+        title.className = "shop-offer-title";
+        title.textContent = offer.title;
+
+        const desc = document.createElement("div");
+        desc.className = "shop-offer-desc";
+        desc.textContent = offer.desc;
+
+        const btn = document.createElement("button");
+        btn.className = "shop-offer-btn";
+        btn.textContent = `Купить • ${offer.cost} оч.`;
+        btn.onclick = () => buyShopOffer(offer);
+
+        card.appendChild(title);
+        card.appendChild(desc);
+        card.appendChild(btn);
+        shopGridEl.appendChild(card);
       });
     }
 
     function openShopModal() {
+      aimingGrenade = false;
+      btnThrow.classList.remove("aiming");
       paused = true;
       renderShopModal();
       shopModal.style.display = "flex";
@@ -1056,6 +1061,8 @@
 
     function addWeaponToInventory(weaponKey) {
       const existing = inventoryItems.find(it => it.type === weaponKey);
+      equippedFirearm = weaponKey;
+      syncWeaponHud();
       if (existing) return true;
       const spec = WEAPON_SPECS[weaponKey];
       const spot = findFreeCell(spec.widthCells);
@@ -1069,48 +1076,31 @@
           row: spot.row
         });
       }
-      equippedFirearm = weaponKey;
-      syncWeaponHud();
       return Boolean(spot);
     }
 
-    function buyCurrentShopItem() {
-      const item = SHOP_CYCLE_ITEMS[shopCycleIndex % SHOP_CYCLE_ITEMS.length];
-      if (score < item.cost) {
-        setMsg(`Не хватает очков для «${item.title}» (нужно ${item.cost}, у тебя ${score}).`);
-        renderShopModal();
+    function buyShopOffer(offer) {
+      if (score < offer.cost) {
+        setMsg(`Недостаточно очков для «${offer.title}» (${offer.cost} оч., у тебя ${score}).`);
         return;
       }
 
-      score -= item.cost;
+      score -= offer.cost;
 
-      if (item.id === "ak46") {
-        player.ammo += 18;
+      if (offer.id === "ak46") {
+        player.ammo += 20;
         addWeaponToInventory("ak46");
-        setMsg("Куплен АК-46! +18 патронов, оружие экипировано.");
-      } else if (item.id === "spikes") {
-        const placeX = Math.max(220, Math.min(720, player.x + player.facing * 45));
-        spikeTraps.push({
-          x: placeX,
-          y: GROUND_Y,
-          w: 68,
-          cooldown: 0,
-          activeTint: 0
-        });
-        setMsg("Куплены шипы! Они установлены на полу зала — заманивайте бандитов!");
-      } else if (item.id === "grenades2") {
+        setMsg("Куплен АК-46! +20 патронов, оружие экипировано.");
+      } else if (offer.id === "spikes") {
+        playerSpikes += 1;
+        setMsg("Куплены шипы (+1 в запасе)! Жми ШИПЫ или T, чтобы поставить их.");
+      } else if (offer.id === "grenades2") {
         playerGrenades += 2;
-        setMsg("Куплено 2 гранаты! Жми ГРАНАТА или клавишу G для броска.");
-      } else if (item.id === "rifle") {
-        player.ammo += 12;
+        setMsg("Куплено 2 гранаты! Жми ГРАНАТА или G для прицеливания.");
+      } else if (offer.id === "rifle") {
+        player.ammo += 14;
         addWeaponToInventory("rifle");
-        setMsg("Куплена винтовка! +12 патронов, мощный урон 2 ед.");
-      }
-
-      shopCycleIndex += 1;
-      if (shopCycleIndex >= SHOP_CYCLE_ITEMS.length) {
-        shopCycleIndex = 0;
-        shopCycleCount += 1;
+        setMsg("Куплена винтовка! +14 патронов, оптика и 2 урона.");
       }
 
       spawnBurst(player.x, player.y - 30, "#fde047", 12, 1.0);
@@ -1118,8 +1108,30 @@
       renderShopModal();
     }
 
+    function placeSpikeTrap() {
+      if (paused || inShopRoom) return;
+      if (playerSpikes <= 0) {
+        setMsg("Нет шипов в запасе! Купи их в торговой лавке на 3-м уровне.");
+        return;
+      }
+      playerSpikes -= 1;
+      const trapX = Math.max(40, Math.min(canvas.width - 40, player.x + player.facing * 24));
+      spikeTraps.push({
+        x: trapX,
+        y: player.y,
+        w: 64,
+        cooldown: 0,
+        activeTint: 10
+      });
+      spawnBurst(trapX, player.y - 4, "#cbd5e1", 8, 0.7);
+      setMsg("Шипы установлены вручную!");
+      updateHud();
+    }
+
     function enterShopRoom() {
       inShopRoom = true;
+      aimingGrenade = false;
+      btnThrow.classList.remove("aiming");
       player.x = 120;
       player.y = GROUND_Y;
       player.vx = 0;
@@ -1128,7 +1140,7 @@
       player.facing = 1;
       fadeAlpha = 0.75;
       levelLabelEl.textContent = "Ур. 3 • Торговая лавка (Тёмный зал)";
-      setMsg("Подойди к лавке в центре светового луча и нажми СУНДУК / E, чтобы купить товары.");
+      setMsg("Подойди к лавке в центре луча света и нажми СУНДУК / E, чтобы выбрать товар.");
     }
 
     function exitShopRoomToHall() {
@@ -1142,7 +1154,7 @@
       player.facing = 1;
       fadeAlpha = 0.75;
       levelLabelEl.textContent = lvl.name;
-      setMsg("Вышел обратно в холл особняка! Поставленные шипы ждут врагов в зале.");
+      setMsg("Вышел обратно в холл особняка! Ставь шипы (ШИПЫ / T) и кидай гранаты прицельно (ГРАНАТА / G).");
     }
 
     function renderStoryPage() {
@@ -1202,9 +1214,10 @@
       knifeUnlocked = false;
       keys = 0;
       playerGrenades = 0;
+      playerSpikes = 0;
+      aimingGrenade = false;
+      btnThrow.classList.remove("aiming");
       spikeTraps = [];
-      shopCycleIndex = 0;
-      shopCycleCount = 1;
       btnKnife.classList.remove("unlocked");
       inventoryItems = [
         { uid: "shotgun_1", type: "shotgun", label: "🔫 Дробовик", cells: 2, col: 0, row: 0 }
@@ -1224,6 +1237,8 @@
       const safeIndex = Math.max(0, Math.min(unlockedLevelIndex, index));
       currentLevelIndex = safeIndex;
       inShopRoom = false;
+      aimingGrenade = false;
+      btnThrow.classList.remove("aiming");
       const lvl = getCurrentLevel();
 
       player.x = 65;
@@ -1319,7 +1334,7 @@
       shopModal.style.display = "none";
       const lvl = getCurrentLevel();
       setMsg(lvl.id === 2
-        ? "Ур. 3: слева в холле есть дверь в тёмную торговую лавку!"
+        ? "Ур. 3: слева в холле есть дверь в торговую лавку!"
         : `${lvl.name}: берегись гранат и бомб, зачищай охрану и иди вправо!`);
     }
 
@@ -1360,10 +1375,12 @@
       hpEl.textContent = Math.max(0, Math.round(player.hp));
       ammoEl.textContent = player.ammo;
       grenadesCountEl.textContent = playerGrenades;
+      spikesCountEl.textContent = playerSpikes;
       keysCountEl.textContent = keys;
       invKeysCountEl.textContent = keys;
       scoreEl.textContent = score;
-      btnThrow.textContent = `ГРАНАТА (${playerGrenades})`;
+      btnThrow.textContent = aimingGrenade ? "БРОСИТЬ!" : `ГРАНАТА (${playerGrenades})`;
+      btnSpikes.textContent = `ШИПЫ (${playerSpikes})`;
       const pct = Math.max(0, Math.min(100, (player.stamina / player.maxStamina) * 100));
       staminaFillEl.style.width = `${pct}%`;
       staminaFillEl.classList.toggle("exhausted", player.exhausted);
@@ -1612,29 +1629,57 @@
       if (!hitAny) setMsg("Взмах ножом");
     }
 
-    function throwPlayerGrenade() {
+    function computeGrenadeLaunchToTarget(targetX, targetY) {
+      const startX = player.x + player.facing * 14;
+      const startY = player.y - 38;
+      const flightFrames = 34;
+      const vx = (targetX - startX) / flightFrames;
+      const vy = ((targetY - 4) - startY - 0.5 * 0.45 * flightFrames * flightFrames) / flightFrames;
+      return { startX, startY, vx, vy, flightFrames };
+    }
+
+    function handleGrenadeButton() {
       if (paused || playerGrenadeCooldown > 0) return;
       if (playerGrenades <= 0) {
+        aimingGrenade = false;
+        btnThrow.classList.remove("aiming");
         setMsg("Нет гранат! Купи их в торговой лавке на 3-м уровне.");
+        updateHud();
         return;
       }
+
+      if (!aimingGrenade) {
+        aimingGrenade = true;
+        grenadeAimX = Math.max(40, Math.min(canvas.width - 40, player.x + player.facing * 150));
+        grenadeAimY = player.y;
+        btnThrow.classList.add("aiming");
+        setMsg("Прицел включён: двигайся влево/вправо для смещения метки, затем жми БРОСИТЬ!");
+        updateHud();
+        return;
+      }
+
+      // Повторное нажатие — бросок в выбранную точку
+      aimingGrenade = false;
+      btnThrow.classList.remove("aiming");
       playerGrenades -= 1;
       playerGrenadeCooldown = 22;
+
+      const launch = computeGrenadeLaunchToTarget(grenadeAimX, grenadeAimY);
       throwables.push({
         fromPlayer: true,
         kind: "grenade",
-        x: player.x + player.facing * 16,
-        y: player.y - 38,
-        vx: player.facing * 7.6,
-        vy: -6.2,
+        x: launch.startX,
+        y: launch.startY,
+        vx: launch.vx,
+        vy: launch.vy,
         rot: 0,
         vrot: player.facing * 0.28,
-        fuse: 56,
-        maxFuse: 56,
-        radius: 76,
-        damage: 28
+        fuse: launch.flightFrames + 12,
+        maxFuse: launch.flightFrames + 12,
+        radius: 78,
+        damage: 30
       });
-      setMsg("Лео бросил гранату!");
+      setMsg("Граната отправлена точно в цель!");
       updateHud();
     }
 
@@ -1683,22 +1728,24 @@
       if (equippedFirearm === "ak46") {
         if (player.ammo <= 0) { setMsg("Патроны закончились!"); return; }
         player.ammo -= 1;
-        player.gunCooldown = 7;
+        player.gunCooldown = 6;
         muzzleFlash = 3;
-        screenShake = 2.2;
+        screenShake = 2.6;
+        player.vx -= player.facing * 0.65;
         spawnShell(false);
-        alertNearbyGuardsOnNoise(player.x, player.y, 340);
-        const spread = (Math.random() - 0.5) * 0.06;
+        alertNearbyGuardsOnNoise(player.x, player.y, 350);
+        const spread = (Math.random() - 0.5) * 0.045;
         bullets.push({
-          x: player.x + player.facing * 30,
+          x: player.x + player.facing * 32,
           y: player.y - 35,
-          vx: player.facing * 13.2,
-          vy: spread * 13.2,
+          vx: player.facing * 14.5,
+          vy: spread * 14.5,
           dmg: 1,
-          life: 58,
-          isPellet: false
+          life: 62,
+          isPellet: false,
+          isAK: true
         });
-        setMsg("Очередь из АК-46!");
+        setMsg("Очередь АК-46!");
         updateHud();
         return;
       }
@@ -1706,21 +1753,23 @@
       if (equippedFirearm === "rifle") {
         if (player.ammo <= 0) { setMsg("Патроны закончились!"); return; }
         player.ammo -= 1;
-        player.gunCooldown = 22;
-        muzzleFlash = 5;
-        screenShake = 5;
+        player.gunCooldown = 24;
+        muzzleFlash = 6;
+        screenShake = 6.5;
+        player.vx -= player.facing * 2.1;
         spawnShell(false);
-        alertNearbyGuardsOnNoise(player.x, player.y, 360);
+        alertNearbyGuardsOnNoise(player.x, player.y, 380);
         bullets.push({
-          x: player.x + player.facing * 33,
+          x: player.x + player.facing * 36,
           y: player.y - 35,
-          vx: player.facing * 16.5,
+          vx: player.facing * 18.5,
           vy: 0,
           dmg: 2,
-          life: 72,
-          isPellet: true
+          life: 80,
+          isPellet: true,
+          isRifle: true
         });
-        setMsg("Мощный выстрел из винтовки! (2 урона)");
+        setMsg("Выстрел из снайперской винтовки! (2 урона)");
         updateHud();
         return;
       }
@@ -1945,33 +1994,42 @@
 
       updateStamina(moveDir !== 0);
 
-      const curSpeed = player.isSprinting ? player.sprintSpeed : player.walkSpeed;
-      if (moveDir !== 0) {
-        player.facing = moveDir;
-        player.vx = moveDir * curSpeed;
-      } else {
-        player.vx *= 0.72;
-        if (Math.abs(player.vx) < 0.15) player.vx = 0;
-      }
-
-      const prevY = player.y;
-      const minX = 24;
-      const maxX = canvas.width - 24;
-      player.x = Math.max(minX, Math.min(maxX, player.x + player.vx));
-      player.vy += GRAVITY;
-      player.y = Math.min(GROUND_Y, player.y + player.vy);
-
-      player.onGround = false;
-      if (!inShopRoom && player.vy >= 0) {
-        for (const p of lvl.platforms) {
-          if (player.x >= p.x - 8 && player.x <= p.x + p.w + 8 && prevY <= p.y + 6 && player.y >= p.y) {
-            player.y = p.y; player.vy = 0; player.onGround = true; break;
-          }
+      if (aimingGrenade) {
+        if (moveDir !== 0) {
+          grenadeAimX = Math.max(36, Math.min(canvas.width - 36, grenadeAimX + moveDir * 5.2));
+        } else {
+          grenadeAimX = Math.max(36, Math.min(canvas.width - 36, grenadeAimX));
         }
-      } else if (inShopRoom && player.y >= GROUND_Y) {
-        player.y = GROUND_Y;
-        player.vy = 0;
-        player.onGround = true;
+        grenadeAimY = player.onGround ? player.y : GROUND_Y;
+      } else {
+        const curSpeed = player.isSprinting ? player.sprintSpeed : player.walkSpeed;
+        if (moveDir !== 0) {
+          player.facing = moveDir;
+          player.vx = moveDir * curSpeed;
+        } else {
+          player.vx *= 0.72;
+          if (Math.abs(player.vx) < 0.15) player.vx = 0;
+        }
+
+        const prevY = player.y;
+        const minX = 24;
+        const maxX = canvas.width - 24;
+        player.x = Math.max(minX, Math.min(maxX, player.x + player.vx));
+        player.vy += GRAVITY;
+        player.y = Math.min(GROUND_Y, player.y + player.vy);
+
+        player.onGround = false;
+        if (!inShopRoom && player.vy >= 0) {
+          for (const p of lvl.platforms) {
+            if (player.x >= p.x - 8 && player.x <= p.x + p.w + 8 && prevY <= p.y + 6 && player.y >= p.y) {
+              player.y = p.y; player.vy = 0; player.onGround = true; break;
+            }
+          }
+        } else if (inShopRoom && player.y >= GROUND_Y) {
+          player.y = GROUND_Y;
+          player.vy = 0;
+          player.onGround = true;
+        }
       }
 
       if (!inShopRoom) {
@@ -2025,11 +2083,11 @@
               g.hp -= b.dmg;
               g.hurtTimer = 6;
               g.state = "chase";
-              g.x += Math.sign(b.vx) * (b.isPellet ? 22 : 13);
-              spawnBurst(b.x, b.y, b.isPellet ? "#fb923c" : "#fde047", 8, 0.85);
+              g.x += Math.sign(b.vx) * (b.isRifle ? 26 : (b.isPellet ? 22 : 12));
+              spawnBurst(b.x, b.y, b.isRifle ? "#38bdf8" : (b.isPellet ? "#fb923c" : "#fde047"), 8, 0.85);
               removeBullet = true;
               if (g.hp <= 0) { defeatGuard(j); }
-              else { setMsg(b.isPellet ? "Попадание!" : "Точное попадание!"); updateHud(); }
+              else { setMsg(b.isRifle ? "Пробитие из винтовки!" : (b.isAK ? "Попадание из АК-46!" : "Попадание!")); updateHud(); }
               break;
             }
           }
@@ -2076,7 +2134,6 @@
 
       if (inShopRoom) return;
 
-      // Работа шипов по бандитам (только на 3-м уровне, где ставились)
       for (const sp of spikeTraps) {
         if (sp.cooldown > 0) sp.cooldown--;
         if (sp.activeTint > 0) sp.activeTint--;
@@ -2093,25 +2150,23 @@
         if (g.hurtTimer > 0) g.hurtTimer--;
         if (g.throwCooldown > 0) g.throwCooldown--;
 
-        if (currentLevelIndex === 2) {
-          for (const sp of spikeTraps) {
-            if (sp.cooldown <= 0 && Math.abs(g.x - sp.x) < sp.w * 0.52 && Math.abs(g.y - sp.y) < 18) {
-              sp.cooldown = 36;
-              sp.activeTint = 12;
-              g.hp -= 2;
-              g.hurtTimer = 8;
-              g.vx = -g.vx;
-              spawnBurst(g.x, g.y - 8, "#fb7185", 10, 0.9);
-              if (g.hp <= 0) {
-                defeatGuard(gi);
-                break;
-              } else {
-                setMsg("Бандит напоролся на шипы! (-2 HP)");
-              }
+        for (const sp of spikeTraps) {
+          if (sp.cooldown <= 0 && Math.abs(g.x - sp.x) < sp.w * 0.52 && Math.abs(g.y - sp.y) < 18) {
+            sp.cooldown = 36;
+            sp.activeTint = 12;
+            g.hp -= 2;
+            g.hurtTimer = 8;
+            g.vx = -g.vx;
+            spawnBurst(g.x, g.y - 8, "#fb7185", 10, 0.9);
+            if (g.hp <= 0) {
+              defeatGuard(gi);
+              break;
+            } else {
+              setMsg("Бандит напоролся на твои шипы! (-2 HP)");
             }
           }
-          if (!guards[gi]) continue;
         }
+        if (!guards[gi]) continue;
 
         const dx = player.x - g.x;
         const dy = Math.abs(player.y - g.y);
@@ -2211,7 +2266,6 @@
       ctx.fillStyle = "#fde047";
       ctx.fillRect(spotX - 16, 0, 32, 5);
 
-      // Дверь выхода назад в холл
       ctx.save();
       ctx.translate(105, GROUND_Y);
       ctx.fillStyle = "#161114";
@@ -2225,7 +2279,6 @@
       ctx.fillText("В ХОЛЛ", 0, -72);
       ctx.restore();
 
-      // Прилавок торговой лавки
       ctx.save();
       ctx.translate(spotX, GROUND_Y);
       ctx.fillStyle = "#3b1c0e";
@@ -2238,11 +2291,10 @@
       ctx.fillRect(-58, -40, 116, 8);
       ctx.strokeRect(-58, -40, 116, 8);
 
-      const nextItem = SHOP_CYCLE_ITEMS[shopCycleIndex % SHOP_CYCLE_ITEMS.length];
       ctx.fillStyle = "#fde047";
       ctx.font = "bold 11px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(`ЛАВКА • ${nextItem.title}`, 0, -48);
+      ctx.fillText("ТОРГОВАЯ ЛАВКА", 0, -48);
       ctx.restore();
 
       ctx.fillStyle = "#080a0f";
@@ -2252,7 +2304,7 @@
     }
 
     function drawSpikes() {
-      if (currentLevelIndex !== 2 || inShopRoom) return;
+      if (inShopRoom) return;
       for (const sp of spikeTraps) {
         ctx.save();
         ctx.translate(sp.x, sp.y);
@@ -2269,6 +2321,42 @@
         }
         ctx.restore();
       }
+    }
+
+    function drawGrenadeAimOverlay() {
+      if (!aimingGrenade || inShopRoom || paused) return;
+      const launch = computeGrenadeLaunchToTarget(grenadeAimX, grenadeAimY);
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(251, 146, 60, 0.65)";
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      for (let step = 0; step <= launch.flightFrames; step += 3) {
+        const px = launch.startX + launch.vx * step;
+        const py = launch.startY + launch.vy * step + 0.5 * 0.45 * step * step;
+        if (step === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = "#fb923c";
+      ctx.fillStyle = "rgba(251, 146, 60, 0.16)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(grenadeAimX, grenadeAimY - 4, 78, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#fde047";
+      ctx.beginPath();
+      ctx.moveTo(grenadeAimX - 9, grenadeAimY - 4);
+      ctx.lineTo(grenadeAimX + 9, grenadeAimY - 4);
+      ctx.moveTo(grenadeAimX, grenadeAimY - 13);
+      ctx.lineTo(grenadeAimX, grenadeAimY + 5);
+      ctx.stroke();
+      ctx.restore();
     }
 
     function drawBackground() {
@@ -2362,7 +2450,6 @@
           }
         }
 
-        // Дверь в торговую лавку в первой комнате 3-го уровня
         if (lvl.id === 2 && typeof lvl.shopDoorX === "number") {
           ctx.save();
           ctx.translate(lvl.shopDoorX, lvl.shopDoorY);
@@ -2506,45 +2593,118 @@
       }
     }
 
-    function drawDetailedRifleOrAK() {
-      ctx.fillStyle = "#4b2412";
+    function drawDetailedAK46() {
+      // Деревянный приклад с амортизатором
+      ctx.fillStyle = "#6b3216";
       ctx.strokeStyle = "#b45309";
       ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(-6, 3.8);
-      ctx.lineTo(8, 3.2);
-      ctx.lineTo(8, 7.6);
-      ctx.lineTo(-6, 8.8);
+      ctx.moveTo(-7.5, 3.2);
+      ctx.lineTo(7.5, 3.0);
+      ctx.lineTo(7.5, 7.2);
+      ctx.lineTo(-7.5, 9.2);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(-8.5, 3.2, 2.0, 6.0);
+
+      // Пистолетная рукоять
+      ctx.fillStyle = "#4a2210";
+      ctx.beginPath();
+      ctx.moveTo(8.5, 6.2);
+      ctx.lineTo(12.2, 6.2);
+      ctx.lineTo(10.2, 12.6);
+      ctx.lineTo(6.8, 12.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Ствольная коробка
       ctx.fillStyle = "#1e293b";
       ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 1;
-      ctx.fillRect(8, 2.2, 27, 4.4);
-      ctx.strokeRect(8, 2.2, 27, 4.4);
+      ctx.fillRect(7.5, 2.2, 12.5, 4.4);
+      ctx.strokeRect(7.5, 2.2, 12.5, 4.4);
 
-      if (equippedFirearm === "ak46") {
-        ctx.fillStyle = "#334155";
-        ctx.beginPath();
-        ctx.moveTo(15, 6.6);
-        ctx.lineTo(20, 6.6);
-        ctx.lineTo(17, 13.5);
-        ctx.lineTo(12.5, 13);
-        ctx.closePath();
-        ctx.fill();
-      } else {
-        ctx.fillStyle = "#0f172a";
-        ctx.strokeStyle = "#94a3b8";
-        ctx.fillRect(12, -1.2, 14, 3);
-        ctx.strokeRect(12, -1.2, 14, 3);
-      }
+      // Характерный изогнутый магазин АК
+      ctx.fillStyle = "#334155";
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(13.5, 6.6);
+      ctx.lineTo(18.2, 6.6);
+      ctx.quadraticCurveTo(19.5, 11.5, 15.2, 15.8);
+      ctx.lineTo(11.8, 14.5);
+      ctx.quadraticCurveTo(14.8, 10.8, 13.5, 6.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Деревянное цевьё и газовая трубка
+      ctx.fillStyle = "#7c3a18";
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 1;
+      ctx.fillRect(20, 4.2, 9.5, 3.0);
+      ctx.strokeRect(20, 4.2, 9.5, 3.0);
+
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(20, 2.2, 10.5, 1.8);
+
+      // Ствол и дульный компенсатор
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(29.5, 2.8, 6.5, 1.8);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(35.2, 2.1, 2.8, 3.0);
 
       if (muzzleFlash > 0) {
         ctx.fillStyle = "#fde047";
         ctx.beginPath();
-        ctx.arc(37.5, 4.2, 6.5, 0, Math.PI * 2);
+        ctx.arc(40.5, 3.6, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawDetailedRifle() {
+      // Длинное ложе винтовки
+      ctx.fillStyle = "#3f2011";
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-8.5, 3.6);
+      ctx.lineTo(10, 3.4);
+      ctx.lineTo(31, 5.2);
+      ctx.lineTo(31, 7.6);
+      ctx.lineTo(8, 7.2);
+      ctx.lineTo(-8.5, 8.8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Затворная группа и длинный ствол
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.fillRect(8.5, 2.4, 31.5, 2.4);
+      ctx.strokeRect(8.5, 2.4, 31.5, 2.4);
+
+      // Оптический прицел
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.roundRect(11.5, -1.8, 16.5, 3.4, 1.2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(27.2, -1.4, 1.2, 2.6);
+
+      if (muzzleFlash > 0) {
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(42.5, 3.6, 7.5, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -2940,7 +3100,7 @@
       ctx.translate(player.facing * 5, -39 - bob);
       ctx.scale(player.facing, 1);
 
-      const supportHandX = player.knifeTimer > 0 ? 3 : (equippedFirearm === "shotgun" ? 21.5 : 19.5);
+      const supportHandX = player.knifeTimer > 0 ? 3 : (equippedFirearm === "shotgun" ? 21.5 : (equippedFirearm === "ak46" || equippedFirearm === "rifle" ? 22.5 : 19.5));
       const supportHandY = player.knifeTimer > 0 ? 11.5 : (equippedFirearm === "shotgun" ? 8.2 : 6.4);
 
       ctx.strokeStyle = suitColor;
@@ -2977,8 +3137,10 @@
         drawDetailedKnife();
       } else if (equippedFirearm === "shotgun") {
         drawDetailedShotgun();
-      } else if (equippedFirearm === "ak46" || equippedFirearm === "rifle") {
-        drawDetailedRifleOrAK();
+      } else if (equippedFirearm === "ak46") {
+        drawDetailedAK46();
+      } else if (equippedFirearm === "rifle") {
+        drawDetailedRifle();
       } else {
         drawDetailedPistol();
       }
@@ -3227,15 +3389,17 @@
       }
 
       for (const b of bullets) {
-        ctx.strokeStyle = b.isPellet ? "rgba(251, 146, 60, 0.55)" : "rgba(253, 224, 71, 0.55)";
-        ctx.lineWidth = b.isPellet ? 2 : 2.5;
+        ctx.strokeStyle = b.isRifle
+          ? "rgba(56, 189, 248, 0.75)"
+          : (b.isPellet ? "rgba(251, 146, 60, 0.55)" : "rgba(253, 224, 71, 0.55)");
+        ctx.lineWidth = b.isRifle ? 3.2 : (b.isPellet ? 2 : 2.5);
         ctx.beginPath();
         ctx.moveTo(b.x, b.y);
-        ctx.lineTo(b.x - b.vx * 1.4, b.y - b.vy * 1.4);
+        ctx.lineTo(b.x - b.vx * (b.isRifle ? 2.1 : 1.4), b.y - b.vy * (b.isRifle ? 2.1 : 1.4));
         ctx.stroke();
 
-        ctx.fillStyle = b.isPellet ? "#fb923c" : "#fde047";
-        ctx.beginPath(); ctx.arc(b.x, b.y, b.isPellet ? 3.2 : 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = b.isRifle ? "#bae6fd" : (b.isPellet ? "#fb923c" : "#fde047");
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.isRifle ? 3.6 : (b.isPellet ? 3.2 : 2.8), 0, Math.PI * 2); ctx.fill();
       }
 
       drawThrowablesAndExplosions();
@@ -3265,6 +3429,7 @@
       drawRealisticGuards();
       drawFBIOfficerLeo();
       drawBulletsAndEffects();
+      drawGrenadeAimOverlay();
 
       ctx.restore();
 
@@ -3278,7 +3443,6 @@
 
     document.getElementById("btnPlay").addEventListener("click", startGame);
     document.getElementById("btnCloseShop").addEventListener("click", closeShopModal);
-    btnBuyShopItem.addEventListener("click", buyCurrentShopItem);
 
     document.getElementById("btnStory").addEventListener("click", openStoryModal);
     document.getElementById("btnOpenStoryMenu").addEventListener("click", openStoryModal);
@@ -3323,14 +3487,14 @@
     document.getElementById("btnBag").addEventListener("click", openInventory);
     document.getElementById("btnCloseInv").addEventListener("click", closeInventory);
     document.getElementById("btnJump").addEventListener("pointerdown", (e) => { e.preventDefault(); jump(); });
-    btnThrow.addEventListener("pointerdown", (e) => { e.preventDefault(); throwPlayerGrenade(); });
+    btnThrow.addEventListener("pointerdown", (e) => { e.preventDefault(); handleGrenadeButton(); });
+    btnSpikes.addEventListener("pointerdown", (e) => { e.preventDefault(); placeSpikeTrap(); });
     btnKnife.addEventListener("pointerdown", (e) => { e.preventDefault(); useKnife(); });
     btnGun.addEventListener("pointerdown", (e) => { e.preventDefault(); fireEquippedWeapon(); });
     document.getElementById("btnChest").addEventListener("pointerdown", (e) => { e.preventDefault(); interactChest(); });
 
     window.addEventListener("keydown", (e) => {
       if (shopModal.style.display === "flex") {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); buyCurrentShopItem(); }
         if (e.key === "Escape") closeShopModal();
         return;
       }
@@ -3344,7 +3508,8 @@
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "в") input.right = true;
       if (e.key === "Shift") { input.sprint = true; btnSprint.classList.add("active"); }
       if (e.key === "ArrowUp" || e.key === "w" || e.key === "ц" || e.key === " ") jump();
-      if (e.key === "g" || e.key === "п") throwPlayerGrenade();
+      if (e.key === "g" || e.key === "п") handleGrenadeButton();
+      if (e.key === "t" || e.key === "е") placeSpikeTrap();
       if (e.key === "j" || e.key === "о" || e.key === "z" || e.key === "я") useKnife();
       if (e.key === "k" || e.key === "л" || e.key === "x" || e.key === "ч") fireEquippedWeapon();
       if (e.key === "e" || e.key === "у" || e.key === "Enter") interactChest();
@@ -3366,4 +3531,3 @@
   </script>
 </body>
 </html>
-
