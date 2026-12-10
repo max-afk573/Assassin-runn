@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.18.0</title>
+  <title>Assassin-runn — Реворк 0.19.0</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -616,7 +616,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.18.0 (11 уровней)</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.19.0 (Апгрейд Винтовки и АК-46)</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -625,7 +625,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.18.0: 11 уровней — лестница (5), вход в библиотеку (6), библиотека (7–9), выход (10) и коридор (11).</div>
+  <div class="status-msg" id="msg">Реворк 0.19.0: Винтовка усилена (4 урона, пробитие 2 целей), АК-46 ускорен (1.5 урона, быстрый темп).</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -812,7 +812,7 @@
         id: "ak46",
         title: "АК-46",
         cost: 120,
-        desc: "Боевой автомат: плотная очередь, отдача, гильзы, +20 патронов."
+        desc: "Улучшенный автомат: быстрый темп, 1.5 урона, гильзы, +20 патронов."
       },
       {
         id: "spikes",
@@ -830,7 +830,7 @@
         id: "rifle",
         title: "Винтовка",
         cost: 95,
-        desc: "Дальнобойная винтовка: оптика, пробивной выстрел (2 урона), +14 патронов."
+        desc: "Улучшенная винтовка: оптика, 4 урона и пробитие 2 целей, +14 патронов."
       }
     ];
 
@@ -1120,8 +1120,8 @@
     const WEAPON_SPECS = {
       pistol: { id: "pistol", name: "Пистолет", shortBtn: "ПИСТОЛЕТ", desc: "Точный выстрел • 1 урон • 1 патрон", widthCells: 1 },
       shotgun: { id: "shotgun", name: "Дробовик", shortBtn: "ДРОБОВИК", desc: "Веер из 5 дробин • мощный урон • 2 патрона", widthCells: 2 },
-      ak46: { id: "ak46", name: "АК-46", shortBtn: "АК-46", desc: "Штурмовой автомат • плотный темп • 1 урон • 1 патрон", widthCells: 2 },
-      rifle: { id: "rifle", name: "Винтовка", shortBtn: "ВИНТОВКА", desc: "Снайперская винтовка • оптика • 2 урона • 1 патрон", widthCells: 2 },
+      ak46: { id: "ak46", name: "АК-46 (MK-II)", shortBtn: "АК-46", desc: "Улучшенный автомат • быстрый темп • 1.5 урона • 1 патрон", widthCells: 2 },
+      rifle: { id: "rifle", name: "Винтовка (MK-II)", shortBtn: "ВИНТОВКА", desc: "Снайперская винтовка • оптика • 4 урона • пробитие 2 целей", widthCells: 2 },
       knife: { id: "knife", name: "Боевой нож", shortBtn: "НОЖ", desc: "Ближний удар без траты патронов", widthCells: 1 }
     };
 
@@ -1282,7 +1282,7 @@
         inventoryItems.push({
           uid: `${weaponKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           type: weaponKey,
-          label: weaponKey === "ak46" ? "🔫 АК-46" : (weaponKey === "rifle" ? "🎯 Винтовка" : "🔫 Дробовик"),
+          label: weaponKey === "ak46" ? "🔫 АК-46 MK-II" : (weaponKey === "rifle" ? "🎯 Винтовка MK-II" : "🔫 Дробовик"),
           cells: spec.widthCells,
           col: spot.col,
           row: spot.row
@@ -1302,7 +1302,7 @@
       if (offer.id === "ak46") {
         player.ammo += 20;
         addWeaponToInventory("ak46");
-        setMsg("Куплен АК-46! +20 патронов, оружие экипировано.");
+        setMsg("Куплен АК-46 MK-II! Быстрый темп, 1.5 урона и +20 патронов.");
       } else if (offer.id === "spikes") {
         playerSpikes += 1;
         setMsg("Куплены шипы (+1 в запасе)! Жми ШИПЫ или T, чтобы поставить их на текущем уровне.");
@@ -1312,7 +1312,7 @@
       } else if (offer.id === "rifle") {
         player.ammo += 14;
         addWeaponToInventory("rifle");
-        setMsg("Куплена винтовка! +14 патронов, оптика и 2 урона.");
+        setMsg("Куплена винтовка MK-II! 4 урона, пробитие 2 целей и +14 патронов.");
       }
 
       spawnBurst(player.x, player.y - 30, "#fde047", 12, 1.0);
@@ -1683,8 +1683,8 @@
             const labelMap = {
               shotgun: "🔫 Дробовик",
               pistol: "🔫 Пистолет",
-              ak46: "🔫 АК-46",
-              rifle: "🎯 Винтовка"
+              ak46: "🔫 АК-46 MK-II",
+              rifle: "🎯 Винтовка MK-II"
             };
             inventoryItems.push({
               uid: `${previousWeapon}_${Date.now()}`,
@@ -1960,6 +1960,8 @@
             vx: Math.cos(ang) * speed * player.facing,
             vy: Math.sin(ang) * speed,
             dmg: 1,
+            pierce: 1,
+            hitGuardSet: new Set(),
             life: 32,
             isPellet: true
           });
@@ -1972,24 +1974,26 @@
       if (equippedFirearm === "ak46") {
         if (player.ammo <= 0) { setMsg("Патроны закончились!"); return; }
         player.ammo -= 1;
-        player.gunCooldown = 6;
+        player.gunCooldown = 4;
         muzzleFlash = 3;
-        screenShake = 2.6;
+        screenShake = 2.8;
         player.vx -= player.facing * 0.65;
         spawnShell(false);
         alertNearbyGuardsOnNoise(player.x, player.y, 350);
-        const spread = (Math.random() - 0.5) * 0.045;
+        const spread = (Math.random() - 0.5) * 0.032;
         bullets.push({
-          x: player.x + player.facing * 32,
+          x: player.x + player.facing * 33,
           y: player.y - 35,
-          vx: player.facing * 14.5,
-          vy: spread * 14.5,
-          dmg: 1,
-          life: 62,
+          vx: player.facing * 15.8,
+          vy: spread * 15.8,
+          dmg: 1.5,
+          pierce: 1,
+          hitGuardSet: new Set(),
+          life: 64,
           isPellet: false,
           isAK: true
         });
-        setMsg("Очередь АК-46!");
+        setMsg("Очередь АК-46 MK-II! (быстрый темп, 1.5 урона)");
         updateHud();
         return;
       }
@@ -1997,23 +2001,25 @@
       if (equippedFirearm === "rifle") {
         if (player.ammo <= 0) { setMsg("Патроны закончились!"); return; }
         player.ammo -= 1;
-        player.gunCooldown = 24;
+        player.gunCooldown = 20;
         muzzleFlash = 6;
-        screenShake = 6.5;
-        player.vx -= player.facing * 2.1;
+        screenShake = 7.2;
+        player.vx -= player.facing * 2.3;
         spawnShell(false);
         alertNearbyGuardsOnNoise(player.x, player.y, 380);
         bullets.push({
-          x: player.x + player.facing * 36,
+          x: player.x + player.facing * 39,
           y: player.y - 35,
-          vx: player.facing * 18.5,
+          vx: player.facing * 21.0,
           vy: 0,
-          dmg: 2,
-          life: 80,
+          dmg: 4,
+          pierce: 2,
+          hitGuardSet: new Set(),
+          life: 85,
           isPellet: true,
           isRifle: true
         });
-        setMsg("Выстрел из снайперской винтовки! (2 урона)");
+        setMsg("Мощный выстрел из винтовки MK-II! (4 урона, пробитие 2 целей)");
         updateHud();
         return;
       }
@@ -2031,6 +2037,8 @@
         vx: player.facing * 11,
         vy: 0,
         dmg: 1,
+        pierce: 1,
+        hitGuardSet: new Set(),
         life: 65,
         isPellet: false
       });
@@ -2346,16 +2354,25 @@
         if (!removeBullet && !inShopRoom) {
           for (let j = guards.length - 1; j >= 0; j--) {
             const g = guards[j];
-            if (Math.abs(b.x - g.x) < 19 && Math.abs(b.y - (g.y - 28)) < 30) {
+            if (b.hitGuardSet && b.hitGuardSet.has(g)) continue;
+            if (Math.abs(b.x - g.x) < 20 && Math.abs(b.y - (g.y - 28)) < 31) {
+              if (b.hitGuardSet) b.hitGuardSet.add(g);
               g.hp -= b.dmg;
               g.hurtTimer = 6;
               g.state = "chase";
-              g.x = Math.max(g.minX, Math.min(g.maxX, g.x + Math.sign(b.vx) * (b.isRifle ? 14 : 8)));
-              spawnBurst(b.x, b.y, b.isRifle ? "#38bdf8" : (b.isPellet ? "#fb923c" : "#fde047"), 8, 0.85);
-              removeBullet = true;
-              if (g.hp <= 0) { defeatGuard(j); }
-              else { setMsg(b.isRifle ? "Пробитие из винтовки!" : (b.isAK ? "Попадание из АК-46!" : "Попадание!")); updateHud(); }
-              break;
+              g.x = Math.max(g.minX, Math.min(g.maxX, g.x + Math.sign(b.vx) * (b.isRifle ? 16 : 8)));
+              spawnBurst(b.x, b.y, b.isRifle ? "#38bdf8" : (b.isPellet ? "#fb923c" : "#fde047"), b.isRifle ? 12 : 8, b.isRifle ? 1.15 : 0.85);
+              if (g.hp <= 0) {
+                defeatGuard(j);
+              } else {
+                setMsg(b.isRifle ? `Точное попадание винтовки MK-II! (-${b.dmg} HP)` : (b.isAK ? `Попадание из АК-46 MK-II! (-${b.dmg} HP)` : "Попадание!"));
+                updateHud();
+              }
+              b.pierce = (b.pierce || 1) - 1;
+              if (b.pierce <= 0) {
+                removeBullet = true;
+                break;
+              }
             }
           }
         }
@@ -3081,8 +3098,8 @@
     }
 
     function drawDetailedAK46() {
-      ctx.fillStyle = "#6b3216";
-      ctx.strokeStyle = "#b45309";
+      ctx.fillStyle = "#7c3715";
+      ctx.strokeStyle = "#f59e0b";
       ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.moveTo(-7.5, 3.2);
@@ -3107,7 +3124,7 @@
       ctx.stroke();
 
       ctx.fillStyle = "#1e293b";
-      ctx.strokeStyle = "#cbd5e1";
+      ctx.strokeStyle = "#fbbf24";
       ctx.lineWidth = 1;
       ctx.fillRect(7.5, 2.2, 12.5, 4.4);
       ctx.strokeRect(7.5, 2.2, 12.5, 4.4);
@@ -3125,8 +3142,8 @@
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#7c3a18";
-      ctx.strokeStyle = "#d97706";
+      ctx.fillStyle = "#853d18";
+      ctx.strokeStyle = "#fbbf24";
       ctx.lineWidth = 1;
       ctx.fillRect(20, 4.2, 9.5, 3.0);
       ctx.strokeRect(20, 4.2, 9.5, 3.0);
@@ -3135,27 +3152,27 @@
       ctx.fillRect(20, 2.2, 10.5, 1.8);
 
       ctx.fillStyle = "#475569";
-      ctx.fillRect(29.5, 2.8, 6.5, 1.8);
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillRect(35.2, 2.1, 2.8, 3.0);
+      ctx.fillRect(29.5, 2.8, 7.2, 1.8);
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillRect(35.8, 1.8, 3.2, 3.6);
 
       if (muzzleFlash > 0) {
         ctx.fillStyle = "#fde047";
         ctx.beginPath();
-        ctx.arc(40.5, 3.6, 6.5, 0, Math.PI * 2);
+        ctx.arc(41.5, 3.6, 7.0, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
     function drawDetailedRifle() {
       ctx.fillStyle = "#3f2011";
-      ctx.strokeStyle = "#92400e";
+      ctx.strokeStyle = "#d97706";
       ctx.lineWidth = 1.1;
       ctx.beginPath();
       ctx.moveTo(-8.5, 3.6);
       ctx.lineTo(10, 3.4);
-      ctx.lineTo(31, 5.2);
-      ctx.lineTo(31, 7.6);
+      ctx.lineTo(32, 5.2);
+      ctx.lineTo(32, 7.6);
       ctx.lineTo(8, 7.2);
       ctx.lineTo(-8.5, 8.8);
       ctx.closePath();
@@ -3163,26 +3180,30 @@
       ctx.stroke();
 
       ctx.fillStyle = "#1e293b";
-      ctx.strokeStyle = "#e2e8f0";
+      ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 1;
-      ctx.fillRect(8.5, 2.4, 31.5, 2.4);
-      ctx.strokeRect(8.5, 2.4, 31.5, 2.4);
+      ctx.fillRect(8.5, 2.4, 34.0, 2.4);
+      ctx.strokeRect(8.5, 2.4, 34.0, 2.4);
 
       ctx.fillStyle = "#0f172a";
-      ctx.strokeStyle = "#60a5fa";
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.roundRect(11.5, -1.8, 16.5, 3.4, 1.2);
+      ctx.roundRect(11.0, -2.2, 18.5, 3.8, 1.2);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = "#38bdf8";
-      ctx.fillRect(27.2, -1.4, 1.2, 2.6);
+      ctx.fillRect(28.5, -1.8, 1.4, 3.0);
 
       if (muzzleFlash > 0) {
-        ctx.fillStyle = "#fde047";
+        ctx.fillStyle = "#38bdf8";
         ctx.beginPath();
-        ctx.arc(42.5, 3.6, 7.5, 0, Math.PI * 2);
+        ctx.arc(44.5, 3.6, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#e0f2fe";
+        ctx.beginPath();
+        ctx.arc(44.5, 3.6, 4.0, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -3868,16 +3889,16 @@
 
       for (const b of bullets) {
         ctx.strokeStyle = b.isRifle
-          ? "rgba(56, 189, 248, 0.75)"
-          : (b.isPellet ? "rgba(251, 146, 60, 0.55)" : "rgba(253, 224, 71, 0.55)");
-        ctx.lineWidth = b.isRifle ? 3.2 : (b.isPellet ? 2 : 2.5);
+          ? "rgba(56, 189, 248, 0.88)"
+          : (b.isAK ? "rgba(251, 191, 36, 0.72)" : (b.isPellet ? "rgba(251, 146, 60, 0.55)" : "rgba(253, 224, 71, 0.55)"));
+        ctx.lineWidth = b.isRifle ? 4.0 : (b.isAK ? 2.6 : (b.isPellet ? 2 : 2.5));
         ctx.beginPath();
         ctx.moveTo(b.x, b.y);
-        ctx.lineTo(b.x - b.vx * (b.isRifle ? 2.1 : 1.4), b.y - b.vy * (b.isRifle ? 2.1 : 1.4));
+        ctx.lineTo(b.x - b.vx * (b.isRifle ? 2.6 : (b.isAK ? 1.8 : 1.4)), b.y - b.vy * (b.isRifle ? 2.6 : (b.isAK ? 1.8 : 1.4)));
         ctx.stroke();
 
-        ctx.fillStyle = b.isRifle ? "#bae6fd" : (b.isPellet ? "#fb923c" : "#fde047");
-        ctx.beginPath(); ctx.arc(b.x, b.y, b.isRifle ? 3.6 : (b.isPellet ? 3.2 : 2.8), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = b.isRifle ? "#e0f2fe" : (b.isAK ? "#fde047" : (b.isPellet ? "#fb923c" : "#fde047"));
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.isRifle ? 4.2 : (b.isAK ? 3.2 : (b.isPellet ? 3.2 : 2.8)), 0, Math.PI * 2); ctx.fill();
       }
 
       drawThrowablesAndExplosions();
