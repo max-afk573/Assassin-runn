@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.11</title>
+  <title>Assassin-runn — Реворк 0.13</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -530,7 +530,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.11</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.13</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -539,7 +539,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.11: проработаны модели дробовика, пистолета и боевого ножа!</div>
+  <div class="status-msg" id="msg">Реворк 0.13: герой больше не улетает за границы локации!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -583,7 +583,7 @@
       </div>
       <div class="level-list" id="levelButtons"></div>
       <div class="inv-hint">
-        В уровнях <b>Чёрного леса</b> выход происходит естественным уходом за правый край экрана после зачистки охранников. Внутри <b>Особняка</b> переход идёт через дубовые двери зала.
+        В уровнях <b>Чёрного леса</b> выход происходит у правого края экрана после зачистки охранников. Внутри <b>Особняка</b> переход идёт через дубовые двери зала (подойти к двери или нажать СУНДУК).
       </div>
     </div>
   </div>
@@ -1010,8 +1010,8 @@
       storyModal.style.display = "none";
       const lvl = getCurrentLevel();
       setMsg(lvl.zone === "forest"
-        ? `${lvl.name}: убери охрану и иди вправо за край экрана!`
-        : `${lvl.name}: зачисти зал и открой дубовые двери.`);
+        ? `${lvl.name}: убери охрану и иди вправо к краю экрана!`
+        : `${lvl.name}: зачисти зал и проходи в дубовые двери справа.`);
     }
 
     function openMenu() {
@@ -1248,7 +1248,7 @@
       const lvl = getCurrentLevel();
       if (guards.length === 0) {
         setMsg(lvl.zone === "forest"
-          ? "Охрана снята! Иди дальше вправо за край экрана ▶"
+          ? "Охрана снята! Иди дальше вправо к краю экрана ▶"
           : "Зал зачищен! Проходи в дубовые двери справа ▶");
       } else {
         setMsg("Охранник повержен! Выпал ключ 🔑 (+70 очков, +3 патрона)");
@@ -1356,8 +1356,18 @@
 
     function interactChest() {
       if (paused) return;
+      const lvl = getCurrentLevel();
+      if (lvl.zone === "mansion" && guards.length === 0 && Math.abs(player.x - lvl.exitX) < 62 && Math.abs(player.y - lvl.exitY) < 70) {
+        advanceToNextLevel();
+        return;
+      }
+
       const near = chests.find(c => !c.opened && Math.hypot(c.x - player.x, c.y - player.y) < 48);
       if (!near) {
+        if (lvl.zone === "mansion" && guards.length > 0 && Math.abs(player.x - lvl.exitX) < 62) {
+          setMsg("Сначала убери охрану в зале, чтобы открыть двери!");
+          return;
+        }
         setMsg("Подойди ближе к запертому сундуку");
         return;
       }
@@ -1452,10 +1462,12 @@
 
       const prevY = player.y;
       const canExitRight = guards.length === 0;
-      const rightLimit = canExitRight ? canvas.width + 18 : canvas.width - 24;
-      player.x = Math.max(24, Math.min(rightLimit, player.x + player.vx));
+      // Реворк 0.13: строгие границы внутри сцены, чтобы игрок никогда не улетал за локацию
+      const minX = 24;
+      const maxX = canvas.width - 24;
+      player.x = Math.max(minX, Math.min(maxX, player.x + player.vx));
       player.vy += GRAVITY;
-      player.y += player.vy;
+      player.y = Math.min(GROUND_Y, player.y + player.vy);
 
       player.onGround = false;
       if (player.vy >= 0) {
@@ -1467,11 +1479,11 @@
       }
 
       if (canExitRight) {
-        if (lvl.zone === "forest" && player.x > canvas.width - 8) {
+        if (lvl.zone === "forest" && player.x >= canvas.width - 26) {
           advanceToNextLevel();
           return;
         }
-        if (lvl.zone === "mansion" && Math.abs(player.x - lvl.exitX) < 34 && Math.abs(player.y - lvl.exitY) < 55) {
+        if (lvl.zone === "mansion" && Math.abs(player.x - lvl.exitX) < 50 && Math.abs(player.y - lvl.exitY) < 70) {
           advanceToNextLevel();
           return;
         }
@@ -1808,9 +1820,7 @@
       }
     }
 
-    // Реворк 0.11: Детализированные модели дробовика, пистолета и боевого ножа в локальных координатах руки
     function drawDetailedShotgun() {
-      // Деревянный приклад + гребень приклада
       ctx.fillStyle = "#5c2d16";
       ctx.strokeStyle = "#b45309";
       ctx.lineWidth = 1.1;
@@ -1823,7 +1833,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Пистолетная рукоять
       ctx.fillStyle = "#3b1c0e";
       ctx.beginPath();
       ctx.moveTo(6.5, 6.2);
@@ -1834,7 +1843,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Ствольная коробка с окном выброса гильз
       const receiverGrad = ctx.createLinearGradient(0, 2, 0, 7.5);
       receiverGrad.addColorStop(0, "#475569");
       receiverGrad.addColorStop(0.5, "#1e293b");
@@ -1847,7 +1855,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Окно выброса гильз и спусковая скоба
       ctx.fillStyle = "#090d16";
       ctx.fillRect(10.5, 3.3, 4.8, 1.9);
       ctx.strokeStyle = "#64748b";
@@ -1856,7 +1863,6 @@
       ctx.arc(11.8, 8.2, 2.1, 0, Math.PI);
       ctx.stroke();
 
-      // Длинный ствол и подствольный магазин
       ctx.fillStyle = "#1e293b";
       ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 1;
@@ -1866,11 +1872,9 @@
       ctx.fillStyle = "#0f172a";
       ctx.fillRect(18, 4.7, 13.5, 1.8);
 
-      // Мушка на конце ствола
       ctx.fillStyle = "#fbbf24";
       ctx.fillRect(31.2, 0.8, 1.6, 1.6);
 
-      // Ребристое цевьё (в районе x = 18..25, куда ложится вторая рука)
       ctx.fillStyle = "#6b3419";
       ctx.strokeStyle = "#d97706";
       ctx.lineWidth = 1;
@@ -1901,7 +1905,6 @@
     }
 
     function drawDetailedPistol() {
-      // Рукоять пистолета с насечками
       ctx.fillStyle = "#111827";
       ctx.strokeStyle = "#64748b";
       ctx.lineWidth = 1;
@@ -1914,7 +1917,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Насечки на рукояти
       ctx.strokeStyle = "#374151";
       ctx.lineWidth = 0.9;
       for (let ry = 8; ry <= 11.8; ry += 1.3) {
@@ -1924,7 +1926,6 @@
         ctx.stroke();
       }
 
-      // Спусковая скоба и крючок
       ctx.strokeStyle = "#94a3b8";
       ctx.lineWidth = 1.1;
       ctx.beginPath();
@@ -1941,11 +1942,9 @@
       ctx.lineTo(17.5, 8.6);
       ctx.stroke();
 
-      // Рамка под стволом
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(15.5, 5.4, 9.5, 1.3);
 
-      // Массивный затвор-кожух со скосом спереди
       const slideGrad = ctx.createLinearGradient(0, 1.2, 0, 5.8);
       slideGrad.addColorStop(0, "#64748b");
       slideGrad.addColorStop(0.45, "#334155");
@@ -1963,7 +1962,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Окно выброса гильзы и насечки взвода
       ctx.fillStyle = "#090d16";
       ctx.fillRect(16.5, 2.1, 3.8, 1.6);
 
@@ -1976,13 +1974,11 @@
         ctx.stroke();
       }
 
-      // Прицельные мушка и целик
       ctx.fillStyle = "#f8fafc";
       ctx.fillRect(12.2, 0.3, 1.4, 1.2);
       ctx.fillStyle = "#fbbf24";
       ctx.fillRect(24.2, 0.3, 1.5, 1.2);
 
-      // Ствол
       ctx.fillStyle = "#475569";
       ctx.fillRect(26.5, 2.7, 2.2, 1.8);
 
@@ -1999,7 +1995,6 @@
       ctx.translate(13.5, 4.5);
       ctx.rotate(player.knifeTimer > 0 ? -0.35 : -0.18);
 
-      // Рукоять ножа с насечками
       ctx.fillStyle = "#18181b";
       ctx.strokeStyle = "#71717a";
       ctx.lineWidth = 1;
@@ -2017,11 +2012,9 @@
         ctx.stroke();
       }
 
-      // Металлическая гарда (упор для пальцев)
       ctx.fillStyle = "#cbd5e1";
       ctx.fillRect(0.6, -3.5, 2.1, 7);
 
-      // Боевой клинок со скосом к острию (clip-point) и бликом РК
       const bladeGrad = ctx.createLinearGradient(0, -3, 0, 3);
       bladeGrad.addColorStop(0, "#f8fafc");
       bladeGrad.addColorStop(0.55, "#cbd5e1");
@@ -2039,7 +2032,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Дол (кровосток) и яркая режущая кромка
       ctx.strokeStyle = "#475569";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -2138,7 +2130,6 @@
       drawSuitLeg(backHip, backKnee, true);
       drawSuitLeg(frontHip, frontKnee, false);
 
-      // Костюмный пиджак офицера ФБР
       ctx.fillStyle = suitColor;
       ctx.strokeStyle = "#60a5fa";
       ctx.lineWidth = 1.1;
@@ -2153,7 +2144,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Светлая рубашка и галстук спереди
       ctx.fillStyle = shirtColor;
       ctx.beginPath();
       ctx.moveTo(player.facing * 2 - 3.5, -42 - bob);
@@ -2166,7 +2156,6 @@
       ctx.fillStyle = tieColor;
       ctx.fillRect(player.facing * 2 - 1.1, -40 - bob, 2.2, 12);
 
-      // Золотой значок/жетон ФБР на пиджаке
       ctx.fillStyle = "#facc15";
       ctx.strokeStyle = "#92400e";
       ctx.lineWidth = 0.8;
@@ -2180,17 +2169,14 @@
       ctx.textAlign = "center";
       ctx.fillText("FBI", 0, -28 - bob);
 
-      // Ремень с пряжкой
       ctx.fillStyle = "#090d16";
       ctx.fillRect(-6.8, -24.5 - bob, 13.6, 3.2);
       ctx.fillStyle = "#eab308";
       ctx.fillRect(-2, -24.5 - bob, 4, 3.2);
 
-      // Шея
       ctx.fillStyle = skinColor;
       ctx.fillRect(-3.2, -45.5 - bob, 6.4, 4.2);
 
-      // Голова офицера Лео Коулда
       ctx.save();
       ctx.translate(player.facing * 1.2, -51.5 - bob);
 
@@ -2221,7 +2207,6 @@
 
       ctx.restore();
 
-      // Вторая (опорная) рука: держит цевьё дробовика / рамку пистолета
       ctx.save();
       ctx.translate(player.facing * 5, -39 - bob);
       ctx.scale(player.facing, 1);
@@ -2244,7 +2229,6 @@
       ctx.arc(supportHandX, supportHandY, 2.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Ведущая рука + детализированное оружие / нож
       ctx.strokeStyle = suitColor;
       ctx.lineWidth = 5;
       ctx.lineCap = "round";
