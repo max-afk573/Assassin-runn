@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.13</title>
+  <title>Assassin-runn — Реворк 0.14</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -382,6 +382,12 @@
       background: #2b261b;
       color: #fde047;
     }
+    .level-pick-btn.locked-lvl {
+      background: #0d111a;
+      border-color: #262f45;
+      color: #64748b;
+      opacity: 0.72;
+    }
     .setting-row {
       display: flex;
       justify-content: space-between;
@@ -530,7 +536,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.13</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.14</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -539,7 +545,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.13: герой больше не улетает за границы локации!</div>
+  <div class="status-msg" id="msg">Реворк 0.14: уровни открываются последовательно — пройди текущий, чтобы открыть следующий!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -583,7 +589,7 @@
       </div>
       <div class="level-list" id="levelButtons"></div>
       <div class="inv-hint">
-        В уровнях <b>Чёрного леса</b> выход происходит у правого края экрана после зачистки охранников. Внутри <b>Особняка</b> переход идёт через дубовые двери зала (подойти к двери или нажать СУНДУК).
+        Уровни открываются по очереди: пройди <b>1-й</b>, чтобы открыть <b>2-й</b>, пройди <b>2-й</b> — откроется <b>3-й</b>, и так далее. В <b>Чёрном лесу</b> выход у правого края после зачистки, в <b>Особняке</b> — через двери справа.
       </div>
     </div>
   </div>
@@ -644,6 +650,8 @@
       "Эта организация давно терроризировала местных жителей. Все их боялись.",
       "Но теперь... пора положить этому конец."
     ];
+
+    const STORAGE_KEY_UNLOCKED = "assassin_runn_unlocked_level_v1";
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -797,6 +805,24 @@
       knife: { id: "knife", name: "Боевой нож", shortBtn: "НОЖ", desc: "Ближний удар без траты патронов", widthCells: 1 }
     };
 
+    function loadUnlockedLevel() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_UNLOCKED);
+        const parsed = Number(raw);
+        if (Number.isInteger(parsed) && parsed >= 0 && parsed < LEVELS.length) {
+          return parsed;
+        }
+      } catch (_) {}
+      return 0;
+    }
+
+    function saveUnlockedLevel(val) {
+      try {
+        localStorage.setItem(STORAGE_KEY_UNLOCKED, String(val));
+      } catch (_) {}
+    }
+
+    let unlockedLevelIndex = loadUnlockedLevel();
     let currentLevelIndex = 0;
     let storyPageIndex = 0;
     let inMenu = true;
@@ -923,7 +949,8 @@
     }
 
     function loadLevel(index, keepProgress = true) {
-      currentLevelIndex = ((index % LEVELS.length) + LEVELS.length) % LEVELS.length;
+      const safeIndex = Math.max(0, Math.min(unlockedLevelIndex, index));
+      currentLevelIndex = safeIndex;
       const lvl = getCurrentLevel();
 
       player.x = 65;
@@ -986,10 +1013,15 @@
     function renderLevelPicker() {
       levelButtonsEl.innerHTML = "";
       LEVELS.forEach((lvl, idx) => {
+        const isUnlocked = idx <= unlockedLevelIndex;
         const btn = document.createElement("button");
-        btn.className = `level-pick-btn ${idx === currentLevelIndex ? "active-lvl" : ""}`;
-        btn.textContent = lvl.short;
+        btn.className = `level-pick-btn ${idx === currentLevelIndex ? "active-lvl" : ""} ${!isUnlocked ? "locked-lvl" : ""}`;
+        btn.textContent = isUnlocked ? lvl.short : `🔒 ${lvl.short}`;
         btn.onclick = () => {
+          if (!isUnlocked) {
+            setMsg(`Сначала пройди «${LEVELS[idx - 1].short}», чтобы открыть этот уровень!`);
+            return;
+          }
           levelsModal.style.display = "none";
           inMenu = false;
           paused = false;
@@ -1358,7 +1390,7 @@
       if (paused) return;
       const lvl = getCurrentLevel();
       if (lvl.zone === "mansion" && guards.length === 0 && Math.abs(player.x - lvl.exitX) < 62 && Math.abs(player.y - lvl.exitY) < 70) {
-        advanceToNextLevel();
+        completeCurrentLevel();
         return;
       }
 
@@ -1389,12 +1421,22 @@
       updateHud();
     }
 
-    function advanceToNextLevel() {
-      const nextIdx = (currentLevelIndex + 1) % LEVELS.length;
+    // Реворк 0.14: последовательное открытие следующего уровня
+    function completeCurrentLevel() {
       score += 200;
-      const nextLvl = LEVELS[nextIdx];
-      loadLevel(nextIdx, true);
-      setMsg(`+200 очков! Переход в: ${nextLvl.name}`);
+      if (currentLevelIndex < LEVELS.length - 1) {
+        const nextIdx = currentLevelIndex + 1;
+        if (nextIdx > unlockedLevelIndex) {
+          unlockedLevelIndex = nextIdx;
+          saveUnlockedLevel(unlockedLevelIndex);
+        }
+        const nextLvl = LEVELS[nextIdx];
+        loadLevel(nextIdx, true);
+        setMsg(`Уровень пройден! Открыт «${nextLvl.short}» (+200 очков)`);
+      } else {
+        loadLevel(0, true);
+        setMsg("Поздравляем! Все 4 уровня пройдены! +200 очков");
+      }
     }
 
     function updateStamina(isMovingHoriz) {
@@ -1462,7 +1504,6 @@
 
       const prevY = player.y;
       const canExitRight = guards.length === 0;
-      // Реворк 0.13: строгие границы внутри сцены, чтобы игрок никогда не улетал за локацию
       const minX = 24;
       const maxX = canvas.width - 24;
       player.x = Math.max(minX, Math.min(maxX, player.x + player.vx));
@@ -1480,11 +1521,11 @@
 
       if (canExitRight) {
         if (lvl.zone === "forest" && player.x >= canvas.width - 26) {
-          advanceToNextLevel();
+          completeCurrentLevel();
           return;
         }
         if (lvl.zone === "mansion" && Math.abs(player.x - lvl.exitX) < 50 && Math.abs(player.y - lvl.exitY) < 70) {
-          advanceToNextLevel();
+          completeCurrentLevel();
           return;
         }
       }
