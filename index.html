@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.23.0</title>
+  <title>Assassin-runn — Реворк 0.23.1</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -205,10 +205,11 @@
       font-weight: 800;
       letter-spacing: 0.4px;
     }
-    .btn-sprint:active, .btn-sprint.active {
+    .btn-sprint.active {
       background: #0284c7;
-      border-color: #7dd3fc;
+      border-color: #fde047;
       color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
     }
     .btn-jump {
       width: 64px;
@@ -616,7 +617,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.23.0 (Тела в луже крови и физика стекания)</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.23.1 (Бег по нажатию кнопки)</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -625,7 +626,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.23.0: враги падают и остаются лежать в луже крови, а кровь держится на платформе или стекает вниз по краям.</div>
+  <div class="status-msg" id="msg">Реворк 0.23.1: нажми БЕГ один раз, чтобы бежать, и ещё раз — чтобы выключить.</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -1168,6 +1169,7 @@
     let inventoryItems = [];
 
     const input = { left: false, right: false, sprint: false };
+    let sprintToggle = false;
 
     const player = {
       x: 75, y: GROUND_Y, vx: 0, vy: 0,
@@ -1518,6 +1520,8 @@
       playerSpikes = 0;
       aimingGrenade = false;
       btnThrow.classList.remove("aiming");
+      sprintToggle = false;
+      btnSprint.classList.remove("active");
       spikeTraps = [];
       bloodPools = [];
       drippingBlood = [];
@@ -1566,6 +1570,8 @@
       inShopRoom = false;
       aimingGrenade = false;
       btnThrow.classList.remove("aiming");
+      sprintToggle = false;
+      btnSprint.classList.remove("active");
       const lvl = getCurrentLevel();
 
       player.x = 65;
@@ -1676,6 +1682,8 @@
     function openMenu() {
       inMenu = true;
       paused = true;
+      sprintToggle = false;
+      btnSprint.classList.remove("active");
       invModal.style.display = "none";
       settingsModal.style.display = "none";
       levelsModal.style.display = "none";
@@ -1893,7 +1901,11 @@
       const cost = player.isSprinting ? 8 : 3;
       const boost = player.isSprinting && player.stamina >= 3 ? -0.9 : 0;
       player.stamina = Math.max(0, player.stamina - cost);
-      if (player.stamina <= 0) player.exhausted = true;
+      if (player.stamina <= 0) {
+        player.exhausted = true;
+        sprintToggle = false;
+        btnSprint.classList.remove("active");
+      }
       player.vy = player.jumpPower + boost;
       player.onGround = false;
       spawnBurst(player.x, player.y, "#64748b", 6, 0.6);
@@ -2315,13 +2327,24 @@
     }
 
     function updateStamina(isMovingHoriz) {
-      const wantsSprint = input.sprint && isMovingHoriz && !player.exhausted && player.stamina > 1;
+      if (player.exhausted) {
+        sprintToggle = false;
+        btnSprint.classList.remove("active");
+      }
+      if (!isMovingHoriz && Math.abs(player.vx) < 0.25 && sprintToggle && !input.sprint) {
+        sprintToggle = false;
+        btnSprint.classList.remove("active");
+      }
+
+      const wantsSprint = (input.sprint || sprintToggle) && isMovingHoriz && !player.exhausted && player.stamina > 1;
       if (wantsSprint) {
         player.isSprinting = true;
         player.stamina = Math.max(0, player.stamina - 0.78);
         if (player.stamina <= 0) {
           player.exhausted = true;
           player.isSprinting = false;
+          sprintToggle = false;
+          btnSprint.classList.remove("active");
           setMsg("Выносливость на нуле — герой перевёл дыхание");
         }
         if (player.onGround && Math.random() < 0.25) {
@@ -4320,12 +4343,18 @@
       btn.addEventListener("pointerleave", off); btn.addEventListener("pointercancel", off);
     });
 
-    const sprintOn = (e) => { e.preventDefault(); input.sprint = true; btnSprint.classList.add("active"); };
-    const sprintOff = (e) => { e.preventDefault(); input.sprint = false; btnSprint.classList.remove("active"); };
-    btnSprint.addEventListener("pointerdown", sprintOn);
-    btnSprint.addEventListener("pointerup", sprintOff);
-    btnSprint.addEventListener("pointerleave", sprintOff);
-    btnSprint.addEventListener("pointercancel", sprintOff);
+    btnSprint.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (player.exhausted || player.stamina <= 1) {
+        sprintToggle = false;
+        btnSprint.classList.remove("active");
+        setMsg("Недостаточно сил для бега — дай герою перевести дыхание");
+        return;
+      }
+      sprintToggle = !sprintToggle;
+      btnSprint.classList.toggle("active", sprintToggle);
+      setMsg(sprintToggle ? "Бег включён (нажми БЕГ ещё раз, чтобы выключить)" : "Бег выключен");
+    });
 
     document.getElementById("btnBag").addEventListener("click", openInventory);
     document.getElementById("btnCloseInv").addEventListener("click", closeInventory);
@@ -4365,7 +4394,10 @@
     window.addEventListener("keyup", (e) => {
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "ф") input.left = false;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "в") input.right = false;
-      if (e.key === "Shift") { input.sprint = false; btnSprint.classList.remove("active"); }
+      if (e.key === "Shift") {
+        input.sprint = false;
+        btnSprint.classList.toggle("active", sprintToggle);
+      }
     });
 
     renderStoryPage();
@@ -4374,5 +4406,4 @@
   </script>
 </body>
 </html>
-
 
