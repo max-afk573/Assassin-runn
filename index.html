@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.21.0</title>
+  <title>Assassin-runn — Реворк 0.22.0</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -601,7 +601,7 @@
     <div class="grenade-badge">💣 <span id="grenadesCount">0</span></div>
     <div class="spikes-badge">🪤 <span id="spikesCount">0</span></div>
     <div class="keys-badge">🔑 <span id="keysCount">0</span></div>
-    <div class="equipped-badge"><span id="equippedName">Пистолет (MK-III)</span></div>
+    <div class="equipped-badge"><span id="equippedName">Пистолет (MK-II)</span></div>
     <div>Очки: <span id="score">0</span></div>
     <div class="hud-actions">
       <button class="menu-mini-btn" id="btnStory">📖 Сюжет</button>
@@ -616,7 +616,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.21.0 (Пистолет MK-III и Дробовик MK-III)</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.22.0 (Баланс и добивания в стиле RE)</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -625,7 +625,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.21.0: Пистолет MK-III (3.5 урона, пробитие 2) и Дробовик MK-III (7x2.4 урона, пробитие 2).</div>
+  <div class="status-msg" id="msg">Реворк 0.22.0: Пистолет MK-II (1.75 урона) и Дробовик MK-II (6x1.35 урона) + кровь и добивания в стиле RE.</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -726,8 +726,8 @@
       <div class="top-row">
         <div class="equip-slot" id="equipWeaponSlot">
           <div class="equip-label">Активное оружие (перетащи сюда)</div>
-          <div class="equip-value" id="equipSlotTitle">Пистолет (MK-III)</div>
-          <div class="equip-sub" id="equipSlotDesc">3.5 урона • пробитие 2 целей • 1 патрон</div>
+          <div class="equip-value" id="equipSlotTitle">Пистолет (MK-II)</div>
+          <div class="equip-sub" id="equipSlotDesc">1.75 урона • темп 10 кадров • 1 патрон</div>
         </div>
         <div class="key-counter-box">
           <div class="equip-label">Связка ключей</div>
@@ -737,7 +737,7 @@
       </div>
       <div class="inv-grid" id="invGrid"></div>
       <div class="inv-hint">
-        Перетащи оружие (<b>Дробовик MK-III</b>, <b>АК-46 MK-III</b> или <b>Винтовку MK-III</b>) в слот <b>«Активное оружие»</b> (или нажми на него), чтобы сменить пушку.
+        Перетащи оружие (<b>Дробовик MK-II</b>, <b>АК-46 MK-III</b> или <b>Винтовку MK-III</b>) в слот <b>«Активное оружие»</b> (или нажми на него), чтобы сменить пушку.
       </div>
     </div>
   </div>
@@ -1118,8 +1118,8 @@
     ];
 
     const WEAPON_SPECS = {
-      pistol: { id: "pistol", name: "Пистолет (MK-III)", shortBtn: "ПИСТОЛЕТ", desc: "3.5 урона • пробитие 2 целей • 1 патрон", widthCells: 1 },
-      shotgun: { id: "shotgun", name: "Дробовик (MK-III)", shortBtn: "ДРОБОВИК", desc: "7 дробин x 2.4 урона • пробитие 2 • 2 патрона", widthCells: 2 },
+      pistol: { id: "pistol", name: "Пистолет (MK-II)", shortBtn: "ПИСТОЛЕТ", desc: "1.75 урона • темп 10 кадров • 1 патрон", widthCells: 1 },
+      shotgun: { id: "shotgun", name: "Дробовик (MK-II)", shortBtn: "ДРОБОВИК", desc: "6 дробин x 1.35 урона • плотный веер • 2 патрона", widthCells: 2 },
       ak46: { id: "ak46", name: "АК-46 (MK-III)", shortBtn: "АК-46", desc: "Шквальный автомат • 2.5 урона • пробитие 2 целей • темп 2 кадра", widthCells: 2 },
       rifle: { id: "rifle", name: "Винтовка (MK-III)", shortBtn: "ВИНТОВКА", desc: "Тяжёлая винтовка • 7 урона • пробитие 4 целей • сверхскорость", widthCells: 2 },
       knife: { id: "knife", name: "Боевой нож", shortBtn: "НОЖ", desc: "Ближний удар без траты патронов", widthCells: 1 }
@@ -1150,6 +1150,8 @@
     let explosions = [];
     let spikeTraps = [];
     let guards = [];
+    let dyingGuards = [];
+    let bloodStains = [];
     let chests = [];
     let droppedKeys = [];
     let particles = [];
@@ -1157,6 +1159,7 @@
     let ambientMotes = [];
     let muzzleFlash = 0;
     let screenShake = 0;
+    let hitstopFrames = 0;
     let fadeAlpha = 0;
     let animTime = 0;
     let knifeUnlocked = false;
@@ -1282,7 +1285,7 @@
         inventoryItems.push({
           uid: `${weaponKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           type: weaponKey,
-          label: weaponKey === "ak46" ? "🔫 АК-46 MK-III" : (weaponKey === "rifle" ? "🎯 Винтовка MK-III" : "🔫 Дробовик MK-III"),
+          label: weaponKey === "ak46" ? "🔫 АК-46 MK-III" : (weaponKey === "rifle" ? "🎯 Винтовка MK-III" : "🔫 Дробовик MK-II"),
           cells: spec.widthCells,
           col: spot.col,
           row: spot.row
@@ -1424,6 +1427,46 @@
       }
     }
 
+    function addBloodStain(x, floorY, spreadX = 16, size = 10) {
+      bloodStains.push({
+        levelIndex: currentLevelIndex,
+        x: Math.max(18, Math.min(canvas.width - 18, x + (Math.random() - 0.5) * spreadX)),
+        y: floorY,
+        rx: size * (0.75 + Math.random() * 0.75),
+        ry: Math.max(2.2, size * 0.24),
+        alpha: 0.78 + Math.random() * 0.18
+      });
+      if (bloodStains.length > 90) {
+        bloodStains.shift();
+      }
+    }
+
+    function spawnREBloodSplatter(x, y, floorY, dirX = 0, intensity = 1, isExecution = false) {
+      const dropCount = isExecution ? 26 : Math.round(10 * intensity);
+      const colors = ["#991b1b", "#dc2626", "#7f1d1d", "#e11d48"];
+
+      for (let i = 0; i < dropCount; i++) {
+        const baseAng = dirX !== 0
+          ? (dirX > 0 ? -0.45 : Math.PI - 0.45) + (Math.random() - 0.5) * 1.45
+          : -Math.PI * 0.5 + (Math.random() - 0.5) * 2.3;
+        const spd = (isExecution ? 2.4 : 1.4) + Math.random() * (isExecution ? 5.2 : 3.2) * intensity;
+        particles.push({
+          x: x + (Math.random() - 0.5) * 10,
+          y: y + (Math.random() - 0.5) * 14,
+          vx: Math.cos(baseAng) * spd,
+          vy: Math.sin(baseAng) * spd - (isExecution ? 1.6 : 0.7),
+          life: 22 + Math.floor(Math.random() * 16),
+          maxLife: 38,
+          color: colors[i % colors.length],
+          size: (isExecution ? 2.8 : 2.0) + Math.random() * (isExecution ? 3.2 : 2.2),
+          isBlood: true,
+          floorY
+        });
+      }
+
+      addBloodStain(x + dirX * (isExecution ? 18 : 10), floorY, isExecution ? 34 : 18, isExecution ? 18 : 10);
+    }
+
     function resetInventory() {
       equippedFirearm = "pistol";
       knifeUnlocked = false;
@@ -1433,9 +1476,11 @@
       aimingGrenade = false;
       btnThrow.classList.remove("aiming");
       spikeTraps = [];
+      bloodStains = [];
+      dyingGuards = [];
       btnKnife.classList.remove("unlocked");
       inventoryItems = [
-        { uid: "shotgun_1", type: "shotgun", label: "🔫 Дробовик MK-III", cells: 2, col: 0, row: 0 }
+        { uid: "shotgun_1", type: "shotgun", label: "🔫 Дробовик MK-II", cells: 2, col: 0, row: 0 }
       ];
       syncWeaponHud();
     }
@@ -1502,6 +1547,7 @@
       bullets = [];
       throwables = [];
       explosions = [];
+      dyingGuards = [];
       droppedKeys = [];
       particles = [];
       shells = [];
@@ -1681,8 +1727,8 @@
           const spot = findFreeCell(prevSpec.widthCells);
           if (spot) {
             const labelMap = {
-              shotgun: "🔫 Дробовик MK-III",
-              pistol: "🔫 Пистолет MK-III",
+              shotgun: "🔫 Дробовик MK-II",
+              pistol: "🔫 Пистолет MK-II",
               ak46: "🔫 АК-46 MK-III",
               rifle: "🎯 Винтовка MK-III"
             };
@@ -1817,21 +1863,38 @@
       });
     }
 
-    function defeatGuard(index) {
+    function triggerREExecution(g, dirX = 0) {
+      hitstopFrames = 3;
+      screenShake = Math.max(screenShake, 7.5);
+      spawnREBloodSplatter(g.x, g.y - 28, g.y, dirX || g.facing || 1, 1.35, true);
+      spawnBurst(g.x, g.y - 26, "#ef4444", 12, 1.15);
+
+      dyingGuards.push({
+        x: g.x,
+        y: g.y,
+        vx: (dirX || g.facing || 1) * 1.4,
+        fallAngle: 0,
+        targetAngle: (dirX || g.facing || 1) * (Math.PI * 0.46),
+        life: 26,
+        maxLife: 26,
+        keyDropped: false
+      });
+    }
+
+    function defeatGuard(index, dirX = 0) {
       const g = guards[index];
-      spawnBurst(g.x, g.y - 28, "#fb7185", 16, 1.2);
       guards.splice(index, 1);
+      triggerREExecution(g, dirX);
       score += SCORE_REWARDS.guardKill;
       player.ammo += 3;
-      dropKeyAt(g.x, g.y);
 
       const lvl = getCurrentLevel();
       if (guards.length === 0) {
         setMsg(lvl.zone === "forest"
-          ? `Охрана снята! Иди дальше вправо к краю экрана ▶ (+${SCORE_REWARDS.guardKill} оч.)`
-          : `Зал зачищен! Проходи к выходу справа ▶ (+${SCORE_REWARDS.guardKill} оч.)`);
+          ? `Добивание! Охрана снята — иди вправо к краю экрана ▶ (+${SCORE_REWARDS.guardKill} оч.)`
+          : `Добивание! Зал зачищен — проходи к выходу справа ▶ (+${SCORE_REWARDS.guardKill} оч.)`);
       } else {
-        setMsg(`Охранник повержен! Выпал ключ 🔑 (+${SCORE_REWARDS.guardKill} оч., +3 патрона)`);
+        setMsg(`Добивание в стиле RE! Выпал ключ 🔑 (+${SCORE_REWARDS.guardKill} оч., +3 патрона)`);
       }
       updateHud();
     }
@@ -1862,11 +1925,11 @@
           g.state = "chase";
           g.x = Math.max(g.minX, Math.min(g.maxX, g.x + player.facing * 18));
           hitAny = true;
-          spawnBurst(g.x, g.y - 28, "#f43f5e", 10, 0.9);
+          spawnREBloodSplatter(g.x, g.y - 28, g.y, player.facing, 1.1, false);
           if (g.hp <= 0) {
-            defeatGuard(i);
+            defeatGuard(i, player.facing);
           } else {
-            setMsg("Нож нанёс 2 урона!");
+            setMsg("Удар ножом — брызнула кровь! (-2 HP)");
             updateHud();
           }
         }
@@ -1944,30 +2007,30 @@
       if (paused || player.gunCooldown > 0) return;
 
       if (equippedFirearm === "shotgun") {
-        if (player.ammo < 2) { setMsg("Для дробовика MK-III нужно минимум 2 патрона!"); return; }
+        if (player.ammo < 2) { setMsg("Для дробовика MK-II нужно минимум 2 патрона!"); return; }
         player.ammo -= 2;
-        player.gunCooldown = 18;
+        player.gunCooldown = 22;
         muzzleFlash = 7;
-        screenShake = 8.5;
-        player.vx -= player.facing * 3.1;
+        screenShake = 7.0;
+        player.vx -= player.facing * 2.6;
         spawnShell(true);
         alertNearbyGuardsOnNoise(player.x, player.y, 350);
-        for (const ang of [-0.18, -0.12, -0.06, 0, 0.06, 0.12, 0.18]) {
-          const speed = 12.2 + (Math.random() - 0.5) * 1.4;
+        for (const ang of [-0.15, -0.09, -0.03, 0.03, 0.09, 0.15]) {
+          const speed = 11.8 + (Math.random() - 0.5) * 1.2;
           bullets.push({
             x: player.x + player.facing * 33,
             y: player.y - 35,
             vx: Math.cos(ang) * speed * player.facing,
             vy: Math.sin(ang) * speed,
-            dmg: 2.4,
-            pierce: 2,
+            dmg: 1.35,
+            pierce: 1,
             hitGuardSet: new Set(),
-            life: 38,
+            life: 36,
             isPellet: true,
-            isShotgunMK3: true
+            isShotgunMK2: true
           });
         }
-        setMsg("БАБАХ! Сокрушительный залп Дробовика MK-III (7x2.4 урона, пробитие 2)!");
+        setMsg("Выстрел Дробовика MK-II! (6x1.35 урона, плотный веер)");
         updateHud();
         return;
       }
@@ -2027,25 +2090,25 @@
 
       if (player.ammo <= 0) { setMsg("Патроны закончились! Убери охранника ножом"); return; }
       player.ammo -= 1;
-      player.gunCooldown = 8;
+      player.gunCooldown = 10;
       muzzleFlash = 5;
-      screenShake = 4.2;
-      player.vx -= player.facing * 1.1;
+      screenShake = 3.2;
+      player.vx -= player.facing * 0.85;
       spawnShell(false);
       alertNearbyGuardsOnNoise(player.x, player.y, 280);
       bullets.push({
         x: player.x + player.facing * 30,
         y: player.y - 35,
-        vx: player.facing * 16.5,
+        vx: player.facing * 15.0,
         vy: 0,
-        dmg: 3.5,
-        pierce: 2,
+        dmg: 1.75,
+        pierce: 1,
         hitGuardSet: new Set(),
-        life: 75,
+        life: 72,
         isPellet: false,
-        isPistolMK3: true
+        isPistolMK2: true
       });
-      setMsg("Мощный выстрел Пистолета MK-III! (3.5 урона, пробитие 2 целей)");
+      setMsg("Выстрел Пистолета MK-II! (1.75 урона, темп 10 кадров)");
       updateHud();
     }
 
@@ -2114,10 +2177,12 @@
       for (let i = guards.length - 1; i >= 0; i--) {
         const g = guards[i];
         if (Math.hypot(g.x - ex.x, (g.y - 24) - ex.y) <= ex.radius * 0.95) {
+          const blastDir = g.x >= ex.x ? 1 : -1;
           g.hp -= ex.fromPlayer ? 3 : 2;
           g.hurtTimer = 7;
+          spawnREBloodSplatter(g.x, g.y - 26, g.y, blastDir, 1.2, false);
           if (g.hp <= 0) {
-            defeatGuard(i);
+            defeatGuard(i, blastDir);
           }
         }
       }
@@ -2251,6 +2316,11 @@
 
       if (paused || inMenu) return;
 
+      if (hitstopFrames > 0) {
+        hitstopFrames--;
+        return;
+      }
+
       const lvl = getCurrentLevel();
 
       if (player.knifeTimer > 0) player.knifeTimer--;
@@ -2311,7 +2381,7 @@
       syncInteractButtonLabel();
 
       if (!inShopRoom) {
-        const canExitRight = guards.length === 0;
+        const canExitRight = guards.length === 0 && dyingGuards.length === 0;
         if (canExitRight) {
           if (lvl.zone === "forest" && player.x >= canvas.width - 26) {
             completeCurrentLevel();
@@ -2326,8 +2396,33 @@
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
-        pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.14; pt.life--;
+        const prevY = pt.y;
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += pt.isBlood ? 0.24 : 0.14;
+        pt.life--;
+        if (pt.isBlood && typeof pt.floorY === "number" && prevY <= pt.floorY && pt.y >= pt.floorY) {
+          addBloodStain(pt.x, pt.floorY, 6, pt.size * 1.6);
+          particles.splice(i, 1);
+          continue;
+        }
         if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = dyingGuards.length - 1; i >= 0; i--) {
+        const dg = dyingGuards[i];
+        dg.x = Math.max(24, Math.min(canvas.width - 24, dg.x + dg.vx));
+        dg.vx *= 0.86;
+        dg.fallAngle += (dg.targetAngle - dg.fallAngle) * 0.26;
+        dg.life--;
+        if (!dg.keyDropped && dg.life <= 10) {
+          dg.keyDropped = true;
+          dropKeyAt(dg.x, dg.y);
+          addBloodStain(dg.x, dg.y, 20, 16);
+        }
+        if (dg.life <= 0) {
+          dyingGuards.splice(i, 1);
+        }
       }
 
       for (let i = shells.length - 1; i >= 0; i--) {
@@ -2360,27 +2455,29 @@
             if (b.hitGuardSet && b.hitGuardSet.has(g)) continue;
             if (Math.abs(b.x - g.x) < 22 && Math.abs(b.y - (g.y - 28)) < 32) {
               if (b.hitGuardSet) b.hitGuardSet.add(g);
+              const shotDir = Math.sign(b.vx) || player.facing;
               g.hp -= b.dmg;
               g.hurtTimer = 7;
               g.state = "chase";
-              g.x = Math.max(g.minX, Math.min(g.maxX, g.x + Math.sign(b.vx) * (b.isRifle ? 20 : (b.isShotgunMK3 ? 16 : (b.isAK || b.isPistolMK3 ? 12 : 8)))));
-              spawnBurst(
+              g.x = Math.max(g.minX, Math.min(g.maxX, g.x + shotDir * (b.isRifle ? 18 : (b.isShotgunMK2 ? 12 : (b.isAK || b.isPistolMK2 ? 9 : 7)))));
+              spawnREBloodSplatter(
                 b.x,
                 b.y,
-                b.isRifle ? "#38bdf8" : (b.isAK ? "#fbbf24" : (b.isPistolMK3 ? "#e2e8f0" : (b.isPellet ? "#fb923c" : "#fde047"))),
-                b.isRifle ? 16 : (b.isShotgunMK3 ? 13 : (b.isAK || b.isPistolMK3 ? 11 : 8)),
-                b.isRifle ? 1.35 : (b.isShotgunMK3 || b.isPistolMK3 ? 1.2 : (b.isAK ? 1.05 : 0.85))
+                g.y,
+                shotDir,
+                b.isRifle ? 1.35 : (b.isShotgunMK2 || b.isPistolMK2 ? 1.05 : 0.95),
+                false
               );
               if (g.hp <= 0) {
-                defeatGuard(j);
+                defeatGuard(j, shotDir);
               } else {
                 setMsg(
                   b.isRifle
-                    ? `Удар винтовки MK-III! (-${b.dmg} HP, пробитие до 4 целей)`
-                    : (b.isShotgunMK3
-                      ? `Дробь MK-III! (-${b.dmg} HP, пробитие до 2 целей)`
-                      : (b.isPistolMK3
-                        ? `Попадание Пистолета MK-III! (-${b.dmg} HP, пробитие до 2 целей)`
+                    ? `Попадание винтовки MK-III! (-${b.dmg} HP)`
+                    : (b.isShotgunMK2
+                      ? `Дробь MK-II! (-${b.dmg} HP)`
+                      : (b.isPistolMK2
+                        ? `Попадание Пистолета MK-II! (-${b.dmg} HP)`
                         : (b.isAK ? `Попадание из АК-46 MK-III! (-${b.dmg} HP)` : "Попадание!")))
                 );
                 updateHud();
@@ -2458,13 +2555,14 @@
           if (sp.cooldown <= 0 && Math.abs(g.x - sp.x) < sp.w * 0.52 && Math.abs(g.y - sp.y) < 18) {
             sp.cooldown = 36;
             sp.activeTint = 12;
+            const trapDir = g.vx >= 0 ? 1 : -1;
             g.hp -= 2;
             g.hurtTimer = 8;
             g.vx = -g.vx;
             g.facing = g.vx >= 0 ? 1 : -1;
-            spawnBurst(g.x, g.y - 8, "#fb7185", 10, 0.9);
+            spawnREBloodSplatter(g.x, g.y - 12, g.y, trapDir, 1.1, false);
             if (g.hp <= 0) {
-              defeatGuard(gi);
+              defeatGuard(gi, trapDir);
               break;
             } else {
               setMsg("Бандит напоролся на твои шипы! (-2 HP)");
@@ -2489,7 +2587,7 @@
               screenShake = 5;
               g.hitCooldown = 42;
               player.vx = (dx < 0 ? -1 : 1) * 5.4;
-              spawnBurst(player.x, player.y - 28, "#ef4444", 10, 0.9);
+              spawnREBloodSplatter(player.x, player.y - 28, player.y, dx < 0 ? -1 : 1, 0.9, false);
               setMsg(`Охранник провёл удар! -${guardDmg} HP`);
               updateHud();
               if (player.hp <= 0) {
@@ -2623,6 +2721,51 @@
       ctx.fillRect(0, GROUND_Y, canvas.width, 4);
     }
 
+    function drawBloodStains() {
+      if (inShopRoom) return;
+      for (const st of bloodStains) {
+        if (st.levelIndex !== currentLevelIndex) continue;
+        ctx.save();
+        ctx.fillStyle = `rgba(127, 29, 29, ${st.alpha})`;
+        ctx.beginPath();
+        ctx.ellipse(st.x, st.y, st.rx, st.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawDyingGuards() {
+      if (inShopRoom) return;
+      for (const dg of dyingGuards) {
+        const alpha = Math.max(0, Math.min(1, dg.life / dg.maxLife));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(dg.x, dg.y - 4);
+        ctx.rotate(dg.fallAngle);
+
+        ctx.fillStyle = "rgba(220, 38, 38, 0.25)";
+        ctx.beginPath();
+        ctx.arc(0, -28, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#3f0c14";
+        ctx.fillRect(-6, -24, 12, 22);
+        ctx.fillRect(-10, -42, 20, 18);
+
+        ctx.fillStyle = "#450a0a";
+        ctx.beginPath();
+        ctx.ellipse(0, -50, 7, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(0, -34, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+
     function drawSpikes() {
       if (inShopRoom) return;
       for (const sp of spikeTraps) {
@@ -2743,7 +2886,7 @@
           }
         }
 
-        const unlockedExit = guards.length === 0;
+        const unlockedExit = guards.length === 0 && dyingGuards.length === 0;
         ctx.save();
         ctx.translate(lvl.exitX, lvl.exitY);
         ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "#1c1015";
@@ -2814,7 +2957,7 @@
           }
         }
 
-        const unlockedExit = guards.length === 0;
+        const unlockedExit = guards.length === 0 && dyingGuards.length === 0;
         ctx.save();
         ctx.translate(lvl.exitX, lvl.exitY);
         ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "#24130a";
@@ -2874,7 +3017,7 @@
           }
         }
 
-        const unlockedExit = guards.length === 0;
+        const unlockedExit = guards.length === 0 && dyingGuards.length === 0;
         ctx.save();
         ctx.translate(lvl.exitX, lvl.exitY);
         ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "#1c1324";
@@ -2989,7 +3132,7 @@
           ctx.restore();
         }
 
-        const unlockedExit = guards.length === 0;
+        const unlockedExit = guards.length === 0 && dyingGuards.length === 0;
         ctx.save();
         ctx.translate(lvl.exitX, lvl.exitY);
         ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "#1c1015";
@@ -3087,7 +3230,7 @@
           }
         }
 
-        const unlockedExit = guards.length === 0;
+        const unlockedExit = guards.length === 0 && dyingGuards.length === 0;
         const edgeGlow = ctx.createLinearGradient(730, 0, 800, 0);
         edgeGlow.addColorStop(0, "rgba(74, 222, 128, 0)");
         edgeGlow.addColorStop(1, unlockedExit ? "rgba(74, 222, 128, 0.24)" : "rgba(148, 163, 184, 0.05)");
@@ -3911,15 +4054,15 @@
       for (const b of bullets) {
         ctx.strokeStyle = b.isRifle
           ? "rgba(56, 189, 248, 0.95)"
-          : (b.isAK ? "rgba(251, 191, 36, 0.85)" : (b.isPistolMK3 ? "rgba(226, 232, 240, 0.92)" : (b.isShotgunMK3 ? "rgba(251, 146, 60, 0.88)" : (b.isPellet ? "rgba(251, 146, 60, 0.55)" : "rgba(253, 224, 71, 0.55)"))));
-        ctx.lineWidth = b.isRifle ? 4.8 : (b.isAK ? 3.2 : (b.isPistolMK3 ? 3.4 : (b.isShotgunMK3 ? 2.6 : (b.isPellet ? 2 : 2.5))));
+          : (b.isAK ? "rgba(251, 191, 36, 0.85)" : (b.isPistolMK2 ? "rgba(226, 232, 240, 0.9)" : (b.isShotgunMK2 ? "rgba(251, 146, 60, 0.85)" : (b.isPellet ? "rgba(251, 146, 60, 0.55)" : "rgba(253, 224, 71, 0.55)"))));
+        ctx.lineWidth = b.isRifle ? 4.8 : (b.isAK ? 3.2 : (b.isPistolMK2 ? 3.0 : (b.isShotgunMK2 ? 2.4 : (b.isPellet ? 2 : 2.5))));
         ctx.beginPath();
         ctx.moveTo(b.x, b.y);
-        ctx.lineTo(b.x - b.vx * (b.isRifle ? 3.2 : (b.isAK || b.isPistolMK3 ? 2.2 : (b.isShotgunMK3 ? 1.8 : 1.4))), b.y - b.vy * (b.isRifle ? 3.2 : (b.isAK || b.isPistolMK3 ? 2.2 : (b.isShotgunMK3 ? 1.8 : 1.4))));
+        ctx.lineTo(b.x - b.vx * (b.isRifle ? 3.2 : (b.isAK || b.isPistolMK2 ? 2.0 : (b.isShotgunMK2 ? 1.6 : 1.4))), b.y - b.vy * (b.isRifle ? 3.2 : (b.isAK || b.isPistolMK2 ? 2.0 : (b.isShotgunMK2 ? 1.6 : 1.4))));
         ctx.stroke();
 
-        ctx.fillStyle = b.isRifle ? "#e0f2fe" : (b.isAK ? "#fde047" : (b.isPistolMK3 ? "#ffffff" : (b.isPellet ? "#fb923c" : "#fde047")));
-        ctx.beginPath(); ctx.arc(b.x, b.y, b.isRifle ? 4.8 : (b.isAK ? 3.6 : (b.isPistolMK3 ? 4.0 : (b.isPellet ? 3.2 : 2.8))), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = b.isRifle ? "#e0f2fe" : (b.isAK ? "#fde047" : (b.isPistolMK2 ? "#ffffff" : (b.isPellet ? "#fb923c" : "#fde047")));
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.isRifle ? 4.8 : (b.isAK ? 3.6 : (b.isPistolMK2 ? 3.5 : (b.isPellet ? 3.0 : 2.8))), 0, Math.PI * 2); ctx.fill();
       }
 
       drawThrowablesAndExplosions();
@@ -3943,9 +4086,11 @@
       }
 
       drawBackground();
+      drawBloodStains();
       drawSpikes();
       drawChests();
       drawDroppedKeys();
+      drawDyingGuards();
       drawRealisticGuards();
       drawFBIOfficerLeo();
       drawBulletsAndEffects();
@@ -4051,6 +4196,4 @@
   </script>
 </body>
 </html>
-
-
 
