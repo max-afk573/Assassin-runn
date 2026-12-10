@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.8</title>
+  <title>Assassin-runn — Реворк 0.9</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -299,7 +299,6 @@
       font-weight: 700;
     }
 
-    /* Книжное окно сюжета */
     .story-box {
       background: linear-gradient(160deg, #161018, #0c101b);
       border: 1px solid #4c3b52;
@@ -531,7 +530,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Кроуз-Хилл • «Красная луна» • Реворк 0.8</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.9</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -540,7 +539,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.8: нажми «Сюжет», чтобы прочитать досье о Лео Коулде и «Красной луне».</div>
+  <div class="status-msg" id="msg">Реворк 0.9: Лео Коулд в костюме офицера ФБР (рубашка, галстук, пиджак и жетон FBI)!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -556,7 +555,6 @@
     </div>
   </div>
 
-  <!-- Многостраничное окно сюжета -->
   <div class="modal-backdrop" id="storyModal">
     <div class="modal">
       <div class="modal-header">
@@ -1024,7 +1022,7 @@
       levelsModal.style.display = "none";
       storyModal.style.display = "none";
       startMenu.style.display = "flex";
-      setMsg("Меню чёрного леса: нажми «Играть», «Сюжет» или «Настройки».");
+      setMsg("Меню: нажми «Играть», «Сюжет» или «Настройки».");
     }
 
     function openLevelsModal() {
@@ -1555,7 +1553,7 @@
               setMsg(`Охранник провёл удар! -${guardDmg} HP`);
               updateHud();
               if (player.hp <= 0) {
-                setMsg("Герой пал! Перезапуск уровня...");
+                setMsg("Офицер Коулд пал! Перезапуск уровня...");
                 score = Math.max(0, score - 50);
                 loadLevel(currentLevelIndex, false);
                 return;
@@ -1810,7 +1808,8 @@
       }
     }
 
-    function drawRealisticHumanHero() {
+    // Реворк 0.9: Костюм офицера ФБР для Лео Коулда (тёмно-синий костюм, светлая рубашка, галстук, жетон FBI)
+    function drawFBIOfficerLeo() {
       ctx.save();
       ctx.translate(player.x, player.y);
 
@@ -1826,31 +1825,19 @@
       const strideRate = player.isSprinting ? 2.15 : 1.5;
       const sprintLean = player.isSprinting && moving ? 0.14 : 0;
       const lean = moving
-        ? player.facing * (0.16 + sprintLean)
-        : (inAir ? player.facing * (player.vy < 0 ? -0.12 : 0.14) : 0.03 * player.facing);
+        ? player.facing * (0.15 + sprintLean)
+        : (inAir ? player.facing * (player.vy < 0 ? -0.12 : 0.14) : 0.02 * player.facing);
       const bob = moving ? Math.abs(Math.sin(animTime * strideRate)) * (player.isSprinting ? 4.4 : 3.5) : Math.sin(animTime * 0.45) * 0.8;
-
-      ctx.strokeStyle = player.isSprinting ? "#fb7185" : "#e11d48";
-      ctx.lineWidth = 3.2;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      const sx = -player.facing * 3;
-      const sy = -42 - bob;
-      ctx.moveTo(sx, sy);
-      ctx.quadraticCurveTo(
-        sx - player.facing * (player.isSprinting ? 20 : 15),
-        sy - 3 + Math.sin(animTime * 2.5) * 5,
-        sx - player.facing * (player.isSprinting ? 34 : 29),
-        sy + 4 + Math.cos(animTime * 2.5) * 6
-      );
-      ctx.stroke();
 
       ctx.rotate(lean);
 
-      const sil = player.hitFlash > 0 ? "#991b1b" : "#05070c";
-      const rim = player.isSprinting ? "#67e8f9" : "#38bdf8";
+      const suitColor = player.hitFlash > 0 ? "#dc2626" : "#1e3a8a";
+      const suitDark = player.hitFlash > 0 ? "#991b1b" : "#172554";
+      const shirtColor = "#e0f2fe";
+      const tieColor = "#0f172a";
+      const skinColor = player.hitFlash > 0 ? "#fca5a5" : "#f1c29b";
 
-      function drawHumanLeg(hipAngle, kneeAngle, isBack) {
+      function drawSuitLeg(hipAngle, kneeAngle, isBack) {
         const hipX = 0;
         const hipY = -22 - bob;
         const thighLen = 12.5;
@@ -1863,27 +1850,27 @@
         const ankleX = kneeX + Math.sin(totalAngle) * shinLen;
         const ankleY = Math.min(-2, kneeY + Math.cos(totalAngle) * shinLen);
 
-        ctx.strokeStyle = isBack ? "#080c14" : sil;
+        ctx.strokeStyle = isBack ? "#172554" : "#1e3a8a";
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
 
-        ctx.lineWidth = 7.5;
+        ctx.lineWidth = 7.6;
         ctx.beginPath();
         ctx.moveTo(hipX, hipY);
         ctx.lineTo(kneeX, kneeY);
         ctx.stroke();
 
-        ctx.lineWidth = 5.5;
+        ctx.lineWidth = 5.6;
         ctx.beginPath();
         ctx.moveTo(kneeX, kneeY);
         ctx.lineTo(ankleX, ankleY);
         ctx.stroke();
 
-        ctx.lineWidth = 4.2;
+        // Классические туфли офицера
+        ctx.fillStyle = "#090d16";
         ctx.beginPath();
-        ctx.moveTo(ankleX - 2, ankleY);
-        ctx.lineTo(ankleX + player.facing * 7.5, ankleY);
-        ctx.stroke();
+        ctx.roundRect(ankleX - 3, ankleY - 2.5, 11.5, 5.5, 2);
+        ctx.fill();
       }
 
       const legAmp = player.isSprinting ? 0.92 : 0.72;
@@ -1892,75 +1879,131 @@
       const frontHip = moving ? Math.sin(animTime * strideRate) * legAmp : (inAir ? 0.55 : 0.16);
       const frontKnee = moving ? Math.max(0.1, -Math.cos(animTime * strideRate) * 0.75) : (inAir ? 0.35 : 0.12);
 
-      drawHumanLeg(backHip, backKnee, true);
-      drawHumanLeg(frontHip, frontKnee, false);
+      drawSuitLeg(backHip, backKnee, true);
+      drawSuitLeg(frontHip, frontKnee, false);
 
-      ctx.fillStyle = sil;
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-      ctx.lineWidth = 1;
+      // Костюмный пиджак офицера ФБР
+      ctx.fillStyle = suitColor;
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(-6, -21 - bob);
-      ctx.lineTo(-5, -31 - bob);
-      ctx.lineTo(-9.5, -42 - bob);
-      ctx.lineTo(9.5, -42 - bob);
-      ctx.lineTo(5.5, -31 - bob);
-      ctx.lineTo(6, -21 - bob);
+      ctx.moveTo(-6.5, -21 - bob);
+      ctx.lineTo(-5.8, -31 - bob);
+      ctx.lineTo(-10.5, -42 - bob);
+      ctx.lineTo(10.5, -42 - bob);
+      ctx.lineTo(6.2, -31 - bob);
+      ctx.lineTo(6.5, -21 - bob);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#334155";
-      ctx.fillRect(-5.5, -24 - bob, 11, 2.2);
-
-      ctx.fillStyle = sil;
-      ctx.fillRect(-3, -45 - bob, 6, 4);
-
-      ctx.save();
-      ctx.translate(player.facing * 1.5, -51 - bob);
-      ctx.fillStyle = sil;
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
-      ctx.lineWidth = 1.2;
+      // Светлая рубашка и галстук спереди
+      ctx.fillStyle = shirtColor;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 7.2, 8.6, player.facing * 0.08, 0, Math.PI * 2);
+      ctx.moveTo(player.facing * 2 - 3.5, -42 - bob);
+      ctx.lineTo(player.facing * 2 + 3.5, -42 - bob);
+      ctx.lineTo(player.facing * 2 + 1.5, -26 - bob);
+      ctx.lineTo(player.facing * 2 - 1.5, -26 - bob);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = tieColor;
+      ctx.fillRect(player.facing * 2 - 1.1, -40 - bob, 2.2, 12);
+
+      // Золотой значок/жетон ФБР на пиджаке
+      ctx.fillStyle = "#facc15";
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.arc(player.facing * 4.5, -35 - bob, 3.3, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = rim;
-      ctx.shadowColor = rim;
-      ctx.shadowBlur = 6;
+      ctx.fillStyle = "#facc15";
+      ctx.font = "bold 5.5px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("FBI", 0, -28 - bob);
+
+      // Ремень с кобурой
+      ctx.fillStyle = "#090d16";
+      ctx.fillRect(-6.8, -24.5 - bob, 13.6, 3.2);
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(-2, -24.5 - bob, 4, 3.2);
+
+      // Шея
+      ctx.fillStyle = skinColor;
+      ctx.fillRect(-3.2, -45.5 - bob, 6.4, 4.2);
+
+      // Голова офицера Лео Коулда
+      ctx.save();
+      ctx.translate(player.facing * 1.2, -51.5 - bob);
+
+      ctx.fillStyle = skinColor;
+      ctx.strokeStyle = suitDark;
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.ellipse(player.facing * 4.2, -0.5, 2, 1.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 7.2, 8.3, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowBlur = 0;
+      ctx.stroke();
+
+      // Волосы офицера
+      ctx.fillStyle = "#292524";
+      ctx.beginPath();
+      ctx.arc(0, -2.5, 7.4, Math.PI * 0.95, Math.PI * 2.05);
+      ctx.closePath();
+      ctx.fill();
+
+      // Бровь и глаз
+      ctx.fillStyle = "#1c1917";
+      ctx.fillRect(player.facing * 2.6, -2.8, 3.6, 1.3);
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(player.facing * 4.2, -0.5, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#1d4ed8";
+      ctx.beginPath();
+      ctx.arc(player.facing * 4.5, -0.5, 0.85, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.restore();
 
+      // Дальний рукав пиджака
       ctx.save();
       ctx.translate(0, -40 - bob);
       const armSwing = moving ? -Math.sin(animTime * strideRate) * (player.isSprinting ? 0.8 : 0.55) : 0.15;
       ctx.rotate(armSwing);
-      ctx.strokeStyle = "#080c14";
-      ctx.lineWidth = 4.6;
+      ctx.strokeStyle = suitColor;
+      ctx.lineWidth = 4.8;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(2, 10);
-      ctx.lineTo(player.facing * 5, 17);
+      ctx.lineTo(2, 9.5);
       ctx.stroke();
+      ctx.fillStyle = skinColor;
+      ctx.beginPath();
+      ctx.arc(2.5, 11.5, 2.5, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
 
+      // Ближний рукав пиджака с оружием / ножом
       ctx.save();
       ctx.translate(player.facing * 5, -39 - bob);
       ctx.scale(player.facing, 1);
 
-      ctx.strokeStyle = sil;
+      ctx.strokeStyle = suitColor;
       ctx.lineWidth = 5;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(8, 4);
-      ctx.lineTo(15, 5);
+      ctx.lineTo(14, 5);
       ctx.stroke();
+
+      ctx.fillStyle = skinColor;
+      ctx.beginPath();
+      ctx.arc(14.5, 5, 2.7, 0, Math.PI * 2);
+      ctx.fill();
 
       if (equippedFirearm === "shotgun") {
         ctx.fillStyle = "#1e293b";
@@ -2228,7 +2271,7 @@
       drawChests();
       drawDroppedKeys();
       drawRealisticGuards();
-      drawRealisticHumanHero();
+      drawFBIOfficerLeo();
       drawBulletsAndEffects();
 
       ctx.restore();
