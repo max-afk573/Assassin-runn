@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.17</title>
+  <title>Assassin-runn — Реворк 0.17.2</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -608,7 +608,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.17</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.17.2</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -617,7 +617,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.17: свободный выбор в лавке, ручная установка шипов и прицельный бросок гранат!</div>
+  <div class="status-msg" id="msg">Реворк 0.17.2: охранники больше не выходят за пределы своих платформ!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -835,8 +835,8 @@
           { x: 240, y: 185, w: 130, h: 16, main: false }
         ],
         guards: [
-          { x: 265, y: 345, minX: 175, maxX: 300, vx: 1.35, hp: 3 },
-          { x: 455, y: 270, minX: 385, maxX: 525, vx: -1.45, hp: 3 },
+          { x: 240, y: 345, minX: 181, maxX: 299, vx: 1.35, hp: 3 },
+          { x: 455, y: 270, minX: 391, maxX: 524, vx: -1.45, hp: 3 },
           { x: 640, y: GROUND_Y, minX: 460, maxX: 720, vx: 1.55, hp: 4 }
         ],
         chests: [
@@ -860,9 +860,9 @@
           { x: 560, y: 350, w: 165, h: 18, main: false }
         ],
         guards: [
-          { x: 180, y: 340, minX: 118, maxX: 240, vx: 1.5, hp: 3 },
-          { x: 390, y: 280, minX: 318, maxX: 460, vx: -1.6, hp: 4 },
-          { x: 605, y: 220, minX: 538, maxX: 670, vx: 1.65, hp: 4 },
+          { x: 180, y: 340, minX: 126, maxX: 234, vx: 1.5, hp: 3 },
+          { x: 390, y: 280, minX: 326, maxX: 454, vx: -1.6, hp: 4 },
+          { x: 605, y: 220, minX: 546, maxX: 664, vx: 1.65, hp: 4 },
           { x: 640, y: GROUND_Y, minX: 430, maxX: 720, vx: -1.7, hp: 4 }
         ],
         chests: [
@@ -888,9 +888,9 @@
           { x: 245, y: 175, w: 140, h: 16, main: false }
         ],
         guards: [
-          { x: 270, y: 340, minX: 192, maxX: 335, vx: 1.65, hp: 4 },
-          { x: 465, y: 260, minX: 388, maxX: 545, vx: -1.75, hp: 4 },
-          { x: 655, y: 330, minX: 592, maxX: 735, vx: 1.75, hp: 4 },
+          { x: 265, y: 340, minX: 201, maxX: 329, vx: 1.65, hp: 4 },
+          { x: 465, y: 260, minX: 396, maxX: 539, vx: -1.75, hp: 4 },
+          { x: 665, y: 330, minX: 601, maxX: 729, vx: 1.75, hp: 4 },
           { x: 520, y: GROUND_Y, minX: 350, maxX: 715, vx: -1.85, hp: 5 }
         ],
         chests: [
@@ -914,9 +914,9 @@
           { x: 550, y: 345, w: 175, h: 18, main: false }
         ],
         guards: [
-          { x: 195, y: 330, minX: 128, maxX: 265, vx: 1.8, hp: 4 },
-          { x: 405, y: 245, minX: 332, maxX: 480, vx: -1.85, hp: 5 },
-          { x: 620, y: 175, minX: 548, maxX: 690, vx: 1.9, hp: 5 },
+          { x: 195, y: 330, minX: 136, maxX: 259, vx: 1.8, hp: 4 },
+          { x: 405, y: 245, minX: 341, maxX: 474, vx: -1.85, hp: 5 },
+          { x: 620, y: 175, minX: 556, maxX: 684, vx: 1.9, hp: 5 },
           { x: 625, y: GROUND_Y, minX: 380, maxX: 720, vx: -2.0, hp: 5 }
         ],
         chests: [
@@ -990,7 +990,7 @@
 
     const player = {
       x: 75, y: GROUND_Y, vx: 0, vy: 0,
-      walkSpeed: 3.9, sprintSpeed: 6.7, jumpPower: -12.7,
+      walkSpeed: 4.1, sprintSpeed: 6.9, jumpPower: -14.2,
       onGround: false, facing: 1,
       hp: 100, ammo: 14,
       stamina: 100, maxStamina: 100, exhausted: false, isSprinting: false,
@@ -1154,7 +1154,7 @@
       player.facing = 1;
       fadeAlpha = 0.75;
       levelLabelEl.textContent = lvl.name;
-      setMsg("Вышел обратно в холл особняка! Ставь шипы (ШИПЫ / T) и кидай гранаты прицельно (ГРАНАТА / G).");
+      setMsg("Вышел обратно в холл особняка! Охранники держатся своих платформ.");
     }
 
     function renderStoryPage() {
@@ -1233,6 +1233,29 @@
       equipSlotDesc.textContent = spec.desc;
     }
 
+    function computeGuardPlatformBounds(lvl, guardSpec) {
+      const matchingPlat = lvl.platforms.find(
+        p => !p.main && Math.abs(p.y - guardSpec.y) <= 8 && guardSpec.x >= p.x - 16 && guardSpec.x <= p.x + p.w + 16
+      );
+      if (matchingPlat) {
+        const pad = 16;
+        const left = matchingPlat.x + pad;
+        const right = matchingPlat.x + matchingPlat.w - pad;
+        return {
+          minX: Math.min(guardSpec.minX, left),
+          maxX: Math.max(guardSpec.maxX, right),
+          strictMinX: left,
+          strictMaxX: right
+        };
+      }
+      return {
+        minX: guardSpec.minX,
+        maxX: guardSpec.maxX,
+        strictMinX: guardSpec.minX,
+        strictMaxX: guardSpec.maxX
+      };
+    }
+
     function loadLevel(index, keepProgress = true) {
       const safeIndex = Math.max(0, Math.min(unlockedLevelIndex, index));
       currentLevelIndex = safeIndex;
@@ -1271,23 +1294,28 @@
       const speedMul = hardMode ? 1.28 : 1.0;
       const hpBonus = hardMode ? 1 : 0;
 
-      guards = lvl.guards.map((g, idx) => ({
-        x: g.x,
-        y: g.y,
-        minX: g.minX,
-        maxX: g.maxX,
-        vx: g.vx * speedMul,
-        patrolSpeed: Math.abs(g.vx) * speedMul,
-        hp: g.hp + hpBonus,
-        maxHp: g.hp + hpBonus,
-        hitCooldown: 0,
-        hurtTimer: 0,
-        alertTimer: 0,
-        windupTimer: 0,
-        throwCooldown: (hardMode ? 95 : 135) + idx * 35,
-        state: "patrol",
-        walkPhase: idx * 1.4
-      }));
+      guards = lvl.guards.map((g, idx) => {
+        const bounds = computeGuardPlatformBounds(lvl, g);
+        const clampedX = Math.max(bounds.strictMinX, Math.min(bounds.strictMaxX, g.x));
+        return {
+          x: clampedX,
+          y: g.y,
+          minX: bounds.strictMinX,
+          maxX: bounds.strictMaxX,
+          vx: g.vx * speedMul,
+          facing: g.vx >= 0 ? 1 : -1,
+          patrolSpeed: Math.abs(g.vx) * speedMul,
+          hp: g.hp + hpBonus,
+          maxHp: g.hp + hpBonus,
+          hitCooldown: 0,
+          hurtTimer: 0,
+          alertTimer: 0,
+          windupTimer: 0,
+          throwCooldown: (hardMode ? 115 : 155) + idx * 40,
+          state: "patrol",
+          walkPhase: idx * 1.4
+        };
+      });
 
       chests = lvl.chests.map(c => ({
         x: c.x,
@@ -1335,7 +1363,7 @@
       const lvl = getCurrentLevel();
       setMsg(lvl.id === 2
         ? "Ур. 3: слева в холле есть дверь в торговую лавку!"
-        : `${lvl.name}: берегись гранат и бомб, зачищай охрану и иди вправо!`);
+        : `${lvl.name}: охранники не сходят со своих платформ, берегись гранат!`);
     }
 
     function openMenu() {
@@ -1554,8 +1582,8 @@
 
     function jump() {
       if (paused || !player.onGround) return;
-      const cost = player.isSprinting ? 10 : 4;
-      const boost = player.isSprinting && player.stamina >= 4 ? -0.9 : 0;
+      const cost = player.isSprinting ? 8 : 3;
+      const boost = player.isSprinting && player.stamina >= 3 ? -0.9 : 0;
       player.stamina = Math.max(0, player.stamina - cost);
       if (player.stamina <= 0) player.exhausted = true;
       player.vy = player.jumpPower + boost;
@@ -1615,7 +1643,7 @@
           g.hp -= 2;
           g.hurtTimer = 7;
           g.state = "chase";
-          g.x += player.facing * 24;
+          g.x = Math.max(g.minX, Math.min(g.maxX, g.x + player.facing * 18));
           hitAny = true;
           spawnBurst(g.x, g.y - 28, "#f43f5e", 10, 0.9);
           if (g.hp <= 0) {
@@ -1658,7 +1686,6 @@
         return;
       }
 
-      // Повторное нажатие — бросок в выбранную точку
       aimingGrenade = false;
       btnThrow.classList.remove("aiming");
       playerGrenades -= 1;
@@ -1799,7 +1826,8 @@
       const dx = player.x - g.x;
       const dy = (player.y - 24) - (g.y - 38);
       const dir = dx >= 0 ? 1 : -1;
-      const distClamped = Math.max(90, Math.min(340, Math.abs(dx)));
+      g.facing = dir;
+      const distClamped = Math.max(90, Math.min(310, Math.abs(dx)));
       const flightFrames = Math.max(26, Math.round(distClamped / 7.2));
       const vx = dx / flightFrames;
       const vy = (dy - 0.5 * 0.45 * flightFrames * flightFrames) / flightFrames;
@@ -1963,6 +1991,18 @@
       updateHud();
     }
 
+    function clampGuardToPlatform(g) {
+      if (g.x < g.minX) {
+        g.x = g.minX;
+        g.vx = Math.abs(g.patrolSpeed);
+        g.facing = 1;
+      } else if (g.x > g.maxX) {
+        g.x = g.maxX;
+        g.vx = -Math.abs(g.patrolSpeed);
+        g.facing = -1;
+      }
+    }
+
     function update() {
       animTime += 0.17;
       if (fadeAlpha > 0) fadeAlpha = Math.max(0, fadeAlpha - 0.03);
@@ -2021,8 +2061,14 @@
         player.onGround = false;
         if (!inShopRoom && player.vy >= 0) {
           for (const p of lvl.platforms) {
-            if (player.x >= p.x - 8 && player.x <= p.x + p.w + 8 && prevY <= p.y + 6 && player.y >= p.y) {
-              player.y = p.y; player.vy = 0; player.onGround = true; break;
+            const withinX = player.x >= p.x - 14 && player.x <= p.x + p.w + 14;
+            const crossedTop = prevY <= p.y + 12 && player.y >= p.y;
+            const nearEdgeLedge = withinX && Math.abs(player.y - p.y) <= 10 && player.vy > 0;
+            if (withinX && (crossedTop || nearEdgeLedge)) {
+              player.y = p.y;
+              player.vy = 0;
+              player.onGround = true;
+              break;
             }
           }
         } else if (inShopRoom && player.y >= GROUND_Y) {
@@ -2083,7 +2129,7 @@
               g.hp -= b.dmg;
               g.hurtTimer = 6;
               g.state = "chase";
-              g.x += Math.sign(b.vx) * (b.isRifle ? 26 : (b.isPellet ? 22 : 12));
+              g.x = Math.max(g.minX, Math.min(g.maxX, g.x + Math.sign(b.vx) * (b.isRifle ? 14 : 8)));
               spawnBurst(b.x, b.y, b.isRifle ? "#38bdf8" : (b.isPellet ? "#fb923c" : "#fde047"), 8, 0.85);
               removeBullet = true;
               if (g.hp <= 0) { defeatGuard(j); }
@@ -2139,9 +2185,9 @@
         if (sp.activeTint > 0) sp.activeTint--;
       }
 
-      const chaseSpeed = hardMode ? 2.55 : 1.95;
+      const chaseSpeed = hardMode ? 2.1 : 1.65;
       const guardDmg = hardMode ? 22 : 15;
-      const spotRadius = player.isSprinting ? 225 : 175;
+      const spotRadius = player.isSprinting ? 210 : 165;
 
       for (let gi = guards.length - 1; gi >= 0; gi--) {
         const g = guards[gi];
@@ -2150,6 +2196,8 @@
         if (g.hurtTimer > 0) g.hurtTimer--;
         if (g.throwCooldown > 0) g.throwCooldown--;
 
+        clampGuardToPlatform(g);
+
         for (const sp of spikeTraps) {
           if (sp.cooldown <= 0 && Math.abs(g.x - sp.x) < sp.w * 0.52 && Math.abs(g.y - sp.y) < 18) {
             sp.cooldown = 36;
@@ -2157,6 +2205,7 @@
             g.hp -= 2;
             g.hurtTimer = 8;
             g.vx = -g.vx;
+            g.facing = g.vx >= 0 ? 1 : -1;
             spawnBurst(g.x, g.y - 8, "#fb7185", 10, 0.9);
             if (g.hp <= 0) {
               defeatGuard(gi);
@@ -2171,7 +2220,8 @@
         const dx = player.x - g.x;
         const dy = Math.abs(player.y - g.y);
         const dist = Math.hypot(dx, dy);
-        const seesPlayer = dist < spotRadius && dy < 68;
+        const playerOnSameLevel = dy < 42;
+        const seesPlayer = playerOnSameLevel && dist < spotRadius;
 
         if (g.state === "windup") {
           g.windupTimer--;
@@ -2187,13 +2237,14 @@
               setMsg(`Охранник провёл удар! -${guardDmg} HP`);
               updateHud();
               if (player.hp <= 0) {
-                setMsg("Офицер Коулд пал! Перезапуск уровня...");
+                setMsg("Офицер Коулд пал от взрыва! Перезапуск уровня...");
                 score = Math.max(0, score - 50);
                 loadLevel(currentLevelIndex, false);
                 return;
               }
             }
           }
+          clampGuardToPlatform(g);
           continue;
         }
 
@@ -2201,37 +2252,48 @@
           if (g.state === "patrol") {
             g.state = "alert";
             g.alertTimer = 14;
-            g.vx = (dx >= 0 ? 1 : -1) * g.patrolSpeed;
+            g.facing = dx >= 0 ? 1 : -1;
           } else if (g.state === "alert") {
             g.alertTimer--;
-            g.vx = (dx >= 0 ? 1 : -1) * g.patrolSpeed;
+            g.facing = dx >= 0 ? 1 : -1;
             if (g.alertTimer <= 0) g.state = "chase";
           } else if (g.state === "chase") {
-            if (dist >= 75 && dist <= 340 && g.throwCooldown <= 0 && throwables.length < 4) {
+            const desiredDir = dx >= 0 ? 1 : -1;
+            g.facing = desiredDir;
+
+            if (dist >= 85 && dist <= 290 && g.throwCooldown <= 0 && throwables.length < 3) {
               throwBanditExplosive(g);
-              g.throwCooldown = hardMode ? 125 : 175;
+              g.throwCooldown = hardMode ? 140 : 190;
             }
 
             if (dist < 30 && dy < 38 && g.hitCooldown === 0) {
               g.state = "windup";
               g.windupTimer = hardMode ? 12 : 16;
-              g.vx = (dx >= 0 ? 1 : -1) * 0.4;
             } else {
-              const stepDir = dx >= 0 ? 1 : -1;
-              g.vx = stepDir * chaseSpeed;
-              g.x += g.vx;
-              g.walkPhase += 0.2;
+              const nextX = g.x + desiredDir * chaseSpeed;
+              if (nextX >= g.minX && nextX <= g.maxX) {
+                g.x = nextX;
+                g.vx = desiredDir * chaseSpeed;
+                g.walkPhase += 0.2;
+              } else {
+                g.x = Math.max(g.minX, Math.min(g.maxX, nextX));
+                g.vx = 0;
+              }
             }
           }
         } else {
           if (g.state === "chase" || g.state === "alert") {
             g.state = "patrol";
-            g.vx = (g.x < (g.minX + g.maxX) * 0.5 ? 1 : -1) * g.patrolSpeed;
+            const center = (g.minX + g.maxX) * 0.5;
+            const dirToCenter = g.x < center ? 1 : -1;
+            g.vx = dirToCenter * g.patrolSpeed;
+            g.facing = dirToCenter;
           }
+          g.vx = (g.vx >= 0 ? 1 : -1) * g.patrolSpeed;
           g.x += g.vx;
+          g.facing = g.vx >= 0 ? 1 : -1;
           g.walkPhase += 0.14;
-          if (g.x < g.minX) { g.x = g.minX; g.vx = Math.abs(g.vx); }
-          if (g.x > g.maxX) { g.x = g.maxX; g.vx = -Math.abs(g.vx); }
+          clampGuardToPlatform(g);
         }
       }
     }
@@ -2594,7 +2656,6 @@
     }
 
     function drawDetailedAK46() {
-      // Деревянный приклад с амортизатором
       ctx.fillStyle = "#6b3216";
       ctx.strokeStyle = "#b45309";
       ctx.lineWidth = 1.1;
@@ -2610,7 +2671,6 @@
       ctx.fillStyle = "#111827";
       ctx.fillRect(-8.5, 3.2, 2.0, 6.0);
 
-      // Пистолетная рукоять
       ctx.fillStyle = "#4a2210";
       ctx.beginPath();
       ctx.moveTo(8.5, 6.2);
@@ -2621,14 +2681,12 @@
       ctx.fill();
       ctx.stroke();
 
-      // Ствольная коробка
       ctx.fillStyle = "#1e293b";
       ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 1;
       ctx.fillRect(7.5, 2.2, 12.5, 4.4);
       ctx.strokeRect(7.5, 2.2, 12.5, 4.4);
 
-      // Характерный изогнутый магазин АК
       ctx.fillStyle = "#334155";
       ctx.strokeStyle = "#94a3b8";
       ctx.lineWidth = 1;
@@ -2642,7 +2700,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Деревянное цевьё и газовая трубка
       ctx.fillStyle = "#7c3a18";
       ctx.strokeStyle = "#d97706";
       ctx.lineWidth = 1;
@@ -2652,7 +2709,6 @@
       ctx.fillStyle = "#334155";
       ctx.fillRect(20, 2.2, 10.5, 1.8);
 
-      // Ствол и дульный компенсатор
       ctx.fillStyle = "#475569";
       ctx.fillRect(29.5, 2.8, 6.5, 1.8);
       ctx.fillStyle = "#94a3b8";
@@ -2667,7 +2723,6 @@
     }
 
     function drawDetailedRifle() {
-      // Длинное ложе винтовки
       ctx.fillStyle = "#3f2011";
       ctx.strokeStyle = "#92400e";
       ctx.lineWidth = 1.1;
@@ -2682,14 +2737,12 @@
       ctx.fill();
       ctx.stroke();
 
-      // Затворная группа и длинный ствол
       ctx.fillStyle = "#1e293b";
       ctx.strokeStyle = "#e2e8f0";
       ctx.lineWidth = 1;
       ctx.fillRect(8.5, 2.4, 31.5, 2.4);
       ctx.strokeRect(8.5, 2.4, 31.5, 2.4);
 
-      // Оптический прицел
       ctx.fillStyle = "#0f172a";
       ctx.strokeStyle = "#60a5fa";
       ctx.lineWidth = 1.1;
@@ -3164,7 +3217,7 @@
       for (const g of guards) {
         const swing = Math.sin(g.walkPhase) * 0.65;
         const bob = Math.abs(Math.cos(g.walkPhase)) * 2.5;
-        const dir = g.vx >= 0 ? 1 : -1;
+        const dir = g.facing || (g.vx >= 0 ? 1 : -1);
 
         ctx.save();
         ctx.translate(g.x, g.y);
