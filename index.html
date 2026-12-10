@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.17.3</title>
+  <title>Assassin-runn — Реворк 0.17.4</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -280,6 +280,12 @@
       color: #fff;
       font-size: 12px;
       font-weight: 700;
+    }
+    .btn-chest.open-mode {
+      background: #d97706;
+      border-color: #fde047;
+      color: #fffbeb;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.55);
     }
 
     body.big-pad .btn-move { width: 68px; height: 68px; font-size: 25px; }
@@ -608,7 +614,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.17.3</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.17.4</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -617,7 +623,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.17.3: шипы остаются только на том уровне, где ты их поставил!</div>
+  <div class="status-msg" id="msg">Реворк 0.17.4: у двери лавки появляется кнопка ОТКРЫТЬ, а уровни стартуют с нуля при новом запуске!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -680,7 +686,7 @@
       </div>
       <div class="level-list" id="levelButtons"></div>
       <div class="inv-hint">
-        Уровни открываются по очереди: пройди <b>1-й</b>, чтобы открыть <b>2-й</b>, пройди <b>2-й</b> — откроется <b>3-й</b>, и так далее. На 3-м уровне слева в холле есть дверь в торговую лавку.
+        Уровни открываются по очереди в текущей сессии (при перезаходе/переустановке прогресс уровней начинается с нуля): пройди <b>1-й</b>, чтобы открыть <b>2-й</b>, пройди <b>2-й</b> — откроется <b>3-й</b>, и так далее.
       </div>
     </div>
   </div>
@@ -742,7 +748,7 @@
       "Но теперь... пора положить этому конец."
     ];
 
-    const STORAGE_KEY_UNLOCKED = "assassin_runn_unlocked_level_v1";
+    const LEGACY_STORAGE_KEY_UNLOCKED = "assassin_runn_unlocked_level_v1";
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
@@ -763,6 +769,7 @@
     const btnSprint = document.getElementById("btnSprint");
     const btnThrow = document.getElementById("btnThrow");
     const btnSpikes = document.getElementById("btnSpikes");
+    const btnChest = document.getElementById("btnChest");
 
     const startMenu = document.getElementById("startMenu");
     const shopModal = document.getElementById("shopModal");
@@ -935,24 +942,11 @@
       knife: { id: "knife", name: "Боевой нож", shortBtn: "НОЖ", desc: "Ближний удар без траты патронов", widthCells: 1 }
     };
 
-    function loadUnlockedLevel() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_UNLOCKED);
-        const parsed = Number(raw);
-        if (Number.isInteger(parsed) && parsed >= 0 && parsed < LEVELS.length) {
-          return parsed;
-        }
-      } catch (_) {}
-      return 0;
-    }
+    try {
+      localStorage.removeItem(LEGACY_STORAGE_KEY_UNLOCKED);
+    } catch (_) {}
 
-    function saveUnlockedLevel(val) {
-      try {
-        localStorage.setItem(STORAGE_KEY_UNLOCKED, String(val));
-      } catch (_) {}
-    }
-
-    let unlockedLevelIndex = loadUnlockedLevel();
+    let unlockedLevelIndex = 0;
     let currentLevelIndex = 0;
     let inShopRoom = false;
     let storyPageIndex = 0;
@@ -1016,6 +1010,41 @@
         settingsModal.style.display === "flex" ||
         invModal.style.display === "flex"
       );
+    }
+
+    function getNearOpenAction() {
+      if (inShopRoom) {
+        if (Math.abs(player.x - 105) < 58 && Math.abs(player.y - GROUND_Y) < 60) {
+          return { type: "exit_shop", label: "ОТКРЫТЬ" };
+        }
+        if (Math.abs(player.x - 410) < 98 && Math.abs(player.y - GROUND_Y) < 60) {
+          return { type: "open_shop_menu", label: "ОТКРЫТЬ" };
+        }
+        return null;
+      }
+
+      const lvl = getCurrentLevel();
+      if (
+        lvl.id === 2 &&
+        typeof lvl.shopDoorX === "number" &&
+        Math.abs(player.x - lvl.shopDoorX) < 56 &&
+        Math.abs(player.y - lvl.shopDoorY) < 60
+      ) {
+        return { type: "enter_shop", label: "ОТКРЫТЬ" };
+      }
+
+      return null;
+    }
+
+    function syncInteractButtonLabel() {
+      const action = getNearOpenAction();
+      if (action) {
+        btnChest.textContent = action.label;
+        btnChest.classList.add("open-mode");
+      } else {
+        btnChest.textContent = "СУНДУК";
+        btnChest.classList.remove("open-mode");
+      }
     }
 
     function renderShopModal() {
@@ -1141,7 +1170,8 @@
       player.facing = 1;
       fadeAlpha = 0.75;
       levelLabelEl.textContent = "Ур. 3 • Торговая лавка (Тёмный зал)";
-      setMsg("Подойди к лавке в центре луча света и нажми СУНДУК / E, чтобы выбрать товар.");
+      syncInteractButtonLabel();
+      setMsg("Подойди к лавке в центре луча света и нажми ОТКРЫТЬ / E.");
     }
 
     function exitShopRoomToHall() {
@@ -1155,6 +1185,7 @@
       player.facing = 1;
       fadeAlpha = 0.75;
       levelLabelEl.textContent = lvl.name;
+      syncInteractButtonLabel();
       setMsg("Вышел обратно в холл особняка! Шипы остаются только на своём уровне.");
     }
 
@@ -1326,6 +1357,7 @@
       }));
 
       levelLabelEl.textContent = lvl.name;
+      syncInteractButtonLabel();
       updateHud();
       renderLevelPicker();
     }
@@ -1363,8 +1395,8 @@
       shopModal.style.display = "none";
       const lvl = getCurrentLevel();
       setMsg(lvl.id === 2
-        ? "Ур. 3: слева в холле есть дверь в торговую лавку!"
-        : `${lvl.name}: охранники не сходят со своих платформ, берегись гранат!`);
+        ? "Ур. 3: подойди к двери «ЛАВКА» слева и нажми ОТКРЫТЬ!"
+        : `${lvl.name}: проходи уровни по очереди, чтобы открывать следующие.`);
     }
 
     function openMenu() {
@@ -1413,6 +1445,7 @@
       const pct = Math.max(0, Math.min(100, (player.stamina / player.maxStamina) * 100));
       staminaFillEl.style.width = `${pct}%`;
       staminaFillEl.classList.toggle("exhausted", player.exhausted);
+      syncInteractButtonLabel();
     }
 
     function setMsg(text) { msgEl.textContent = text; }
@@ -1899,25 +1932,28 @@
     function interactChest() {
       if (paused) return;
 
-      if (inShopRoom) {
-        if (Math.abs(player.x - 105) < 55) {
+      const openAction = getNearOpenAction();
+      if (openAction) {
+        if (openAction.type === "enter_shop") {
+          enterShopRoom();
+          return;
+        }
+        if (openAction.type === "exit_shop") {
           exitShopRoomToHall();
           return;
         }
-        if (Math.abs(player.x - 410) < 95) {
+        if (openAction.type === "open_shop_menu") {
           openShopModal();
           return;
         }
-        setMsg("Подойди к торговой лавке в центре света или к двери слева.");
+      }
+
+      if (inShopRoom) {
+        setMsg("Подойди к торговой лавке в центре света или к двери «В ХОЛЛ» слева и нажми ОТКРЫТЬ.");
         return;
       }
 
       const lvl = getCurrentLevel();
-
-      if (lvl.id === 2 && typeof lvl.shopDoorX === "number" && Math.abs(player.x - lvl.shopDoorX) < 52 && Math.abs(player.y - lvl.shopDoorY) < 60) {
-        enterShopRoom();
-        return;
-      }
 
       if (lvl.zone === "mansion" && guards.length === 0 && Math.abs(player.x - lvl.exitX) < 62 && Math.abs(player.y - lvl.exitY) < 70) {
         completeCurrentLevel();
@@ -1957,7 +1993,6 @@
         const nextIdx = currentLevelIndex + 1;
         if (nextIdx > unlockedLevelIndex) {
           unlockedLevelIndex = nextIdx;
-          saveUnlockedLevel(unlockedLevelIndex);
         }
         const nextLvl = LEVELS[nextIdx];
         loadLevel(nextIdx, true);
@@ -2078,6 +2113,8 @@
           player.onGround = true;
         }
       }
+
+      syncInteractButtonLabel();
 
       if (!inShopRoom) {
         const canExitRight = guards.length === 0;
@@ -2330,24 +2367,26 @@
       ctx.fillStyle = "#fde047";
       ctx.fillRect(spotX - 16, 0, 32, 5);
 
+      const nearExitDoor = Math.abs(player.x - 105) < 58 && Math.abs(player.y - GROUND_Y) < 60;
       ctx.save();
       ctx.translate(105, GROUND_Y);
-      ctx.fillStyle = "#161114";
-      ctx.strokeStyle = "#a16207";
-      ctx.lineWidth = 2.2;
+      ctx.fillStyle = nearExitDoor ? "rgba(251, 191, 36, 0.24)" : "#161114";
+      ctx.strokeStyle = nearExitDoor ? "#fde047" : "#a16207";
+      ctx.lineWidth = nearExitDoor ? 2.8 : 2.2;
       ctx.fillRect(-19, -66, 38, 66);
       ctx.strokeRect(-19, -66, 38, 66);
       ctx.fillStyle = "#fde047";
       ctx.font = "bold 10px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("В ХОЛЛ", 0, -72);
+      ctx.fillText(nearExitDoor ? "[ОТКРЫТЬ] В ХОЛЛ" : "В ХОЛЛ", 0, -72);
       ctx.restore();
 
+      const nearCounter = Math.abs(player.x - spotX) < 98 && Math.abs(player.y - GROUND_Y) < 60;
       ctx.save();
       ctx.translate(spotX, GROUND_Y);
       ctx.fillStyle = "#3b1c0e";
-      ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = nearCounter ? "#fde047" : "#fbbf24";
+      ctx.lineWidth = nearCounter ? 2.6 : 2;
       ctx.fillRect(-52, -34, 104, 34);
       ctx.strokeRect(-52, -34, 104, 34);
 
@@ -2358,7 +2397,7 @@
       ctx.fillStyle = "#fde047";
       ctx.font = "bold 11px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("ТОРГОВАЯ ЛАВКА", 0, -48);
+      ctx.fillText(nearCounter ? "[ОТКРЫТЬ] ТОРГОВАЯ ЛАВКА" : "ТОРГОВАЯ ЛАВКА", 0, -48);
       ctx.restore();
 
       ctx.fillStyle = "#080a0f";
@@ -2516,11 +2555,12 @@
         }
 
         if (lvl.id === 2 && typeof lvl.shopDoorX === "number") {
+          const nearDoor = Math.abs(player.x - lvl.shopDoorX) < 56 && Math.abs(player.y - lvl.shopDoorY) < 60;
           ctx.save();
           ctx.translate(lvl.shopDoorX, lvl.shopDoorY);
-          ctx.fillStyle = "rgba(245, 158, 11, 0.18)";
-          ctx.strokeStyle = "#fbbf24";
-          ctx.lineWidth = 2.2;
+          ctx.fillStyle = nearDoor ? "rgba(251, 191, 36, 0.28)" : "rgba(245, 158, 11, 0.18)";
+          ctx.strokeStyle = nearDoor ? "#fde047" : "#fbbf24";
+          ctx.lineWidth = nearDoor ? 2.8 : 2.2;
           ctx.fillRect(-18, -64, 36, 64);
           ctx.strokeRect(-18, -64, 36, 64);
           ctx.fillStyle = "#fde047";
@@ -2529,7 +2569,7 @@
           ctx.fill();
           ctx.font = "bold 10px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("ЛАВКА", 0, -70);
+          ctx.fillText(nearDoor ? "[ОТКРЫТЬ]" : "ЛАВКА", 0, -70);
           ctx.restore();
         }
 
@@ -3547,7 +3587,7 @@
     btnSpikes.addEventListener("pointerdown", (e) => { e.preventDefault(); placeSpikeTrap(); });
     btnKnife.addEventListener("pointerdown", (e) => { e.preventDefault(); useKnife(); });
     btnGun.addEventListener("pointerdown", (e) => { e.preventDefault(); fireEquippedWeapon(); });
-    document.getElementById("btnChest").addEventListener("pointerdown", (e) => { e.preventDefault(); interactChest(); });
+    btnChest.addEventListener("pointerdown", (e) => { e.preventDefault(); interactChest(); });
 
     window.addEventListener("keydown", (e) => {
       if (shopModal.style.display === "flex") {
@@ -3587,4 +3627,3 @@
   </script>
 </body>
 </html>
-
