@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.17.2</title>
+  <title>Assassin-runn — Реворк 0.17.3</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -608,7 +608,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.17.2</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.17.3</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -617,7 +617,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.17.2: охранники больше не выходят за пределы своих платформ!</div>
+  <div class="status-msg" id="msg">Реворк 0.17.3: шипы остаются только на том уровне, где ты их поставил!</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -647,7 +647,7 @@
       </div>
       <div class="shop-grid" id="shopGrid"></div>
       <div class="inv-hint">
-        <b>Шипы</b> добавляются в запас и ставятся вручную (кнопка <b>ШИПЫ</b> / <b>T</b>). <b>Гранаты</b> кидаются прицельно (кнопка <b>ГРАНАТА</b> / <b>G</b> — повторное нажатие бросает в метку).
+        <b>Шипы</b> добавляются в запас и ставятся вручную (кнопка <b>ШИПЫ</b> / <b>T</b>) только на текущем уровне. <b>Гранаты</b> кидаются прицельно (кнопка <b>ГРАНАТА</b> / <b>G</b> — повторное нажатие бросает в метку).
       </div>
     </div>
   </div>
@@ -1093,7 +1093,7 @@
         setMsg("Куплен АК-46! +20 патронов, оружие экипировано.");
       } else if (offer.id === "spikes") {
         playerSpikes += 1;
-        setMsg("Куплены шипы (+1 в запасе)! Жми ШИПЫ или T, чтобы поставить их.");
+        setMsg("Куплены шипы (+1 в запасе)! Жми ШИПЫ или T, чтобы поставить их на текущем уровне.");
       } else if (offer.id === "grenades2") {
         playerGrenades += 2;
         setMsg("Куплено 2 гранаты! Жми ГРАНАТА или G для прицеливания.");
@@ -1117,6 +1117,7 @@
       playerSpikes -= 1;
       const trapX = Math.max(40, Math.min(canvas.width - 40, player.x + player.facing * 24));
       spikeTraps.push({
+        levelIndex: currentLevelIndex,
         x: trapX,
         y: player.y,
         w: 64,
@@ -1124,7 +1125,7 @@
         activeTint: 10
       });
       spawnBurst(trapX, player.y - 4, "#cbd5e1", 8, 0.7);
-      setMsg("Шипы установлены вручную!");
+      setMsg(`Шипы установлены на уровне ${currentLevelIndex + 1}!`);
       updateHud();
     }
 
@@ -1154,7 +1155,7 @@
       player.facing = 1;
       fadeAlpha = 0.75;
       levelLabelEl.textContent = lvl.name;
-      setMsg("Вышел обратно в холл особняка! Охранники держатся своих платформ.");
+      setMsg("Вышел обратно в холл особняка! Шипы остаются только на своём уровне.");
     }
 
     function renderStoryPage() {
@@ -2199,6 +2200,7 @@
         clampGuardToPlatform(g);
 
         for (const sp of spikeTraps) {
+          if (sp.levelIndex !== currentLevelIndex) continue;
           if (sp.cooldown <= 0 && Math.abs(g.x - sp.x) < sp.w * 0.52 && Math.abs(g.y - sp.y) < 18) {
             sp.cooldown = 36;
             sp.activeTint = 12;
@@ -2368,6 +2370,7 @@
     function drawSpikes() {
       if (inShopRoom) return;
       for (const sp of spikeTraps) {
+        if (sp.levelIndex !== currentLevelIndex) continue;
         ctx.save();
         ctx.translate(sp.x, sp.y);
         ctx.fillStyle = sp.activeTint > 0 ? "#ef4444" : "#334155";
@@ -3584,3 +3587,4 @@
   </script>
 </body>
 </html>
+
