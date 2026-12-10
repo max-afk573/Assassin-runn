@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.17.5</title>
+  <title>Assassin-runn — Реворк 0.17.8</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -614,7 +614,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.17.5</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.17.8</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -623,7 +623,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.17.5: снижен прирост очков за врагов, сундуки и уровни — на АК-46 и винтовку нужно подкопить.</div>
+  <div class="status-msg" id="msg">Реворк 0.17.8: 5 очков за килл — придётся потерпеть.</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -751,9 +751,9 @@
     const LEGACY_STORAGE_KEY_UNLOCKED = "assassin_runn_unlocked_level_v1";
 
     const SCORE_REWARDS = {
-      guardKill: 45,
-      chestOpen: 55,
-      levelComplete: 120
+      guardKill: 5,
+      chestOpen: 10,
+      levelComplete: 20
     };
 
     const canvas = document.getElementById("game");
@@ -3633,4 +3633,5 @@
   </script>
 </body>
 </html>
+
 
