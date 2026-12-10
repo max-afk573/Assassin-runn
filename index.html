@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Assassin-runn — Реворк 0.22.0</title>
+  <title>Assassin-runn — Реворк 0.23.0</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body {
@@ -616,7 +616,7 @@
 
     <div class="start-menu" id="startMenu">
       <h1 class="menu-title">ASSASSIN-RUNN</h1>
-      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.22.0 (Баланс и добивания в стиле RE)</p>
+      <p class="menu-sub">Лео Коулд • Кроуз-Хилл • Реворк 0.23.0 (Тела в луже крови и физика стекания)</p>
       <div class="menu-buttons">
         <button class="btn-play" id="btnPlay">Играть</button>
         <button class="btn-settings-main" id="btnOpenStoryMenu">Сюжет</button>
@@ -625,7 +625,7 @@
     </div>
   </div>
 
-  <div class="status-msg" id="msg">Реворк 0.22.0: Пистолет MK-II (1.75 урона) и Дробовик MK-II (6x1.35 урона) + кровь и добивания в стиле RE.</div>
+  <div class="status-msg" id="msg">Реворк 0.23.0: враги падают и остаются лежать в луже крови, а кровь держится на платформе или стекает вниз по краям.</div>
 
   <div class="controls">
     <div class="move-btns">
@@ -1150,8 +1150,9 @@
     let explosions = [];
     let spikeTraps = [];
     let guards = [];
-    let dyingGuards = [];
-    let bloodStains = [];
+    let fallenBodies = [];
+    let bloodPools = [];
+    let drippingBlood = [];
     let chests = [];
     let droppedKeys = [];
     let particles = [];
@@ -1411,6 +1412,18 @@
       return LEVELS[currentLevelIndex] || LEVELS[0];
     }
 
+    function getPlatformSurfaceAt(x, currentY) {
+      const lvl = getCurrentLevel();
+      let best = { y: GROUND_Y, minX: 16, maxX: canvas.width - 16, isGround: true };
+      for (const p of lvl.platforms) {
+        if (p.main) continue;
+        if (x >= p.x - 4 && x <= p.x + p.w + 4 && p.y >= currentY - 6 && p.y < best.y) {
+          best = { y: p.y, minX: p.x, maxX: p.x + p.w, isGround: false };
+        }
+      }
+      return best;
+    }
+
     function spawnBurst(x, y, color, count = 10, speedScale = 1) {
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
@@ -1427,44 +1440,74 @@
       }
     }
 
-    function addBloodStain(x, floorY, spreadX = 16, size = 10) {
-      bloodStains.push({
-        levelIndex: currentLevelIndex,
-        x: Math.max(18, Math.min(canvas.width - 18, x + (Math.random() - 0.5) * spreadX)),
-        y: floorY,
-        rx: size * (0.75 + Math.random() * 0.75),
-        ry: Math.max(2.2, size * 0.24),
-        alpha: 0.78 + Math.random() * 0.18
-      });
-      if (bloodStains.length > 90) {
-        bloodStains.shift();
+    function addBloodPoolOnSurface(x, surfaceY, radius = 14, growthRate = 0.08) {
+      const surf = getPlatformSurfaceAt(x, surfaceY);
+      const clampedX = Math.max(surf.minX + 4, Math.min(surf.maxX - 4, x));
+
+      const existing = bloodPools.find(
+        p => p.levelIndex === currentLevelIndex &&
+             Math.abs(p.y - surf.y) <= 4 &&
+             Math.abs(p.x - clampedX) < 22
+      );
+
+      if (existing) {
+        existing.targetRadius = Math.min(46, existing.targetRadius + radius * 0.45);
+        existing.growthRate = Math.max(existing.growthRate, growthRate);
+        return existing;
       }
+
+      const pool = {
+        levelIndex: currentLevelIndex,
+        x: clampedX,
+        y: surf.y,
+        minX: surf.minX,
+        maxX: surf.maxX,
+        isGround: surf.isGround,
+        radius: Math.max(6, radius * 0.45),
+        targetRadius: Math.min(44, radius),
+        growthRate,
+        dripTimer: 12,
+        alpha: 0.88
+      };
+      bloodPools.push(pool);
+      if (bloodPools.length > 75) {
+        bloodPools.shift();
+      }
+      return pool;
     }
 
-    function spawnREBloodSplatter(x, y, floorY, dirX = 0, intensity = 1, isExecution = false) {
-      const dropCount = isExecution ? 26 : Math.round(10 * intensity);
-      const colors = ["#991b1b", "#dc2626", "#7f1d1d", "#e11d48"];
+    function spawnREBloodSplatter(x, y, surfaceY, dirX = 0, intensity = 1, isExecution = false) {
+      const surf = getPlatformSurfaceAt(x, surfaceY);
+      const dropCount = isExecution ? 28 : Math.round(11 * intensity);
+      const colors = ["#991b1b", "#dc2626", "#7f1d1d", "#b91c1c"];
 
       for (let i = 0; i < dropCount; i++) {
         const baseAng = dirX !== 0
           ? (dirX > 0 ? -0.45 : Math.PI - 0.45) + (Math.random() - 0.5) * 1.45
           : -Math.PI * 0.5 + (Math.random() - 0.5) * 2.3;
-        const spd = (isExecution ? 2.4 : 1.4) + Math.random() * (isExecution ? 5.2 : 3.2) * intensity;
+        const spd = (isExecution ? 2.2 : 1.3) + Math.random() * (isExecution ? 4.8 : 3.0) * intensity;
         particles.push({
           x: x + (Math.random() - 0.5) * 10,
           y: y + (Math.random() - 0.5) * 14,
           vx: Math.cos(baseAng) * spd,
-          vy: Math.sin(baseAng) * spd - (isExecution ? 1.6 : 0.7),
-          life: 22 + Math.floor(Math.random() * 16),
-          maxLife: 38,
+          vy: Math.sin(baseAng) * spd - (isExecution ? 1.4 : 0.6),
+          life: 24 + Math.floor(Math.random() * 18),
+          maxLife: 42,
           color: colors[i % colors.length],
-          size: (isExecution ? 2.8 : 2.0) + Math.random() * (isExecution ? 3.2 : 2.2),
+          size: (isExecution ? 2.6 : 1.9) + Math.random() * (isExecution ? 2.8 : 1.9),
           isBlood: true,
-          floorY
+          surfaceY: surf.y,
+          surfMinX: surf.minX,
+          surfMaxX: surf.maxX
         });
       }
 
-      addBloodStain(x + dirX * (isExecution ? 18 : 10), floorY, isExecution ? 34 : 18, isExecution ? 18 : 10);
+      addBloodPoolOnSurface(
+        x + dirX * (isExecution ? 10 : 5),
+        surf.y,
+        isExecution ? 28 : 12,
+        isExecution ? 0.16 : 0.06
+      );
     }
 
     function resetInventory() {
@@ -1476,8 +1519,9 @@
       aimingGrenade = false;
       btnThrow.classList.remove("aiming");
       spikeTraps = [];
-      bloodStains = [];
-      dyingGuards = [];
+      bloodPools = [];
+      drippingBlood = [];
+      fallenBodies = [];
       btnKnife.classList.remove("unlocked");
       inventoryItems = [
         { uid: "shotgun_1", type: "shotgun", label: "🔫 Дробовик MK-II", cells: 2, col: 0, row: 0 }
@@ -1547,7 +1591,8 @@
       bullets = [];
       throwables = [];
       explosions = [];
-      dyingGuards = [];
+      fallenBodies = [];
+      drippingBlood = [];
       droppedKeys = [];
       particles = [];
       shells = [];
@@ -1866,18 +1911,25 @@
     function triggerREExecution(g, dirX = 0) {
       hitstopFrames = 3;
       screenShake = Math.max(screenShake, 7.5);
-      spawnREBloodSplatter(g.x, g.y - 28, g.y, dirX || g.facing || 1, 1.35, true);
+      const surf = getPlatformSurfaceAt(g.x, g.y);
+      const fallDir = dirX || g.facing || 1;
+
+      spawnREBloodSplatter(g.x, g.y - 28, surf.y, fallDir, 1.4, true);
       spawnBurst(g.x, g.y - 26, "#ef4444", 12, 1.15);
 
-      dyingGuards.push({
+      const bodyX = Math.max(surf.minX + 18, Math.min(surf.maxX - 18, g.x + fallDir * 8));
+      fallenBodies.push({
+        levelIndex: currentLevelIndex,
         x: g.x,
-        y: g.y,
-        vx: (dirX || g.facing || 1) * 1.4,
-        fallAngle: 0,
-        targetAngle: (dirX || g.facing || 1) * (Math.PI * 0.46),
-        life: 26,
-        maxLife: 26,
-        keyDropped: false
+        targetX: bodyX,
+        y: surf.y,
+        minX: surf.minX,
+        maxX: surf.maxX,
+        dir: fallDir,
+        fallProgress: 0,
+        settled: false,
+        keyDropped: false,
+        bleedTimer: 8
       });
     }
 
@@ -1891,10 +1943,10 @@
       const lvl = getCurrentLevel();
       if (guards.length === 0) {
         setMsg(lvl.zone === "forest"
-          ? `Добивание! Охрана снята — иди вправо к краю экрана ▶ (+${SCORE_REWARDS.guardKill} оч.)`
-          : `Добивание! Зал зачищен — проходи к выходу справа ▶ (+${SCORE_REWARDS.guardKill} оч.)`);
+          ? `Враг повержен и остался в луже крови! Иди вправо ▶ (+${SCORE_REWARDS.guardKill} оч.)`
+          : `Враг повержен и остался в луже крови! Проходи к выходу ▶ (+${SCORE_REWARDS.guardKill} оч.)`);
       } else {
-        setMsg(`Добивание в стиле RE! Выпал ключ 🔑 (+${SCORE_REWARDS.guardKill} оч., +3 патрона)`);
+        setMsg(`Враг пал в лужу крови! Выпал ключ 🔑 (+${SCORE_REWARDS.guardKill} оч., +3 патрона)`);
       }
       updateHud();
     }
@@ -2298,6 +2350,82 @@
       }
     }
 
+    function updateBloodAndBodies() {
+      for (const body of fallenBodies) {
+        if (body.levelIndex !== currentLevelIndex) continue;
+        if (!body.settled) {
+          body.fallProgress = Math.min(1, body.fallProgress + 0.14);
+          body.x += (body.targetX - body.x) * 0.22;
+          if (body.fallProgress >= 1) {
+            body.settled = true;
+            addBloodPoolOnSurface(body.x, body.y, 26, 0.18);
+          }
+        }
+        if (!body.keyDropped && body.fallProgress >= 0.65) {
+          body.keyDropped = true;
+          dropKeyAt(body.x, body.y);
+        }
+        if (body.settled && body.bleedTimer > 0) {
+          body.bleedTimer--;
+          if (body.bleedTimer === 0 && Math.random() < 0.45) {
+            body.bleedTimer = 18;
+            addBloodPoolOnSurface(body.x + (Math.random() - 0.5) * 14, body.y, 8, 0.08);
+          }
+        }
+      }
+
+      for (const pool of bloodPools) {
+        if (pool.levelIndex !== currentLevelIndex) continue;
+        if (pool.radius < pool.targetRadius) {
+          pool.radius = Math.min(pool.targetRadius, pool.radius + pool.growthRate);
+        }
+        if (!pool.isGround && pool.radius > 14) {
+          pool.dripTimer--;
+          if (pool.dripTimer <= 0) {
+            pool.dripTimer = 16;
+            const leftOverflow = (pool.x - pool.radius) <= pool.minX + 2;
+            const rightOverflow = (pool.x + pool.radius) >= pool.maxX - 2;
+            if (leftOverflow || rightOverflow) {
+              const edgeX = leftOverflow ? pool.minX + 1 : pool.maxX - 1;
+              drippingBlood.push({
+                levelIndex: currentLevelIndex,
+                x: edgeX,
+                y: pool.y + 2,
+                vy: 1.2,
+                r: 2.6 + Math.random() * 1.4
+              });
+            }
+          }
+        }
+      }
+
+      for (let i = drippingBlood.length - 1; i >= 0; i--) {
+        const d = drippingBlood[i];
+        if (d.levelIndex !== currentLevelIndex) continue;
+        const prevY = d.y;
+        d.vy += 0.36;
+        d.y += d.vy;
+
+        const lvl = getCurrentLevel();
+        let landed = false;
+        for (const p of lvl.platforms) {
+          if (p.main) continue;
+          if (p.y > d.y - 8 && prevY <= p.y + 4 && d.y >= p.y && d.x >= p.x && d.x <= p.x + p.w) {
+            addBloodPoolOnSurface(d.x, p.y, 9, 0.08);
+            drippingBlood.splice(i, 1);
+            landed = true;
+            break;
+          }
+        }
+        if (landed) continue;
+
+        if (d.y >= GROUND_Y) {
+          addBloodPoolOnSurface(d.x, GROUND_Y, 11, 0.1);
+          drippingBlood.splice(i, 1);
+        }
+      }
+    }
+
     function update() {
       animTime += 0.17;
       if (fadeAlpha > 0) fadeAlpha = Math.max(0, fadeAlpha - 0.03);
@@ -2320,6 +2448,8 @@
         hitstopFrames--;
         return;
       }
+
+      updateBloodAndBodies();
 
       const lvl = getCurrentLevel();
 
@@ -2381,7 +2511,7 @@
       syncInteractButtonLabel();
 
       if (!inShopRoom) {
-        const canExitRight = guards.length === 0 && dyingGuards.length === 0;
+        const canExitRight = guards.length === 0;
         if (canExitRight) {
           if (lvl.zone === "forest" && player.x >= canvas.width - 26) {
             completeCurrentLevel();
@@ -2401,28 +2531,22 @@
         pt.y += pt.vy;
         pt.vy += pt.isBlood ? 0.24 : 0.14;
         pt.life--;
-        if (pt.isBlood && typeof pt.floorY === "number" && prevY <= pt.floorY && pt.y >= pt.floorY) {
-          addBloodStain(pt.x, pt.floorY, 6, pt.size * 1.6);
+        if (pt.isBlood && typeof pt.surfaceY === "number" && prevY <= pt.surfaceY && pt.y >= pt.surfaceY) {
+          if (pt.x >= pt.surfMinX && pt.x <= pt.surfMaxX) {
+            addBloodPoolOnSurface(pt.x, pt.surfaceY, pt.size * 2.2, 0.04);
+          } else {
+            drippingBlood.push({
+              levelIndex: currentLevelIndex,
+              x: Math.max(pt.surfMinX + 1, Math.min(pt.surfMaxX - 1, pt.x)),
+              y: pt.surfaceY + 2,
+              vy: 1.5,
+              r: Math.max(2, pt.size * 0.85)
+            });
+          }
           particles.splice(i, 1);
           continue;
         }
         if (pt.life <= 0) particles.splice(i, 1);
-      }
-
-      for (let i = dyingGuards.length - 1; i >= 0; i--) {
-        const dg = dyingGuards[i];
-        dg.x = Math.max(24, Math.min(canvas.width - 24, dg.x + dg.vx));
-        dg.vx *= 0.86;
-        dg.fallAngle += (dg.targetAngle - dg.fallAngle) * 0.26;
-        dg.life--;
-        if (!dg.keyDropped && dg.life <= 10) {
-          dg.keyDropped = true;
-          dropKeyAt(dg.x, dg.y);
-          addBloodStain(dg.x, dg.y, 20, 16);
-        }
-        if (dg.life <= 0) {
-          dyingGuards.splice(i, 1);
-        }
       }
 
       for (let i = shells.length - 1; i >= 0; i--) {
@@ -2721,46 +2845,100 @@
       ctx.fillRect(0, GROUND_Y, canvas.width, 4);
     }
 
-    function drawBloodStains() {
+    function drawBloodPoolsAndDrips() {
       if (inShopRoom) return;
-      for (const st of bloodStains) {
-        if (st.levelIndex !== currentLevelIndex) continue;
+
+      for (const pool of bloodPools) {
+        if (pool.levelIndex !== currentLevelIndex) continue;
+        const leftEdge = Math.max(pool.minX, pool.x - pool.radius);
+        const rightEdge = Math.min(pool.maxX, pool.x + pool.radius);
+        const actualW = Math.max(6, rightEdge - leftEdge);
+        const centerX = (leftEdge + rightEdge) * 0.5;
+
         ctx.save();
-        ctx.fillStyle = `rgba(127, 29, 29, ${st.alpha})`;
+        ctx.fillStyle = `rgba(127, 29, 29, ${pool.alpha})`;
         ctx.beginPath();
-        ctx.ellipse(st.x, st.y, st.rx, st.ry, 0, 0, Math.PI * 2);
+        ctx.ellipse(centerX, pool.y + 0.5, actualW * 0.52, Math.max(2.6, Math.min(5.5, pool.radius * 0.14)), 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(185, 28, 28, ${pool.alpha * 0.55})`;
+        ctx.beginPath();
+        ctx.ellipse(centerX, pool.y, actualW * 0.32, Math.max(1.6, Math.min(3.2, pool.radius * 0.08)), 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (!pool.isGround) {
+          if (pool.x - pool.radius <= pool.minX + 2) {
+            ctx.fillStyle = "rgba(153, 27, 27, 0.85)";
+            ctx.fillRect(pool.minX, pool.y, 3.2, 8);
+          }
+          if (pool.x + pool.radius >= pool.maxX - 2) {
+            ctx.fillStyle = "rgba(153, 27, 27, 0.85)";
+            ctx.fillRect(pool.maxX - 3.2, pool.y, 3.2, 8);
+          }
+        }
+        ctx.restore();
+      }
+
+      for (const d of drippingBlood) {
+        if (d.levelIndex !== currentLevelIndex) continue;
+        ctx.save();
+        ctx.fillStyle = "#b91c1c";
+        ctx.beginPath();
+        ctx.ellipse(d.x, d.y, d.r * 0.65, d.r * 1.45, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
     }
 
-    function drawDyingGuards() {
+    function drawFallenBodies() {
       if (inShopRoom) return;
-      for (const dg of dyingGuards) {
-        const alpha = Math.max(0, Math.min(1, dg.life / dg.maxLife));
+
+      for (const body of fallenBodies) {
+        if (body.levelIndex !== currentLevelIndex) continue;
+        const t = body.fallProgress;
+        const angle = body.dir * t * (Math.PI * 0.47);
+        const dropY = t * 6;
+
         ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.translate(dg.x, dg.y - 4);
-        ctx.rotate(dg.fallAngle);
+        ctx.translate(body.x, body.y - dropY);
+        ctx.rotate(angle);
 
-        ctx.fillStyle = "rgba(220, 38, 38, 0.25)";
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(-body.dir * 10 - 3, -6, 9, 4.5);
+        ctx.fillRect(-body.dir * 14 - 3, -2, 9, 4.5);
+
+        ctx.strokeStyle = "#070a12";
+        ctx.lineWidth = 6.2;
+        ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.arc(0, -28, 22, 0, Math.PI * 2);
+        ctx.moveTo(0, -14);
+        ctx.lineTo(-body.dir * 11, -4);
+        ctx.moveTo(0, -12);
+        ctx.lineTo(-body.dir * 14, -1);
+        ctx.stroke();
+
+        ctx.fillStyle = "#0b0f19";
+        ctx.beginPath();
+        ctx.roundRect(-8, -32, 16, 20, 3);
         ctx.fill();
 
-        ctx.fillStyle = "#3f0c14";
-        ctx.fillRect(-6, -24, 12, 22);
-        ctx.fillRect(-10, -42, 20, 18);
+        ctx.fillStyle = "#991b1b";
+        ctx.fillRect(-7, -28, 14, 3.5);
 
-        ctx.fillStyle = "#450a0a";
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#991b1b";
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
-        ctx.ellipse(0, -50, 7, 8, 0, 0, Math.PI * 2);
+        ctx.arc(body.dir * 2, -39, 6.8, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
 
-        ctx.fillStyle = "#ef4444";
+        ctx.strokeStyle = "#111827";
+        ctx.lineWidth = 4.2;
         ctx.beginPath();
-        ctx.arc(0, -34, 4.5, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(body.dir * 4, -27);
+        ctx.lineTo(body.dir * 14, -16);
+        ctx.stroke();
 
         ctx.restore();
       }
@@ -2886,7 +3064,7 @@
           }
         }
 
-        const unlockedExit = guards.length === 0 && dyingGuards.length === 0;
+        const unlockedExit = guards.length === 0;
         ctx.save();
         ctx.translate(lvl.exitX, lvl.exitY);
         ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "#1c1015";
@@ -2957,7 +3135,7 @@
           }
         }
 
-        const unlockedExit = guards.length === 0 && dyingGuards.length === 0;
+        const unlockedExit = guards.length === 0;
         ctx.save();
         ctx.translate(lvl.exitX, lvl.exitY);
         ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "#24130a";
@@ -3017,7 +3195,7 @@
           }
         }
 
-        const unlockedExit = guards.length === 0 && dyingGuards.length === 0;
+        const unlockedExit = guards.length === 0;
         ctx.save();
         ctx.translate(lvl.exitX, lvl.exitY);
         ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "#1c1324";
@@ -3132,7 +3310,7 @@
           ctx.restore();
         }
 
-        const unlockedExit = guards.length === 0 && dyingGuards.length === 0;
+        const unlockedExit = guards.length === 0;
         ctx.save();
         ctx.translate(lvl.exitX, lvl.exitY);
         ctx.fillStyle = unlockedExit ? "rgba(34, 197, 94, 0.22)" : "#1c1015";
@@ -3230,7 +3408,7 @@
           }
         }
 
-        const unlockedExit = guards.length === 0 && dyingGuards.length === 0;
+        const unlockedExit = guards.length === 0;
         const edgeGlow = ctx.createLinearGradient(730, 0, 800, 0);
         edgeGlow.addColorStop(0, "rgba(74, 222, 128, 0)");
         edgeGlow.addColorStop(1, unlockedExit ? "rgba(74, 222, 128, 0.24)" : "rgba(148, 163, 184, 0.05)");
@@ -4086,11 +4264,11 @@
       }
 
       drawBackground();
-      drawBloodStains();
+      drawBloodPoolsAndDrips();
       drawSpikes();
       drawChests();
+      drawFallenBodies();
       drawDroppedKeys();
-      drawDyingGuards();
       drawRealisticGuards();
       drawFBIOfficerLeo();
       drawBulletsAndEffects();
@@ -4196,4 +4374,5 @@
   </script>
 </body>
 </html>
+
 
